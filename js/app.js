@@ -1,0 +1,129 @@
+import { bootAuth, onAuth } from './auth.js';
+import { openDb, readSettings, seedIfEmpty } from './db.js';
+import { applySettings } from './prefs.js';
+import { paintStatus, scheduleSync } from './sync.js';
+
+const root = document.querySelector('#app');
+const screens = {
+  home: () => import('./screens/home.js'),
+  workout: () => import('./screens/workout.js'),
+  settings: () => import('./screens/settings.js'),
+  pair: () => import('./screens/pair.js'),
+  summary: () => import('./screens/summary.js'),
+};
+
+let destroy = () => {};
+let registration = null;
+
+function parseRoute() {
+  const raw = (location.hash || '#/').replace(/^#\/?/, '');
+  const [name, query] = (raw || 'home').split('?');
+  const screen = screens[name] ? name : 'home';
+  return { screen, params: new URLSearchParams(query || '') };
+}
+
+function navigate(hash) {
+  const next = hash.startsWith('#') ? hash : `#/${hash}`;
+  if (`${location.pathname}${location.search}${location.hash}` && location.hash === next) {
+    show();
+    return;
+  }
+  location.hash = next;
+}
+
+async function show() {
+  const route = parseRoute();
+  destroy();
+  destroy = () => {};
+  document.body.dataset.screen = route.screen;
+  const mod = await screens[route.screen]();
+  destroy = typeof mod.destroy === 'function' ? mod.destroy : () => {};
+  await mod.render(root, { params: route.params, navigate });
+  offerUpdate();
+  paintStatus();
+}
+
+function seedHistory() {
+  const hash = location.hash;
+  if (!hash || hash === '#' || hash === '#/' || hash === '#/home') {
+    if (location.hash !== '#/') location.replace('#/');
+    return;
+  }
+  history.replaceState(null, '', '#/');
+  history.pushState(null, '', hash);
+}
+
+function offerUpdate() {
+  const bar = document.querySelector('#update');
+  if (!bar) return;
+  const waiting = Boolean(registration?.waiting);
+  bar.hidden = !(waiting && document.body.dataset.screen !== 'workout');
+}
+
+async function registerSw() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    registration = await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), {
+      type: 'module',
+      updateViaCache: 'none',
+    });
+    const watch = (worker) => {
+      worker?.addEventListener('statechange', () => offerUpdate());
+    };
+    watch(registration.installing);
+    registration.addEventListener('updatefound', () => watch(registration.installing));
+    offerUpdate();
+    document.querySelector('#update-go')?.addEventListener('click', () => {
+      registration.waiting?.postMessage('skip-waiting');
+    });
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing || document.body.dataset.screen === 'workout') return;
+      refreshing = true;
+      location.reload();
+    });
+  } catch {
+    // The app still runs without an installed copy.
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  window.__phalanxInstall = event;
+});
+
+async function start() {
+  try {
+    await openDb();
+    await seedIfEmpty({ sample: true });
+    applySettings(await readSettings());
+  } catch {
+    root.replaceChildren(Object.assign(document.createElement('p'), {
+      textContent: 'This browser blocked local storage, so Phalanx cannot keep a workout on this phone.',
+    }));
+    return;
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get('start') === '1' && (!location.hash || location.hash === '#/' || location.hash === '#/home')) {
+    history.replaceState(null, '', '#/');
+    history.pushState(null, '', '#/workout');
+  } else {
+    seedHistory();
+  }
+  window.addEventListener('hashchange', () => { show(); });
+  window.addEventListener('online', () => scheduleSync());
+  window.addEventListener('offline', () => paintStatus());
+  onAuth(() => {
+    scheduleSync();
+    const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+    if (!typing && (document.body.dataset.screen === 'home' || document.body.dataset.screen === 'settings')) show();
+  });
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', async () => {
+    applySettings(await readSettings());
+  });
+  await show();
+  registerSw();
+  bootAuth().then((ok) => { if (ok) scheduleSync(); }).catch(() => {});
+}
+
+start();

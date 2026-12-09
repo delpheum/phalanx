@@ -1,0 +1,89 @@
+import { APP_VERSION } from './config.js';
+
+const CACHE = `phalanx-${APP_VERSION}`;
+const FILES = [
+  './',
+  './index.html',
+  './privacy.html',
+  './config.js',
+  './manifest.webmanifest',
+  './css/app.css',
+  './js/app.js',
+  './js/time.js',
+  './js/units.js',
+  './js/merge.js',
+  './js/names.js',
+  './js/strong-csv.js',
+  './js/import-strong.js',
+  './js/import-run.js',
+  './js/catalog.js',
+  './js/model.js',
+  './js/workout-model.js',
+  './js/db.js',
+  './js/auth.js',
+  './js/drive.js',
+  './js/sync.js',
+  './js/prefs.js',
+  './js/dom.js',
+  './js/dialog.js',
+  './js/notify.js',
+  './js/wake.js',
+  './js/screens/home.js',
+  './js/screens/workout.js',
+  './js/screens/settings.js',
+  './js/screens/pair.js',
+  './js/screens/summary.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      if ('focus' in client) return client.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow('./#/workout');
+    return undefined;
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  event.respondWith(fromCache(event.request));
+});
+
+async function fromCache(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  const fetching = fetch(request).then((response) => {
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  }).catch(() => null);
+  if (cached) return cached;
+  const fresh = await fetching;
+  if (fresh) return fresh;
+  if (request.mode === 'navigate') {
+    return (await cache.match('./index.html')) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+  }
+  return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+}
