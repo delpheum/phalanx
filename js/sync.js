@@ -1,6 +1,8 @@
 import { exerciseById } from './catalog.js';
-import { reportError } from './dialog.js';
-import { getToken, silentRenew } from './auth.js';
+import { chooseAction } from './dialog.js';
+import { getToken, signIn, silentRenew } from './auth.js';
+import { explainSyncFailure, retryTransient } from './sync-error.js';
+import { formatDisplayDate, formatDisplayTime, nowIso, stampCompact, weekStartKey } from './time.js';
 import {
   appendError,
   clearAll,
@@ -31,8 +33,6 @@ import { mergeDocs } from './merge.js';
 import { collectSessions, FILES } from './model.js';
 import { toStrongExerciseName } from './names.js';
 import { sessionsToStrongCsv } from './strong-csv.js';
-import { nowIso, stampCompact, weekStartKey } from './time.js';
-
 const LIVE = new Set(Object.values(FILES));
 
 export function isLiveKey(key) {
@@ -43,14 +43,24 @@ let flushing = null;
 let timer = 0;
 let runToken = 0;
 
-function plain(error) {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return 'Saved on this phone. Sync waits until you are back online.';
-  }
-  if (error?.status === 401) return 'Google sign-in expired. Sign in again. Workouts stay on this phone.';
-  if (error?.status === 403) return 'Google Drive refused the save. Workouts stay on this phone.';
-  if (error?.status === 412) return 'The Drive file changed and the retry failed. Workouts stay on this phone.';
-  return 'Drive sync did not finish. Workouts stay on this phone.';
+function failureInfo(error) {
+  return explainSyncFailure(error, { online: typeof navigator === 'undefined' || navigator.onLine !== false });
+}
+
+let syncDialog = null;
+let offeredSignIn = false;
+
+async function showSyncFailure(error) {
+  if (typeof document === 'undefined') return 'dismiss';
+  if (syncDialog) return syncDialog;
+  const info = failureInfo(error);
+  const actions = [{ id: 'dismiss', label: 'Dismiss' }];
+  if (info.retry) actions.push({ id: 'retry', label: 'Retry', primary: true });
+  if (info.signIn) actions.push({ id: 'sign-in', label: 'Sign in', primary: !info.retry });
+  syncDialog = chooseAction(document.body, { title: info.title, text: info.text, actions }).finally(() => {
+    syncDialog = null;
+  });
+  return syncDialog;
 }
 
 export async function statusText() {
@@ -71,9 +81,20 @@ export async function statusText() {
   return 'Synced with Google Drive.';
 }
 
+export function lastSyncLabel(iso, mode = '12') {
+  if (!iso) return 'Not synced yet.';
+  const when = new Date(iso);
+  if (Number.isNaN(when.getTime())) return 'Not synced yet.';
+  return `Last synced ${formatDisplayDate(when)} ${formatDisplayTime(iso, mode)}.`;
+}
+
 export async function paintStatus() {
   const text = await statusText().catch(() => 'Saved on this phone.');
+  const settings = await readSettings().catch(() => ({}));
+  const last = lastSyncLabel(await getMeta('lastSync').catch(() => ''), settings.timeFormat || '12');
+  if (typeof document === 'undefined') return;
   for (const node of document.querySelectorAll('[data-sync]')) node.textContent = text;
+  for (const node of document.querySelectorAll('[data-last-sync]')) node.textContent = last;
 }
 
 export function scheduleSync() {
@@ -127,15 +148,47 @@ async function writeSafeDownload(token, id) {
   }
 }
 
-export async function flush({ renew = true } = {}) {
+async function pendingSync() {
+  const queued = await listQueue();
+  if (queued.length) return true;
+  const docs = await listDocs();
+  return docs.some((entry) => entry && !entry.fileId && isLiveKey(entry.key));
+}
+
+async function tokenForSync() {
+  if (getToken()) return getToken();
+  const ok = await silentRenew().catch(() => false);
+  return ok ? getToken() : '';
+}
+
+export async function flush({ renew = true, promptSignIn = false } = {}) {
   if (flushing) return flushing;
-  if (!navigator.onLine || !getToken()) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     await paintStatus();
-    return;
+    return false;
+  }
+  if (!getToken()) {
+    await paintStatus();
+    if (!(await pendingSync())) return false;
+    const renewed = await silentRenew().catch(() => false);
+    if (!renewed || !getToken()) {
+      if (promptSignIn || !offeredSignIn) {
+        offeredSignIn = true;
+        return askToSignIn();
+      }
+      return false;
+    }
   }
   const mine = ++runToken;
+  let failure = null;
   flushing = (async () => {
-    const token = getToken();
+    let token = await tokenForSync();
+    if (!token) {
+      const error = new Error('Google sign-in is missing.');
+      error.status = 401;
+      error.reason = 'authError';
+      throw error;
+    }
     await pull(token);
     const queued = [...new Set((await listQueue()).map((item) => item.key))];
     const docs = await listDocs();
@@ -147,34 +200,68 @@ export async function flush({ renew = true } = {}) {
         await removeQueueFor(key);
         continue;
       }
-      await pushKey(token, key);
+      token = await tokenForSync();
+      if (!token) {
+        const error = new Error('Google sign-in expired before the upload finished.');
+        error.status = 401;
+        error.reason = 'authError';
+        throw error;
+      }
+      await retryTransient(() => pushKey(token, key));
     }
-    await maybeWeeklyExport(token);
+    token = await tokenForSync();
+    if (token) await retryTransient(() => maybeWeeklyExport(token));
     await setMeta('lastError', '');
     await setMeta('lastSync', nowIso());
   })();
+  let ok = false;
   try {
     await flushing;
+    ok = true;
   } catch (error) {
-    if (mine !== runToken) return;
+    if (mine !== runToken) return false;
     if (error?.status === 401 && renew) {
-      const ok = await silentRenew().catch(() => false);
-      if (ok) {
+      const renewed = await silentRenew().catch(() => false);
+      if (renewed) {
         flushing = null;
-        return flush({ renew: false });
+        return flush({ renew: false, promptSignIn });
       }
     }
-    const text = plain(error);
-    await setMeta('lastError', text);
-    await appendError('sync', `${error?.status || ''} ${error?.detail || error?.message || ''}`);
-    reportError(text, 'Drive sync did not finish');
+    failure = error;
+    const info = failureInfo(error);
+    await setMeta('lastError', info.text);
+    await appendError('sync', `${error?.status || ''} ${error?.reason || ''} ${error?.googleMessage || error?.detail || error?.message || ''}`);
   } finally {
     if (mine === runToken) {
       flushing = null;
       await paintStatus();
-      document.dispatchEvent(new CustomEvent('phalanx-sync'));
+      if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('phalanx-sync'));
     }
   }
+  if (ok) return true;
+  if (failure && mine === runToken) {
+    const choice = await showSyncFailure(failure);
+    if (choice === 'sign-in') {
+      const ok = await signIn().catch(() => false);
+      if (ok) return flush({ renew: false });
+    }
+    if (choice === 'retry') return flush({ renew: true });
+  }
+  return false;
+}
+
+async function askToSignIn() {
+  const choice = await showSyncFailure({
+    status: 401,
+    reason: 'authError',
+    message: 'Sign in to copy workouts to Google Drive.',
+    googleMessage: '',
+  });
+  if (choice === 'sign-in') {
+    const ok = await signIn().catch(() => false);
+    if (ok) return flush({ renew: false });
+  }
+  return false;
 }
 
 function finishedSessions(docs) {

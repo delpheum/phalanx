@@ -107,6 +107,7 @@ h2 { font-size: 1.05rem; }
 }
 .hero { gap: 0.75rem; }
 .card-head, .row-actions, .actions, .swap-row { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.actions { flex-wrap: wrap; }
 .row-actions, .swap-row { flex-wrap: wrap; justify-content: flex-start; }
 
 .btn, .text-btn, .check {

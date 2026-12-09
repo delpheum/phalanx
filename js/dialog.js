@@ -74,6 +74,39 @@ export function tell(host, { title, text, dismissLabel = 'Dismiss' }) {
   });
 }
 
+/** Returns the chosen action id, or "dismiss" if the dialog is closed. */
+export function chooseAction(host, { title, text, actions }) {
+  const parent = host || (typeof document !== 'undefined' ? document.body : null);
+  if (!parent) return Promise.resolve('dismiss');
+  return new Promise((resolve) => {
+    const titleId = 'phalanx-dialog-title';
+    const textId = 'phalanx-dialog-text';
+    const buttons = (actions || [{ id: 'dismiss', label: 'Dismiss', primary: true }]).map((action) => h('button', {
+      type: 'submit',
+      value: action.id,
+      class: action.primary ? 'btn primary' : 'btn ghost',
+    }, action.label));
+    const dialog = h('dialog', {
+      class: 'sheet',
+      role: 'alertdialog',
+      'aria-modal': 'true',
+      'aria-labelledby': titleId,
+      'aria-describedby': textId,
+    }, h('h2', { id: titleId }, title),
+      h('p', { id: textId }, text),
+      h('form', { method: 'dialog' }, h('div', { class: 'actions' }, buttons)),
+    );
+    parent.append(dialog);
+    dialog.addEventListener('close', () => {
+      const value = dialog.returnValue || 'dismiss';
+      dialog.remove();
+      resolve(value);
+    }, { once: true });
+    dialog.showModal();
+    (buttons.find((button) => button.classList.contains('primary')) || buttons[0])?.focus();
+  });
+}
+
 export function reportError(text, title = 'Something went wrong') {
   const body = String(text || '').trim() || 'Something went wrong.';
   if (typeof document === 'undefined') return Promise.resolve();

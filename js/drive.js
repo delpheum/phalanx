@@ -1,6 +1,9 @@
 import { DRIVE_FOLDER_NAME } from '../config.js';
 import { getMeta, setMeta } from './db.js';
 import { mergeDocs } from './merge.js';
+import { nextOffsetFromRange, parseGoogleError } from './sync-error.js';
+
+const RESUMABLE_AT = 64 * 1024;
 
 const FOLDER = 'application/vnd.google-apps.folder';
 const SUBFOLDERS = ['core', 'exercise', 'nutrition', 'exports', 'errors'];
@@ -15,21 +18,47 @@ function scrub(text) {
   return String(text || '').replace(/ya29\.[0-9A-Za-z\-_]+/g, '[token]').slice(0, 300);
 }
 
+function driveFailure(status, raw, fallback) {
+  const parsed = parseGoogleError(raw);
+  const error = new Error(parsed.message || fallback || 'Drive request failed');
+  error.status = status;
+  error.detail = scrub(raw);
+  error.googleMessage = parsed.message;
+  error.reason = parsed.reason;
+  return error;
+}
+
 async function api(token, url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(options.headers || {}),
-    },
-  });
-  if (!response.ok) {
-    const error = new Error('Drive request failed');
-    error.status = response.status;
-    error.detail = scrub(await response.text().catch(() => ''));
-    throw error;
+  const { timeoutMs = 30000, signal, headers, ...rest } = options;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (signal) signal.addEventListener('abort', () => controller.abort(), { once: true });
+  try {
+    const response = await fetch(url, {
+      ...rest,
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(headers || {}),
+      },
+    });
+    if (!response.ok && response.status !== 308) {
+      throw driveFailure(response.status, await response.text().catch(() => ''), 'Drive request failed');
+    }
+    return response;
+  } catch (error) {
+    if (error?.status) throw error;
+    const aborted = error?.name === 'AbortError';
+    const wrapped = new Error(aborted
+      ? 'The Drive request timed out.'
+      : 'The network request to Google Drive failed.');
+    wrapped.status = 0;
+    wrapped.reason = aborted ? 'timeout' : 'network';
+    wrapped.detail = error?.message || '';
+    throw wrapped;
+  } finally {
+    clearTimeout(timer);
   }
-  return response;
 }
 
 async function driveJson(token, url, options) {
@@ -69,11 +98,19 @@ async function createFolder(token, name, parentId) {
   });
 }
 
-async function findNamed(token, name, parentId) {
+async function findNamed(token, name, parentId, { folder = false } = {}) {
   const safe = name.replace(/'/g, "\\'");
-  const parent = parentId ? ` and '${parentId}' in parents` : " and 'root' in parents";
-  const files = await listQuery(token, `name = '${safe}' and trashed = false${parent}`);
-  return files[0] || null;
+  const parent = parentId ? `'${parentId}' in parents` : `'root' in parents`;
+  const kind = folder ? `mimeType = '${FOLDER}'` : `mimeType != '${FOLDER}'`;
+  try {
+    const files = await listQuery(token, `name = '${safe}' and ${kind} and trashed = false and ${parent}`);
+    return files.find((file) => !file.trashed) || null;
+  } catch (error) {
+    if (error.status === 401) throw error;
+    // drive.file can reject a listing of root. Creating the folder does not need the Picker.
+    if (error.status === 400 || error.status === 403 || error.status === 404) return null;
+    throw error;
+  }
 }
 
 async function fileMeta(token, id) {
@@ -114,22 +151,118 @@ function multipartBody(metadata, content, mime) {
   return { body, contentType: `multipart/related; boundary=${boundary}` };
 }
 
+export function byteLength(text) {
+  return new TextEncoder().encode(String(text ?? '')).length;
+}
+
+async function startResumable(token, { method, url, metadata, mime, length, etag }) {
+  const headers = {
+    'Content-Type': 'application/json; charset=UTF-8',
+    'X-Upload-Content-Type': mime,
+    'X-Upload-Content-Length': String(length),
+  };
+  if (etag) headers['If-Match'] = etag;
+  const response = await api(token, url, {
+    method,
+    headers,
+    body: metadata ? JSON.stringify(metadata) : '',
+    timeoutMs: 30000,
+  });
+  const location = response.headers.get('Location');
+  if (!location) {
+    const error = new Error('Drive did not start an upload.');
+    error.status = response.status || 0;
+    error.reason = 'uploadStart';
+    throw error;
+  }
+  return location;
+}
+
+async function sendResumable(token, location, content, mime, offset = 0, resumes = 0) {
+  const bytes = new TextEncoder().encode(content);
+  const total = bytes.length;
+  const start = Math.min(offset, total);
+  const slice = bytes.subarray(start);
+  let response;
+  try {
+    response = await api(token, location, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': mime,
+        'Content-Range': total === 0 ? 'bytes */0' : `bytes ${start}-${total - 1}/${total}`,
+      },
+      body: slice,
+      timeoutMs: 90000,
+    });
+  } catch (error) {
+    if (resumes >= 4 || error.status === 401 || error.status === 403) throw error;
+    const probe = await fetch(location, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Range': `bytes */${total}`,
+      },
+    }).catch(() => null);
+    if (probe?.ok) return probe.json();
+    if (probe?.status === 308) {
+      return sendResumable(token, location, content, mime, nextOffsetFromRange(probe.headers.get('Range')), resumes + 1);
+    }
+    throw error;
+  }
+  if (response.status === 308) {
+    if (resumes >= 4) {
+      const error = new Error('Drive did not accept the rest of the upload.');
+      error.status = 308;
+      throw error;
+    }
+    return sendResumable(token, location, content, mime, nextOffsetFromRange(response.headers.get('Range')), resumes + 1);
+  }
+  return response.json();
+}
+
+async function resumableCreate(token, parentId, name, content, mime) {
+  const location = await startResumable(token, {
+    method: 'POST',
+    url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,etag,md5Checksum',
+    metadata: { name, parents: [parentId], mimeType: mime },
+    mime,
+    length: byteLength(content),
+  });
+  return sendResumable(token, location, content, mime);
+}
+
+async function resumableUpdate(token, id, content, mime, etag) {
+  const location = await startResumable(token, {
+    method: 'PATCH',
+    url: `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=resumable&fields=id,etag,md5Checksum`,
+    metadata: null,
+    mime,
+    length: byteLength(content),
+    etag,
+  });
+  return sendResumable(token, location, content, mime);
+}
+
 async function createFile(token, parentId, name, content, mime) {
+  if (byteLength(content) >= RESUMABLE_AT) return resumableCreate(token, parentId, name, content, mime);
   const packed = multipartBody({ name, parents: [parentId], mimeType: mime }, content, mime);
   return driveJson(token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,etag,md5Checksum', {
     method: 'POST',
     headers: { 'Content-Type': packed.contentType },
     body: packed.body,
+    timeoutMs: 90000,
   });
 }
 
 async function updateFile(token, id, content, mime, etag) {
+  if (byteLength(content) >= RESUMABLE_AT) return resumableUpdate(token, id, content, mime, etag);
   const headers = { 'Content-Type': mime };
   if (etag) headers['If-Match'] = etag;
   return driveJson(token, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,etag,md5Checksum`, {
     method: 'PATCH',
     headers,
     body: content,
+    timeoutMs: 90000,
   });
 }
 
@@ -156,7 +289,7 @@ async function buildLayout(token) {
     }
   }
   if (!rootId) {
-    const found = await findNamed(token, DRIVE_FOLDER_NAME, null);
+    const found = await findNamed(token, DRIVE_FOLDER_NAME, null, { folder: true });
     rootId = found ? found.id : (await createFolder(token, DRIVE_FOLDER_NAME)).id;
   }
   const folders = {};
@@ -172,7 +305,7 @@ async function buildLayout(token) {
       }
     }
     if (!id) {
-      const found = await findNamed(token, name, rootId);
+      const found = await findNamed(token, name, rootId, { folder: true });
       id = found ? found.id : (await createFolder(token, name, rootId)).id;
     }
     folders[name] = id;

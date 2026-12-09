@@ -131,6 +131,10 @@ async function start() {
   window.addEventListener('hashchange', () => { show(); });
   window.addEventListener('online', () => scheduleSync());
   window.addEventListener('offline', () => paintStatus());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleSync();
+    else paintStatus();
+  });
   onAuth(() => {
     scheduleSync();
     const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);

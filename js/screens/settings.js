@@ -499,6 +499,7 @@ export async function render(root, { navigate }) {
       ),
       review,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => exportCsv(message) }, 'Export Strong CSV'),
+      h('p', { class: 'hint', 'data-last-sync': '1' }, 'Not synced yet.'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => syncNow(message) }, 'Sync now'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => runBackup(message) }, 'Back up now'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => showBackups(dataBox, message) }, 'Restore a backup'),
@@ -715,18 +716,14 @@ async function exportCsv(message) {
 }
 
 async function syncNow(message) {
-  if (!getToken()) {
-    reportError('Sign in to sync with Google Drive.', 'Sign-in needed');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    message.textContent = 'You are offline. Workouts stay on this phone until the network is back.';
     return;
   }
   message.textContent = 'Syncing…';
-  try {
-    await flush();
-    message.textContent = await (await import('../sync.js')).statusText();
-  } catch (error) {
-    message.textContent = 'Saved on this phone.';
-    reportError(error?.message || 'Drive sync did not finish. Workouts stay on this phone.', 'Drive sync did not finish');
-  }
+  await flush({ promptSignIn: true });
+  message.textContent = await (await import('../sync.js')).statusText();
+  await paintStatus();
 }
 
 async function runBackup(message) {

@@ -1,6 +1,6 @@
 import { APP_VERSION } from './config.js';
 
-// Cache key is phalanx-<APP_VERSION> (v1.0.3). Installed copies drop the old cache on activate.
+// Cache key is phalanx-<APP_VERSION> (v1.0.4). Installed copies drop the old cache on activate.
 const CACHE = `phalanx-${APP_VERSION}`;
 // Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.
 const FILES = [
@@ -31,6 +31,7 @@ const FILES = [
   './js/auth.js',
   './js/drive.js',
   './js/sync.js',
+  './js/sync-error.js',
   './js/prefs.js',
   './js/places.js',
   './js/dom.js',
