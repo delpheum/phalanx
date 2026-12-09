@@ -1,6 +1,7 @@
 import { getDoc, getMeta, listDocs, saveRecordFile, saveSession } from '../db.js';
-import { clear, h } from '../dom.js';
-import { ask } from '../dialog.js';
+import { h } from '../dom.js';
+import { ask, reportError } from '../dialog.js';
+import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
 import { exerciseById } from '../catalog.js';
 import { collectSessions, FILES } from '../model.js';
 import { activePlan } from '../model.js';
@@ -12,6 +13,7 @@ import { displayUnit } from '../units.js';
 import { acquireWake, releaseWake } from '../wake.js';
 import {
   addReplacementSets,
+  appendExerciseSets,
   applyDraft,
   buildSession,
   findActive,
@@ -20,6 +22,7 @@ import {
   placeholderWeight,
   previousSet,
   resolveCheck,
+  sessionHasExercise,
   shownWeight,
   skipExerciseSets,
   swapChoices,
@@ -60,7 +63,6 @@ export async function render(root, { navigate }) {
     scheduleSync();
   }
 
-  const live = h('p', { class: 'live', 'aria-live': 'polite' });
   const rest = h('div', { class: 'rest', 'data-rest': '1', hidden: true },
     h('p', { class: 'rest-clock', 'data-rest-clock': '1' }, '0:00'),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => bumpRest(30) }, '+30s'),
@@ -75,10 +77,14 @@ export async function render(root, { navigate }) {
   }
 
   async function persist() {
-    stampNames();
-    session.updatedAt = nowIso();
-    await saveSession(session);
-    scheduleSync();
+    try {
+      stampNames();
+      session.updatedAt = nowIso();
+      await saveSession(session);
+      scheduleSync();
+    } catch (error) {
+      reportError(error?.message || 'This workout could not be saved on this phone.', 'Could not save');
+    }
   }
 
   function groups() {
@@ -165,11 +171,10 @@ export async function render(root, { navigate }) {
     }
     const result = resolveCheck({ set, weightText, repsText, displayUnit: unit });
     if (!result.ok) {
-      live.textContent = result.error;
+      reportError(result.error, 'Check the set');
       return;
     }
     Object.assign(set, result.set);
-    live.textContent = '';
     enableRestAlerts();
     await startRest(byId.get(set.exerciseId));
     draw();
@@ -268,8 +273,8 @@ export async function render(root, { navigate }) {
         h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
       ),
       h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
-      live,
       ...cards,
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => addExercise() }, 'Add exercise'),
       rest,
     ));
     window.scrollTo(0, y);
@@ -336,9 +341,42 @@ export async function render(root, { navigate }) {
     return row;
   }
 
+  async function addExercise() {
+    const available = exercises.filter((exercise) => !sessionHasExercise(session.sets, exercise.id));
+    if (!available.length) {
+      reportError('Every exercise is already in this workout.', 'Already in this workout');
+      return;
+    }
+    const picked = await openExercisePicker({
+      exercises: available,
+      title: 'Add exercise',
+      hint: 'Search by name, equipment, or muscle. Recent and frequent lifts are listed first.',
+      usage: usageFromSessions([...historySessions(), session]),
+    });
+    if (!picked || picked.create) return;
+    if (sessionHasExercise(session.sets, picked.id)) {
+      reportError('That exercise is already in this workout.', 'Already in this workout');
+      return;
+    }
+    const planItem = (plan?.exercises || []).find((item) => item.exerciseId === picked.id);
+    session.sets = appendExerciseSets(session.sets, {
+      exerciseId: picked.id,
+      unit,
+      uuid: () => crypto.randomUUID(),
+      targets: planItem ? { targetWeight: planItem.targetWeight, targetReps: planItem.targetReps } : {},
+    });
+    await persist();
+    draw();
+  }
+
   async function swapGroup(group) {
-    const picked = await pickExercise(exercises.filter((exercise) => exercise.id !== group.id));
-    if (!picked) return;
+    const picked = await openExercisePicker({
+      exercises: exercises.filter((exercise) => exercise.id !== group.id),
+      title: 'Swap exercise',
+      hint: 'Weights already typed stay with the new exercise. Search by name, equipment, or muscle.',
+      usage: usageFromSessions([...historySessions(), session]),
+    });
+    if (!picked || picked.create) return;
     for (const set of group.sets) {
       set.exerciseId = picked.id;
       set.exerciseName = picked.name;
@@ -369,7 +407,6 @@ export async function render(root, { navigate }) {
     pain = pain.concat(record);
     await saveRecordFile(FILES.pain, 'phalanx.exercise.pain', pain);
     await persist();
-    live.textContent = painMessage(pain, group.id);
     draw();
   }
 
@@ -391,55 +428,6 @@ export async function render(root, { navigate }) {
     await persist();
     releaseWake();
     navigate(`#/summary?id=${session.id}`);
-  }
-
-  function pickExercise(list) {
-    return new Promise((resolve) => {
-      let settled = false;
-      const finishPick = (value) => {
-        if (settled) return;
-        settled = true;
-        resolve(value);
-      };
-      const input = h('input', { type: 'search', placeholder: 'Search exercises', 'aria-label': 'Search exercises' });
-      const listBox = h('div', { class: 'pick-list' });
-      const dialog = h('dialog', { class: 'sheet' });
-      const drawList = () => {
-        clear(listBox);
-        const query = input.value.trim().toLowerCase();
-        const matches = list.filter((exercise) => {
-          if (!query) return true;
-          return exercise.name.toLowerCase().includes(query)
-            || (exercise.aliases || []).some((alias) => alias.toLowerCase().includes(query));
-        }).slice(0, 40);
-        for (const exercise of matches) {
-          listBox.append(h('button', {
-            type: 'button',
-            class: 'btn ghost',
-            onclick: () => {
-              finishPick(exercise);
-              dialog.close();
-            },
-          }, exercise.name));
-        }
-      };
-      input.addEventListener('input', drawList);
-      dialog.append(
-        h('h2', {}, 'Swap exercise'),
-        h('p', { class: 'hint' }, 'Weights already typed stay with the new exercise.'),
-        input,
-        listBox,
-        h('button', { type: 'button', class: 'btn ghost', onclick: () => dialog.close() }, 'Cancel'),
-      );
-      root.append(dialog);
-      dialog.addEventListener('close', () => {
-        dialog.remove();
-        finishPick(null);
-      }, { once: true });
-      drawList();
-      dialog.showModal();
-      input.focus();
-    });
   }
 
   if (settings.keepAwake !== false) {

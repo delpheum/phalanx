@@ -35,3 +35,51 @@ export function ask(root, { title, text, confirmLabel = 'Confirm', cancelLabel =
     (input || ok).focus();
   });
 }
+
+let errorDialog = null;
+
+/** Accessible notice with a dismiss button. One dialog at a time. */
+export function tell(host, { title, text, dismissLabel = 'Dismiss' }) {
+  const parent = host || (typeof document !== 'undefined' ? document.body : null);
+  if (!parent) return Promise.resolve();
+  return new Promise((resolve) => {
+    const titleId = 'phalanx-dialog-title';
+    const textId = 'phalanx-dialog-text';
+    const dialog = h('dialog', {
+      class: 'sheet',
+      role: 'alertdialog',
+      'aria-modal': 'true',
+      'aria-labelledby': titleId,
+      'aria-describedby': textId,
+    }, h('h2', { id: titleId }, title),
+      h('p', { id: textId }, text),
+      h('form', { method: 'dialog' },
+        h('div', { class: 'actions' },
+          h('button', { type: 'submit', class: 'btn primary' }, dismissLabel),
+        ),
+      ),
+    );
+    parent.append(dialog);
+    const done = () => {
+      dialog.remove();
+      resolve();
+    };
+    dialog.addEventListener('close', done, { once: true });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dialog.close();
+    });
+    dialog.showModal();
+    dialog.querySelector('button')?.focus();
+  });
+}
+
+export function reportError(text, title = 'Something went wrong') {
+  const body = String(text || '').trim() || 'Something went wrong.';
+  if (typeof document === 'undefined') return Promise.resolve();
+  if (errorDialog) return errorDialog;
+  errorDialog = tell(document.body, { title, text: body }).finally(() => {
+    errorDialog = null;
+  });
+  return errorDialog;
+}

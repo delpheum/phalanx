@@ -1,5 +1,6 @@
 import { bootAuth, onAuth } from './auth.js';
 import { openDb, readSettings, seedIfEmpty } from './db.js';
+import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
 import { paintStatus, scheduleSync } from './sync.js';
 
@@ -36,11 +37,15 @@ async function show() {
   destroy();
   destroy = () => {};
   document.body.dataset.screen = route.screen;
-  const mod = await screens[route.screen]();
-  destroy = typeof mod.destroy === 'function' ? mod.destroy : () => {};
-  await mod.render(root, { params: route.params, navigate });
-  offerUpdate();
-  paintStatus();
+  try {
+    const mod = await screens[route.screen]();
+    destroy = typeof mod.destroy === 'function' ? mod.destroy : () => {};
+    await mod.render(root, { params: route.params, navigate });
+    offerUpdate();
+    paintStatus();
+  } catch (error) {
+    reportError(error?.message || 'This screen could not be opened.', 'Something went wrong');
+  }
 }
 
 /** Keep the current directory (/phalanx/ on Pages, / locally). A leading slash would jump to the domain root. */
@@ -108,9 +113,10 @@ async function start() {
     await seedIfEmpty({ sample: true });
     applySettings(await readSettings());
   } catch {
-    root.replaceChildren(Object.assign(document.createElement('p'), {
-      textContent: 'This browser blocked local storage, so Phalanx cannot keep a workout on this phone.',
-    }));
+    const title = document.createElement('h1');
+    title.textContent = 'Phalanx';
+    root.replaceChildren(title);
+    reportError('This browser blocked local storage, so Phalanx cannot keep a workout on this phone.', 'Storage is unavailable');
     return;
   }
   const params = new URLSearchParams(location.search);
@@ -131,9 +137,16 @@ async function start() {
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', async () => {
     applySettings(await readSettings());
   });
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason;
+    if (reason?.name === 'AbortError') return;
+    reportError(reason?.message || 'Something went wrong.', 'Something went wrong');
+  });
   await show();
   registerSw();
-  bootAuth().then((ok) => { if (ok) scheduleSync(); }).catch(() => {});
+  bootAuth().then((ok) => { if (ok) scheduleSync(); }).catch((error) => {
+    reportError(error?.message || 'Google sign-in could not be restored.', 'Sign-in did not finish');
+  });
 }
 
 start();

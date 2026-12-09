@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v1.0.1 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
+Personal workout log for one person. v1.0.2 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
 
 ## Run locally
 
@@ -81,7 +81,7 @@ The unit in parentheses can also be kilograms, or meters, kilometers, or miles. 
 
 Import also accepts semicolon-separated files, a `sep=` line, and decimal commas. A plain `Weight` column is pounds unless Settings is set to metric, or the header names the unit.
 
-Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still the older column layout, so a backup round-trips. Re-importing the same file updates the earlier import instead of copying it. Unmatched names are paired once and saved as aliases. A private export was used to check the current header and is not in this repository.
+Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still the older column layout, so a backup round-trips. Re-importing the same file updates the earlier import instead of copying it. Each Strong name is matched to the catalog by exact text, then by case, punctuation, equipment in parentheses, synonyms, and word order, then by a confidence score. A high-confidence match is saved as an alias. A name with no reasonable match becomes a custom exercise, using the Strong name and its equipment. Only a genuinely ambiguous name stops on the pairing screen, with the best guess filled in. The auto-paired list can be changed there or later in Settings. A private export was used to check the current header and the matcher, and is not in this repository.
 
 ## v1.0 checklist
 
@@ -103,7 +103,7 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 | Dark mode matching the phone, plus bigger text | Done. Default is match the phone and bigger text. |
 | Clock-based rest timer, 2:30 main / 1:30 accessory, vibrate and notify | Done in code. Android delivery with the screen off is best-effort; the time comes from the clock, not a tick count. Untested on the device. |
 | Plate calculator | Not in v1.0. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
-| Strong CSV import and export, aliases, one-time pairing | Done. Import accepts the current Strong header and the older one. Export still writes the older columns. |
+| Strong CSV import and export, aliases, automatic pairing | Done. Import accepts the current Strong header and the older one. High-confidence names pair themselves. Export still writes the older columns. |
 | Automatic weekly Strong CSV in `exports/` | Done in the sync path. Untested without Drive. |
 | Pain flag: skip the lift, offer a swap, no diagnosis | Done. |
 | Settings listed for v1.0 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |

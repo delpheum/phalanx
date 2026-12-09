@@ -247,6 +247,42 @@ export function findActive(sessions) {
     .sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))[0] || null;
 }
 
+export function sessionHasExercise(sets, exerciseId) {
+  return (sets || []).some((set) => set && !set.deleted && set.exerciseId === exerciseId);
+}
+
+export function appendExerciseSets(sets, { exerciseId, unit = 'lb', count = 3, uuid, at = new Date(), targets = {} }) {
+  const stamp = nowIso(at);
+  let order = (sets || []).reduce((max, set) => Math.max(max, set.order || 0), 0);
+  const added = [];
+  const total = Math.max(1, Number(count) || 1);
+  for (let index = 1; index <= total; index += 1) {
+    order += 1;
+    added.push({
+      id: uuid(),
+      updatedAt: stamp,
+      exerciseId,
+      setNumber: index,
+      order,
+      setKind: 'work',
+      targetWeight: targets.targetWeight ?? null,
+      targetReps: targets.targetReps ?? null,
+      weight: null,
+      reps: null,
+      weightUnit: unit,
+      distance: null,
+      distanceUnit: null,
+      seconds: null,
+      notes: '',
+      rpe: null,
+      completedAt: null,
+      skipped: false,
+      deleted: false,
+    });
+  }
+  return (sets || []).concat(added);
+}
+
 export function swapChoices(exercises, current, blockedIds) {
   if (!current) return [];
   return (exercises || []).filter((exercise) => (

@@ -4,6 +4,7 @@ import { activePlan, activeProgram, collectSessions, FILES } from '../model.js';
 import { etWeekday, formatDisplayDate } from '../time.js';
 import { findActive } from '../workout-model.js';
 import { getToken, signIn } from '../auth.js';
+import { reportError } from '../dialog.js';
 import { paintStatus, scheduleSync } from '../sync.js';
 
 function clockLabel(hm, mode) {
@@ -104,9 +105,9 @@ export async function render(root, { navigate }) {
             try {
               const ok = await signIn();
               if (ok) scheduleSync();
-              else await setMeta('flash', 'Google sign-in did not finish. Workouts stay on this phone.');
+              else reportError('Google sign-in did not finish. Workouts stay on this phone.', 'Sign-in did not finish');
             } catch (error) {
-              await setMeta('flash', error.message || 'Google sign-in could not load.');
+              reportError(error?.message || 'Google sign-in could not load.', 'Sign-in did not finish');
             }
             render(root, { navigate });
           },

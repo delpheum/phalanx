@@ -3,7 +3,7 @@
  * The Google OAuth client id is a browser client id: it is meant to ship in the page.
  * PICKER_API_KEY stays empty until a browser API key exists. v1.0 does not open the Google Picker.
  */
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.0.2';
 
 /**
  * Leave this empty. Asset URLs are relative, so the same files work at

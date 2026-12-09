@@ -1,11 +1,12 @@
 import { APP_VERSION, PICKER_API_KEY } from '../../config.js';
 import { getToken, revokeToken, signIn } from '../auth.js';
-import { getDoc, listDocs, readSettings, saveRecordFile, seedIfEmpty, setMeta } from '../db.js';
+import { getDoc, getMeta, listDocs, readSettings, saveRecordFile, seedIfEmpty, setMeta } from '../db.js';
 import { clearAll } from '../db.js';
-import { ask } from '../dialog.js';
+import { ask, reportError } from '../dialog.js';
 import { clear, field, h } from '../dom.js';
-import { commitStrongImport } from '../import-run.js';
-import { matchExercise } from '../names.js';
+import { openExercisePicker } from '../exercise-pick.js';
+import { commitStrongImport, rebindStrongName } from '../import-run.js';
+import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
 import { FILES } from '../model.js';
 import { applySettings, downloadBlob } from '../prefs.js';
 import { parseStrongCsv } from '../strong-csv.js';
@@ -95,6 +96,7 @@ function locationBlock(getCurrent, save) {
   let controller = null;
   let shown = [];
   let active = -1;
+  let reportedLookup = false;
 
   function closeList() {
     list.hidden = true;
@@ -154,7 +156,11 @@ function locationBlock(getCurrent, save) {
   async function search(query) {
     if (navigator.onLine === false) {
       closeList();
-      status.textContent = 'Offline. Suggestions are unavailable. The saved location stays.';
+      status.textContent = locationSummary(getCurrent());
+      if (!reportedLookup) {
+        reportedLookup = true;
+        reportError('You are offline, so place suggestions are unavailable. The saved location stays.', 'Suggestions unavailable');
+      }
       return;
     }
     controller?.abort();
@@ -169,7 +175,11 @@ function locationBlock(getCurrent, save) {
     } catch (error) {
       if (error?.name === 'AbortError') return;
       closeList();
-      status.textContent = 'Suggestions are unavailable right now. The saved location stays.';
+      status.textContent = locationSummary(getCurrent());
+      if (!reportedLookup) {
+        reportedLookup = true;
+        reportError('Place suggestions are unavailable right now. The saved location stays.', 'Suggestions unavailable');
+      }
     }
   }
 
@@ -229,11 +239,18 @@ export async function render(root, { navigate }) {
   const message = h('p', { class: 'live', 'aria-live': 'polite' });
 
   async function save(partial) {
+    const previous = current;
     current = { ...current, ...partial };
     applySettings(current);
-    await saveRecordFile(FILES.settings, 'phalanx.core.settings', [{ ...current, updatedAt: nowIso() }]);
-    scheduleSync();
-    message.textContent = 'Saved on this phone.';
+    try {
+      await saveRecordFile(FILES.settings, 'phalanx.core.settings', [{ ...current, updatedAt: nowIso() }]);
+      scheduleSync();
+      message.textContent = 'Saved on this phone.';
+    } catch (error) {
+      current = previous;
+      applySettings(current);
+      reportError(error?.message || 'Settings could not be saved on this phone.', 'Could not save');
+    }
   }
 
   function radios(name, value, options) {
@@ -248,6 +265,8 @@ export async function render(root, { navigate }) {
   const bar = h('input', { value: String(current.barWeightLb ?? 45), inputmode: 'decimal', 'aria-label': 'Bar weight in pounds' });
   const jump = h('input', { value: String(current.weightJumpLb ?? 5), inputmode: 'decimal', 'aria-label': 'Smallest weight jump in pounds' });
   const importNote = h('p', { class: 'import-note', 'aria-live': 'polite' });
+  const review = h('div', { class: 'stack' });
+  paintReview(review, await getMeta('importPairings'));
   const weekHint = h('p', { class: 'hint' }, `This week starts ${weekStartKey(new Date(), current.weekStart || 'monday')}. Stored timestamps stay in Eastern Time.`);
 
   function saveEquipment() {
@@ -255,7 +274,7 @@ export async function render(root, { navigate }) {
     const barWeightLb = Number(bar.value);
     const weightJumpLb = Number(jump.value);
     if (!platesLb.length || !(barWeightLb > 0) || !(weightJumpLb > 0)) {
-      message.textContent = 'Enter a bar weight, at least one plate, and a weight jump.';
+      reportError('Enter a bar weight, at least one plate, and a weight jump.', 'Equipment was not saved');
       return;
     }
     save({ platesLb, barWeightLb, weightJumpLb });
@@ -272,8 +291,16 @@ export async function render(root, { navigate }) {
     message,
     h('section', { class: 'card' },
       h('h2', {}, 'Units'),
-      radios('units', current.units, [['imperial', 'Imperial (lb)'], ['metric', 'Metric (kg)']]),
-      h('p', { class: 'hint' }, 'Switching units does not change numbers already logged. New entries use the unit you pick. Food portions, when that module exists, stay in grams.'),
+      binarySwitch({
+        value: current.units === 'metric' ? 'metric' : 'imperial',
+        offValue: 'imperial',
+        offLabel: 'lb',
+        onValue: 'metric',
+        onLabel: 'kg',
+        label: 'Weight unit',
+        onChange: (units) => save({ units }),
+      }),
+      h('p', { class: 'hint' }, 'Switching units does not change numbers already logged. New entries use the unit you pick. A Strong import without a unit in the header follows this too. Food portions, when that module exists, stay in grams.'),
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'Equipment'),
@@ -355,11 +382,12 @@ export async function render(root, { navigate }) {
           onchange: (event) => {
             const file = event.target.files?.[0];
             event.target.value = '';
-            importFile(file, importNote, navigate);
+            importFile(file, importNote, navigate, review);
           },
         }),
         importNote,
       ),
+      review,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => exportCsv(message) }, 'Export Strong CSV'),
     ),
     h('section', { class: 'card' },
@@ -395,7 +423,119 @@ export async function render(root, { navigate }) {
   paintStatus();
 }
 
-async function importFile(file, note, navigate) {
+function pairingRecord(decision) {
+  const created = Boolean(decision.created || decision.status === 'create');
+  return {
+    strongName: decision.strongName,
+    status: created ? 'create' : 'matched',
+    exerciseId: decision.exerciseId,
+    exerciseName: decision.exerciseName || decision.strongName,
+    equipment: decision.equipment || 'other',
+    type: decision.type || 'weights',
+    confidence: decision.confidence || 0,
+    method: decision.method || (created ? 'create' : 'matched'),
+    created,
+  };
+}
+
+function describePairing(row) {
+  const target = row.created ? `New exercise · ${row.exerciseName}` : row.exerciseName;
+  const percent = Number.isFinite(Number(row.confidence)) ? `${Math.round(Number(row.confidence) * 100)}%` : '';
+  return percent ? `${target} · ${percent}` : target;
+}
+
+function mergePairings(existing, incoming) {
+  const map = new Map((Array.isArray(existing) ? existing : []).map((row) => [row.strongName, row]));
+  for (const row of incoming) map.set(row.strongName, row);
+  return [...map.values()].sort((a, b) => String(a.strongName).localeCompare(String(b.strongName)));
+}
+
+function importNoteText(count, decisions, parsed) {
+  const created = decisions.filter((row) => row.created).length;
+  const matched = decisions.length - created;
+  const parts = [`Imported ${count} workout${count === 1 ? '' : 's'}.`];
+  if (matched) parts.push(`Auto-paired ${matched}.`);
+  if (created) parts.push(`Added ${created} custom exercise${created === 1 ? '' : 's'}.`);
+  if (parsed.restRowsSkipped) parts.push(`Skipped ${parsed.restRowsSkipped} rest-timer rows.`);
+  if (parsed.warnings?.length) parts.push(parsed.warnings.slice(0, 2).join(' '));
+  return parts.join(' ');
+}
+
+function paintReview(box, rows) {
+  clear(box);
+  const list = Array.isArray(rows) ? rows : [];
+  if (!list.length) return;
+  box.append(
+    h('h3', {}, 'Imported exercise names'),
+    h('p', { class: 'hint' }, 'Paired on import. Change one if it should be a different exercise.'),
+  );
+  for (const row of list) {
+    box.append(h('div', { class: 'pair-row' },
+      h('div', {},
+        h('p', {}, row.strongName),
+        h('p', { class: 'hint' }, describePairing(row)),
+      ),
+      h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => changePairing(box, list, row),
+      }, 'Change'),
+    ));
+  }
+}
+
+async function changePairing(box, rows, row) {
+  const exerciseDoc = await getDoc(FILES.exercises);
+  const exercises = (exerciseDoc?.records || []).filter((exercise) => exercise && !exercise.deleted);
+  const picked = await openExercisePicker({
+    exercises,
+    title: row.strongName,
+    hint: 'Choose the exercise this Strong name should use.',
+    selectedId: row.created ? '' : row.exerciseId,
+    allowCreate: true,
+    createLabel: 'Keep as its own exercise',
+  });
+  if (!picked) return;
+  const custom = customExerciseFromStrong(row.strongName);
+  const next = picked.create
+    ? {
+      exerciseId: row.created ? row.exerciseId : crypto.randomUUID(),
+      exerciseName: custom.name,
+      equipment: custom.equipment,
+      type: custom.type,
+      created: true,
+      status: 'create',
+      method: 'manual',
+    }
+    : {
+      exerciseId: picked.id,
+      exerciseName: picked.name,
+      equipment: picked.equipment || 'other',
+      type: picked.type || 'weights',
+      created: false,
+      status: 'matched',
+      method: 'manual',
+    };
+  if (next.exerciseId === row.exerciseId && next.exerciseName === row.exerciseName) return;
+  try {
+    await rebindStrongName({
+      strongName: row.strongName,
+      exerciseId: next.exerciseId,
+      exerciseName: next.exerciseName,
+      equipment: next.equipment,
+      type: next.type,
+    });
+    const updated = rows.map((item) => (
+      item.strongName === row.strongName ? { ...item, ...next, confidence: item.confidence } : item
+    ));
+    await setMeta('importPairings', updated);
+    paintReview(box, updated);
+  } catch (error) {
+    reportError(error?.message || 'That pairing could not be saved.', 'Could not update the exercise');
+  }
+}
+
+async function importFile(file, note, navigate, review) {
   if (!file) return;
   setImportNote(note, 'Reading the file…', '');
   try {
@@ -408,36 +548,35 @@ async function importFile(file, note, navigate) {
       return;
     }
     const exerciseDoc = await getDoc(FILES.exercises);
-    const exercises = exerciseDoc?.records || [];
-    const binding = {};
-    const unknown = [];
+    const all = exerciseDoc?.records || [];
+    const exercises = all.filter((exercise) => exercise && !exercise.deleted);
     const names = new Set();
     for (const session of parsed.sessions) {
-      for (const set of session.sets) names.add(set.strongName);
+      for (const set of session.sets || []) names.add(set.strongName);
     }
-    for (const name of names) {
-      const found = matchExercise(name, exercises);
-      if (found) binding[name] = { exerciseId: found.id, exerciseName: found.name };
-      else unknown.push(name);
-    }
-    await setMeta('pendingImport', {
-      sessions: parsed.sessions,
-      binding,
-      unknown,
-      restRowsSkipped: parsed.restRowsSkipped,
-      warnings: parsed.warnings,
+    const decisions = [...names].sort((a, b) => a.localeCompare(b)).map((name) => {
+      const decision = pairingDecision(name, exercises);
+      if (!decision.exerciseId) decision.exerciseId = crypto.randomUUID();
+      return decision;
     });
-    if (unknown.length) {
-      setImportNote(note, `Pair ${unknown.length} exercise name${unknown.length === 1 ? '' : 's'} to finish the import.`, '');
+    const ambiguous = decisions.filter((decision) => decision.status === 'ambiguous');
+    if (ambiguous.length) {
+      await setMeta('pendingImport', {
+        sessions: parsed.sessions,
+        decisions,
+        restRowsSkipped: parsed.restRowsSkipped,
+        warnings: parsed.warnings,
+      });
+      setImportNote(note, `${ambiguous.length} name${ambiguous.length === 1 ? '' : 's'} need a quick check before the import finishes.`, '');
       navigate('#/pair');
       return;
     }
-    const count = await commitStrongImport({ parsedSessions: parsed.sessions, binding, exercises });
-    const extra = [];
-    if (parsed.restRowsSkipped) extra.push(`Skipped ${parsed.restRowsSkipped} rest-timer rows.`);
-    if (parsed.warnings?.length) extra.push(parsed.warnings.slice(0, 2).join(' '));
-    const suffix = extra.length ? ` ${extra.join(' ')}` : '';
-    setImportNote(note, `Imported ${count} workout${count === 1 ? '' : 's'}.${suffix}`, parsed.warnings?.length ? '' : 'ok');
+    const binding = bindingFromDecisions(decisions);
+    const count = await commitStrongImport({ parsedSessions: parsed.sessions, binding, exercises: all });
+    const saved = mergePairings(await getMeta('importPairings'), decisions.map(pairingRecord));
+    await setMeta('importPairings', saved);
+    paintReview(review, saved);
+    setImportNote(note, importNoteText(count, decisions.map(pairingRecord), parsed), parsed.warnings?.length ? '' : 'ok');
   } catch (error) {
     setImportNote(note, error.message || 'The import did not finish.', 'bad');
   }
@@ -458,8 +597,8 @@ async function exportCsv(message) {
       await uploadToFolder(getToken(), 'exports', name, csv, 'text/csv');
       message.textContent = 'Exported a Strong CSV on this phone and to the exports folder.';
       return;
-    } catch {
-      // The file already downloaded.
+    } catch (error) {
+      reportError(error?.message || 'The CSV is on this phone. Google Drive did not get a copy.', 'Drive did not get the export');
     }
   }
   message.textContent = 'Exported a Strong CSV on this phone.';
@@ -467,12 +606,17 @@ async function exportCsv(message) {
 
 async function syncNow(message) {
   if (!getToken()) {
-    message.textContent = 'Sign in to sync with Google Drive.';
+    reportError('Sign in to sync with Google Drive.', 'Sign-in needed');
     return;
   }
   message.textContent = 'Syncing…';
-  await flush();
-  message.textContent = await (await import('../sync.js')).statusText();
+  try {
+    await flush();
+    message.textContent = await (await import('../sync.js')).statusText();
+  } catch (error) {
+    message.textContent = 'Saved on this phone.';
+    reportError(error?.message || 'Drive sync did not finish. Workouts stay on this phone.', 'Drive sync did not finish');
+  }
 }
 
 async function runBackup(message) {
@@ -480,7 +624,7 @@ async function runBackup(message) {
     const backup = await backupNow();
     message.textContent = `Backup saved on Google Drive as ${backup.name}.`;
   } catch (error) {
-    message.textContent = error.message || 'The backup did not finish.';
+    reportError(error?.message || 'The backup did not finish.', 'Backup did not finish');
   }
 }
 
@@ -498,13 +642,17 @@ async function showBackups(box, message) {
         type: 'button',
         class: 'btn ghost',
         onclick: async () => {
-          await restoreBackup(file.id);
-          message.textContent = `Restored ${file.name}.`;
+          try {
+            await restoreBackup(file.id);
+            message.textContent = `Restored ${file.name}.`;
+          } catch (error) {
+            reportError(error?.message || 'That backup could not be restored.', 'Restore did not finish');
+          }
         },
       }, file.name));
     }
   } catch (error) {
-    message.textContent = error.message || 'Backups could not be listed.';
+    reportError(error?.message || 'Backups could not be listed.', 'Backups unavailable');
   }
 }
 
@@ -530,13 +678,17 @@ async function showRevisions(box, message) {
             type: 'button',
             class: 'btn ghost',
             onclick: async () => {
-              await restoreRevision(select.value, revision.id);
-              message.textContent = 'Merged that Drive version into the phone copy.';
+              try {
+                await restoreRevision(select.value, revision.id);
+                message.textContent = 'Merged that Drive version into the phone copy.';
+              } catch (error) {
+                reportError(error?.message || 'That version could not be restored.', 'Restore did not finish');
+              }
             },
           }, revision.modifiedTime || revision.id));
         }
       } catch (error) {
-        message.textContent = error.message || 'Earlier versions could not be loaded.';
+        reportError(error?.message || 'Earlier versions could not be loaded.', 'Earlier versions unavailable');
       }
     },
   }, 'Load versions'), list);
@@ -556,7 +708,7 @@ async function erase(root, message, navigate) {
     await setMeta('flash', `Deleted. Final backup: ${backup.name}.`);
     navigate('#/');
   } catch (error) {
-    message.textContent = error.message || 'Delete did not finish. Nothing was removed.';
+    reportError(error?.message || 'Delete did not finish. Nothing was removed.', 'Delete did not finish');
   }
 }
 
@@ -571,24 +723,28 @@ async function signOut(root, navigate) {
     danger: true,
   });
   if (!yes) return;
-  await revokeToken();
-  await clearAll();
-  resetDriveCache();
-  await seedIfEmpty({ sample: false });
-  navigate('#/');
+  try {
+    await revokeToken();
+    await clearAll();
+    resetDriveCache();
+    await seedIfEmpty({ sample: false });
+    navigate('#/');
+  } catch (error) {
+    reportError(error?.message || 'Sign-out did not finish. The copy on this phone is still here.', 'Sign-out did not finish');
+  }
 }
 
 async function doSignIn(message, root, navigate) {
   try {
     const ok = await signIn();
     if (!ok) {
-      message.textContent = 'Google sign-in did not finish. Workouts stay on this phone.';
+      reportError('Google sign-in did not finish. Workouts stay on this phone.', 'Sign-in did not finish');
       return;
     }
     scheduleSync();
     render(root, { navigate });
   } catch (error) {
-    message.textContent = error.message || 'Google sign-in could not load.';
+    reportError(error?.message || 'Google sign-in could not load.', 'Sign-in did not finish');
   }
 }
 

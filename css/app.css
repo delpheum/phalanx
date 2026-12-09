@@ -220,6 +220,17 @@ input::placeholder { color: var(--faint); }
 .import-note:empty { display: none; }
 .import-note.ok { color: var(--ok); }
 .import-note.bad { color: var(--danger); }
+.import-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  padding: 0.55rem 0.8rem calc(0.55rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--elev) 92%, transparent);
+  border-top: 1px solid var(--line);
+}
+.import-bar .btn { width: min(40rem, 100%); margin: 0 auto; display: block; }
 
 .suggest {
   list-style: none;
@@ -304,7 +315,7 @@ body[data-screen="workout"] .nav { display: none; }
 #update[hidden] { display: none; }
 
 .list, .plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.list-btn, .pick-list .btn {
+.list-btn {
   width: 100%;
   text-align: left;
   display: flex;
@@ -314,7 +325,48 @@ body[data-screen="workout"] .nav { display: none; }
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.pick-list { display: flex; flex-direction: column; gap: 0.4rem; max-height: 50dvh; overflow: auto; }
+h3 { font-size: 1rem; margin: 0; }
+.pair-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.pair-row .btn { flex: 0 0 auto; min-height: 48px; }
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.pick-choice {
+  width: 100%;
+  text-align: left;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  background: var(--elev-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.5rem 0.75rem;
+}
+.pick-choice small { color: var(--muted); font-size: 0.85rem; }
+.pick-choice[aria-current="true"] { border-color: var(--accent); }
+.pick-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dialog.sheet.picker {
+  overflow: hidden;
+  height: min(40rem, calc(100dvh - 0.75rem));
+  max-height: calc(100dvh - 0.75rem);
+}
+dialog.sheet .actions .btn { flex: 1 1 auto; }
 
 dialog.sheet {
   width: min(34rem, calc(100vw - 1.25rem));
@@ -332,6 +384,8 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 @media (max-width: 380px) {
   html[data-big="1"] { font-size: 17px; }
   .screen { padding-inline: 0.65rem; }
+  .pair-row { flex-wrap: wrap; }
+  .pair-row .btn { width: 100%; }
   .switch-row { font-size: 0.92rem; gap: 0.2rem; }
   .switch, .switch-ui { width: 2.8rem; }
   .switch input:checked + .switch-ui::after { transform: translateX(0.95rem); }
@@ -352,4 +406,15 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
 @media (max-width: 420px) and (max-aspect-ratio: 6 / 5) {
   h1 { font-size: 1.2rem; }
   .card { padding: 0.7rem; }
+  dialog.sheet {
+    width: calc(100vw - 0.5rem);
+    max-height: calc(100dvh - 0.5rem);
+    padding: 0.6rem;
+  }
+  dialog.sheet.picker {
+    width: calc(100vw - 0.5rem);
+    height: calc(100dvh - 0.4rem);
+    max-height: calc(100dvh - 0.4rem);
+  }
+  .pick-choice { min-height: 52px; }
 }

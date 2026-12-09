@@ -1,75 +1,187 @@
 import { getDoc, getMeta, setMeta } from '../db.js';
+import { reportError } from '../dialog.js';
 import { h } from '../dom.js';
+import { openExercisePicker } from '../exercise-pick.js';
 import { commitStrongImport } from '../import-run.js';
-import { suggestStandardName } from '../names.js';
+import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
 import { FILES } from '../model.js';
 
 export async function render(root, { navigate }) {
   const pending = await getMeta('pendingImport');
-  if (!pending?.sessions?.length) {
-    navigate('#/');
+  const sessions = pending?.sessions || [];
+  if (!sessions.length) {
+    navigate('#/settings');
     return;
   }
   const exerciseDoc = await getDoc(FILES.exercises);
-  const exercises = (exerciseDoc?.records || []).filter((exercise) => !exercise.deleted);
-  const message = h('p', { class: 'live', 'aria-live': 'polite' });
-  const rows = (pending.unknown || []).map((name) => {
-    const suggestion = suggestStandardName(name);
-    const select = h('select', { 'aria-label': `Match ${name}` },
-      h('option', { value: '' }, 'Add as a new exercise'),
-      exercises.map((exercise) => h('option', { value: exercise.id }, exercise.name)),
-    );
-    const input = h('input', { value: suggestion, 'aria-label': `Name for ${name}` });
-    select.addEventListener('change', () => {
-      input.disabled = select.value !== '';
+  const all = exerciseDoc?.records || [];
+  const exercises = all.filter((exercise) => exercise && !exercise.deleted);
+  let decisions = Array.isArray(pending.decisions) ? pending.decisions.map((decision) => ({ ...decision })) : null;
+  if (!decisions) {
+    const names = pending.unknown || [];
+    decisions = names.map((name) => {
+      const decision = pairingDecision(name, exercises);
+      if (!decision.exerciseId) decision.exerciseId = crypto.randomUUID();
+      return decision;
     });
-    return { name, select, input, box: h('section', { class: 'card' },
-      h('h2', {}, name),
-      h('label', { class: 'field' }, 'Pair with', select),
-      h('label', { class: 'field' }, 'Name if this is new', input),
-    ) };
-  });
+  }
+  for (const decision of decisions) {
+    if (decision.status === 'ambiguous') decision.needsChoice = true;
+    if (decision.needsChoice && !decision.catalogId && !decision.created) {
+      decision.catalogId = decision.exerciseId;
+      decision.catalogName = decision.exerciseName;
+    }
+  }
+  const message = h('p', { class: 'hint', 'aria-live': 'polite' });
 
-  root.replaceChildren(h('main', { class: 'screen' },
-    h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
-      h('h1', {}, 'Pair exercises'),
-    ),
-    h('p', {}, 'These Strong names are not in Phalanx yet. Pair each one once. The choice is saved as another name for that exercise.'),
-    pending.restRowsSkipped ? h('p', { class: 'hint' }, `Skipped ${pending.restRowsSkipped} rest-timer rows. Those are not sets.`) : null,
-    ...(pending.warnings || []).map((warning) => h('p', { class: 'hint' }, warning)),
-    message,
-    rows.map((row) => row.box),
-    h('button', {
-      type: 'button',
-      class: 'btn primary',
-      onclick: async () => {
-        const binding = { ...pending.binding };
-        const nextExercises = exercises.map((exercise) => ({ ...exercise }));
-        for (const row of rows) {
-          if (row.select.value) {
-            const exercise = nextExercises.find((item) => item.id === row.select.value);
-            binding[row.name] = { exerciseId: exercise.id, exerciseName: exercise.name };
-          } else {
-            const exerciseName = row.input.value.trim() || row.name;
-            const id = crypto.randomUUID();
-            binding[row.name] = { exerciseId: id, exerciseName };
-          }
-        }
-        try {
-          const count = await commitStrongImport({
-            parsedSessions: pending.sessions,
-            binding,
-            exercises: nextExercises,
-          });
-          await setMeta('flash', `Imported ${count} workout${count === 1 ? '' : 's'}.`);
-          navigate('#/');
-        } catch (error) {
-          message.textContent = error.message || 'The import did not finish.';
-        }
-      },
-    }, 'Save pairings'),
-  ));
+  function percent(decision) {
+    return `${Math.round((Number(decision.confidence) || 0) * 100)}%`;
+  }
+
+  function chooseCatalog(decision, exercise) {
+    decision.created = false;
+    decision.status = 'matched';
+    decision.exerciseId = exercise.id;
+    decision.exerciseName = exercise.name;
+    decision.equipment = exercise.equipment || 'other';
+    decision.type = exercise.type || 'weights';
+    decision.method = 'manual';
+  }
+
+  function chooseCustom(decision, name) {
+    const custom = customExerciseFromStrong(decision.strongName);
+    if (!decision.newId) decision.newId = crypto.randomUUID();
+    decision.created = true;
+    decision.status = 'create';
+    decision.exerciseId = decision.newId;
+    decision.exerciseName = (name || decision.strongName).trim() || decision.strongName;
+    decision.equipment = custom.equipment;
+    decision.type = custom.type;
+    decision.method = 'create';
+  }
+
+  async function pick(decision) {
+    const picked = await openExercisePicker({
+      exercises,
+      title: decision.strongName,
+      hint: 'Best guess is already filled in. Pick another exercise, or keep this name as its own.',
+      selectedId: decision.created ? '' : decision.exerciseId,
+      allowCreate: true,
+      createLabel: 'New exercise',
+    });
+    if (!picked) return;
+    if (picked.create) chooseCustom(decision, decision.strongName);
+    else chooseCatalog(decision, picked);
+    paint();
+  }
+
+  function paint() {
+    const ambiguous = decisions.filter((decision) => decision.needsChoice);
+    const auto = decisions.filter((decision) => !decision.needsChoice);
+    root.replaceChildren(h('main', { class: 'screen' },
+      h('header', { class: 'top' },
+        h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/settings') }, 'Back'),
+        h('h1', {}, ambiguous.length ? 'Check exercises' : 'Import ready'),
+      ),
+      ambiguous.length
+        ? h('p', {}, 'These names could match more than one exercise. The best guess is filled in.')
+        : h('p', {}, 'Every name was paired automatically. Import when you are ready.'),
+      pending.restRowsSkipped ? h('p', { class: 'hint' }, `Skipped ${pending.restRowsSkipped} rest-timer rows. Those are not sets.`) : null,
+      ...(pending.warnings || []).map((warning) => h('p', { class: 'hint' }, warning)),
+      message,
+      ...ambiguous.map((decision) => h('section', { class: 'card' },
+        h('h2', {}, decision.strongName),
+        decision.created
+          ? h('label', { class: 'field' }, 'Name for the new exercise', h('input', {
+            value: decision.exerciseName,
+            'aria-label': `Name for ${decision.strongName}`,
+            onchange: (event) => {
+              chooseCustom(decision, event.target.value);
+            },
+          }))
+          : h('button', { type: 'button', class: 'pick-choice', onclick: () => pick(decision) },
+            decision.exerciseName,
+            h('small', {}, `${decision.method === 'manual' ? 'Selected' : 'Best guess'} · ${percent(decision)}`),
+          ),
+        h('button', {
+          type: 'button',
+          class: 'text-btn',
+          onclick: () => {
+            if (decision.created) {
+              const guess = exercises.find((exercise) => exercise.id === decision.catalogId) || exercises.find((exercise) => exercise.name === decision.catalogName);
+              if (guess) chooseCatalog(decision, guess);
+              else pick(decision);
+            } else {
+              if (!decision.catalogId) {
+                decision.catalogId = decision.exerciseId;
+                decision.catalogName = decision.exerciseName;
+              }
+              chooseCustom(decision, decision.strongName);
+            }
+            paint();
+          },
+        }, decision.created ? 'Use the suggested exercise' : 'Use a new exercise instead'),
+      )),
+      auto.length ? h('section', { class: 'card' },
+        h('h2', {}, 'Auto-paired'),
+        h('p', { class: 'hint' }, 'You can change these now, or later in Settings.'),
+        ...auto.map((decision) => h('div', { class: 'pair-row' },
+          h('div', {},
+            h('p', {}, decision.strongName),
+            h('p', { class: 'hint' }, `${decision.created ? 'New exercise · ' : ''}${decision.exerciseName} · ${percent(decision)}`),
+          ),
+          h('button', { type: 'button', class: 'btn ghost', onclick: () => pick(decision) }, 'Change'),
+        )),
+      ) : null,
+      h('div', { class: 'import-bar' },
+        h('button', {
+          type: 'button',
+          class: 'btn primary',
+          onclick: () => finish(),
+        }, 'Import'),
+      ),
+    ));
+  }
+
+  async function finish() {
+    const binding = bindingFromDecisions(decisions);
+    try {
+      const count = await commitStrongImport({
+        parsedSessions: sessions,
+        binding,
+        exercises: all,
+      });
+      const saved = mergeStored(await getMeta('importPairings'), decisions);
+      await setMeta('importPairings', saved);
+      const created = decisions.filter((decision) => decision.created).length;
+      const matched = decisions.length - created;
+      await setMeta('flash', `Imported ${count} workout${count === 1 ? '' : 's'}. Auto-paired ${matched} and added ${created} custom exercise${created === 1 ? '' : 's'}.`);
+      navigate('#/');
+    } catch (error) {
+      reportError(error?.message || 'The import did not finish.', 'Import did not finish');
+    }
+  }
+
+  paint();
+}
+
+function mergeStored(existing, decisions) {
+  const map = new Map((Array.isArray(existing) ? existing : []).map((row) => [row.strongName, row]));
+  for (const decision of decisions) {
+    const created = Boolean(decision.created);
+    map.set(decision.strongName, {
+      strongName: decision.strongName,
+      status: created ? 'create' : 'matched',
+      exerciseId: decision.exerciseId,
+      exerciseName: decision.exerciseName || decision.strongName,
+      equipment: decision.equipment || 'other',
+      type: decision.type || 'weights',
+      confidence: decision.confidence || 0,
+      method: decision.method || (created ? 'create' : 'matched'),
+      created,
+    });
+  }
+  return [...map.values()].sort((a, b) => String(a.strongName).localeCompare(String(b.strongName)));
 }
 
 export function destroy() {}

@@ -1,4 +1,5 @@
 import { exerciseById } from './catalog.js';
+import { reportError } from './dialog.js';
 import { getToken, silentRenew } from './auth.js';
 import {
   appendError,
@@ -54,7 +55,6 @@ function plain(error) {
 
 export async function statusText() {
   const queue = await listQueue();
-  const err = (await getMeta('lastError')) || '';
   const count = queue.length;
   const noun = count === 1 ? 'change' : 'changes';
   if (!navigator.onLine) {
@@ -67,8 +67,7 @@ export async function statusText() {
       ? `Saved on this phone. ${count} ${noun} waiting for Google sign-in.`
       : 'Saved on this phone. Sign in to copy workouts to Google Drive.';
   }
-  if (err && count) return err;
-  if (count) return `Waiting to sync ${count} ${noun}.`;
+  if (count) return `Saved on this phone. ${count} ${noun} still waiting to sync.`;
   return 'Synced with Google Drive.';
 }
 
@@ -165,8 +164,10 @@ export async function flush({ renew = true } = {}) {
         return flush({ renew: false });
       }
     }
-    await setMeta('lastError', plain(error));
+    const text = plain(error);
+    await setMeta('lastError', text);
     await appendError('sync', `${error?.status || ''} ${error?.detail || error?.message || ''}`);
+    reportError(text, 'Drive sync did not finish');
   } finally {
     if (mine === runToken) {
       flushing = null;
