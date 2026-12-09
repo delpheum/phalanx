@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system" data-big="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12130f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <title>Phalanx privacy policy</title>
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body>
+  <main class="screen">
+    <header class="top">
+      <p class="eyebrow">Phalanx</p>
+      <h1>Privacy policy</h1>
+      <p class="hint">Last updated: December 9, 2026</p>
+    </header>
+    <section class="card">
+      <h2>What this is</h2>
+      <p>Phalanx is a personal workout log for one person. It is a web page you can install on a phone. There is no Phalanx company and no Phalanx server. The page talks to Google from your browser, and only after you sign in.</p>
+    </section>
+    <section class="card">
+      <h2>What it stores</h2>
+      <p>Workouts, sets, exercise names, notes, pain flags (a lift you marked as hurting), and settings. Settings include units, equipment, display choices, and a town name for a possible later weather check. There is no default town. Phalanx stores the town only. It does not store a street address.</p>
+      <p>This version does not send that town anywhere. A later version may ask the National Weather Service for a forecast using town-level coordinates, never a home address. When that ships, this page will be updated.</p>
+    </section>
+    <section class="card">
+      <h2>Where it lives</h2>
+      <p>A copy stays on the phone in the browser’s private storage so screens open without waiting on the network. Sign-out deletes that copy, including sets that were still waiting to sync.</p>
+      <p>If you sign in, Phalanx also keeps the same files in a folder named Phalanx on your Google Drive. It asks only for the Drive permission that covers files this app creates (<code>drive.file</code>). It does not ask to see the rest of your Drive. v1.0 does not ask for calendar access.</p>
+    </section>
+    <section class="card">
+      <h2>Sign-in</h2>
+      <p>Sign-in uses Google Identity Services in the browser. The OAuth client id in the code is a public browser client id, not a password. Access tokens stay in memory and are not written into the workout files. There are no analytics, ads, or tracking libraries.</p>
+    </section>
+    <section class="card">
+      <h2>Phone features</h2>
+      <p>During a workout the page can keep the screen awake, vibrate when rest ends, and show a notification. Those stay on the phone. Problems are written to an errors log in your Phalanx folder, not sent to another service.</p>
+    </section>
+    <section class="card">
+      <h2>How to take it back</h2>
+      <p>Sign out in Settings to wipe the phone copy. Delete all Phalanx data in Settings only after you type <code>delete phalanx</code>. That first saves a final backup in the exports folder, then deletes the files this app created.</p>
+      <p>To remove Phalanx’s access completely, open your Google Account, then Security, then Third-party access, and remove Phalanx. Drive’s own version history can still hold older copies until you delete them there.</p>
+    </section>
+    <p><a href="./index.html">Back to Phalanx</a></p>
+  </main>
+</body>
+</html>

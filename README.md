@@ -1,1 +1,113 @@
-# phalanx
+# Phalanx
+
+Personal workout log for one person. v1.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
+
+## Run locally
+
+ES modules do not load from `file://`. From this folder:
+
+```bash
+python3 -m http.server 8080
+```
+
+Open `http://127.0.0.1:8080`. The first load seeds two sample workouts so the log works with no network and no Google account. Sample workouts stay on the phone and are not uploaded.
+
+```bash
+npm test
+```
+
+That runs the Strong CSV round trip and the merge-by-id checks. Node 20 or newer is enough. There are no dependencies.
+
+## Config
+
+`config.js` holds the only values you change:
+
+| Name | Purpose |
+| --- | --- |
+| `BASE_PATH` | Leave `''`. URLs are relative, so they follow the directory the page is served from. |
+| `PAGES_URL` | `https://delpheum.github.io/phalanx/`. Not prefixed onto requests. |
+| `GOOGLE_ORIGIN` | `https://delpheum.github.io`. This is the OAuth JavaScript origin and the redirect origin. It has no `/phalanx` path. |
+| `GOOGLE_CLIENT_ID` | Public browser OAuth client id. Not a secret. |
+| `PICKER_API_KEY` | Empty until a browser API key exists. v1.0 does not open the Google Picker. |
+| `DRIVE_SCOPE` | `https://www.googleapis.com/auth/drive.file` only. Calendar is not requested. |
+
+Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come from Google. Nothing else is loaded from a CDN. The content security policy allows that host and the Drive API, and blocks everything else.
+
+## Deploy to GitHub Pages
+
+The public site is https://delpheum.github.io/phalanx/ from `main` at the repository root. The source has no tokens, no API secret, and no personal workout data. There is no license file; do not add one.
+
+Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/phalanx/` on Pages, `/` on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
+
+Google sign-in uses the token client. Set the OAuth client’s authorized JavaScript origin to `https://delpheum.github.io`. Do not put `/phalanx` on that origin. The flow does not redirect; if the console still requires a redirect URI, use `https://delpheum.github.io` as well. For local runs, add `http://127.0.0.1:8080` and `http://localhost:8080` next to that origin.
+
+An empty `.nojekyll` file is in the root so Pages does not run Jekyll. Open the Pages URL once while online so the service worker can store the app. After that it opens offline.
+
+## Data files
+
+Everything that syncs is versioned JSON (`version: 1`) with `format`, `timezone` (`America/New_York`), `updatedAt`, and `records`. Record ids are UUIDs. Before a write, Phalanx checks the Drive file’s etag and merges by id when the file changed. Nested sets merge by id too. A newer `updatedAt` wins a single record; an equal timestamp keeps the phone copy. Aliases are unioned.
+
+```
+Phalanx/
+  core/profile.json
+  core/settings.json
+  core/projects.json          (empty until a later release)
+  core/bodyweight.json        (empty until a later release)
+  exercise/exercises.json
+  exercise/programs.json
+  exercise/plan.json
+  exercise/sessions-YYYY-MM.json
+  exercise/pain.json
+  nutrition/reserved.json     (v2 slot, no food logs)
+  exports/                    weekly Strong CSV and backups
+  errors/log.json
+```
+
+Sessions live in the monthly file. Each session has `startedAt`, `endedAt`, `notes`, and `sets`. Each set has `exerciseId`, `setNumber`, `weight`, `weightUnit`, `reps`, targets, and `completedAt`. Extra fields such as `checkIn`, `cycleWeek`, and `projectIds` are reserved and are never written into the Strong CSV. Weight is stored in the unit it was logged in. Dumbbell weight is the total of both dumbbells.
+
+The active program is full body, in pounds, with no preset days or times. You set a schedule yourself. Targets are starting points, not a claim about anyone’s current lifts.
+
+## Strong CSV
+
+Export columns, in order:
+
+`Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE`
+
+Import also accepts semicolon-separated files, a `sep=` line, decimal commas, and the 2026 metric layout (`Weight (kg)`, `Duration (sec)`, `Rest Timer` rows, `W`/`D`/`F` set markers). Rest-timer rows are skipped. A plain `Weight` column is pounds unless Settings is set to metric, or the header names the unit.
+
+Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still that column layout, for a backup and for bringing history into Phalanx. A private export was not available for this build, so the parser follows that help page plus the column layouts documented by independent importers in 2026. Re-importing the same file updates the earlier import instead of copying it. Unmatched names are paired once and saved as aliases.
+
+## v1.0 checklist
+
+| Item | State |
+| --- | --- |
+| Strong-style workout screen: exercises, weight, reps, check | Done. Checked in desktop Chrome: start a workout, previous column, check a set, 2:30 rest clock, pain flag and a swap. Not tried on the Flip. |
+| Targets as placeholder text; empty check logs the target | Done. Unit test, and a checked empty row saved 95 lb × 5. |
+| Previous column, last session by default, best set in Settings | Done. Sample history showed 95×5. Best-set mode is covered by a unit test. |
+| Full body program, pounds, no preset schedule | Done. Targets are starter numbers. |
+| Each checked set saves on the phone and queues for Drive | Done on the phone copy. A checked set was in IndexedDB and the month file was in the upload queue. The Drive upload itself needs a real Google sign-in. |
+| IndexedDB copy loads the screen without waiting on Drive | Done. Sample data is seeded on first open. With the network forced off, the cached app still opened. |
+| Versioned JSON in a Phalanx folder; monthly session files; nutrition folder reserved | Done in the sync client. Creating the real Drive folder is untested without sign-in. |
+| Check for change, then merge by id, before a write | Done. Merge logic is unit-tested. The Drive etag check is untested against a live file. |
+| UUIDs on records | Done. The built-in catalog uses stable UUID v5 ids. Logged sets use `crypto.randomUUID`. |
+| Installable: manifest, service worker, offline cache | Done in code. Install on the Galaxy is untested. |
+| Start-workout shortcut | Done in the manifest (`./#/workout`) and `?start=1`. Untested on the launcher. |
+| Screen wake lock during a workout | Done when the setting is on (default on). Untested on the device. |
+| Number pad for weight and reps | Done (`inputmode`). |
+| Dark mode matching the phone, plus bigger text | Done. Default is match the phone and bigger text. |
+| Clock-based rest timer, 2:30 main / 1:30 accessory, vibrate and notify | Done in code. Android delivery with the screen off is best-effort; the time comes from the clock, not a tick count. Untested on the device. |
+| Plate calculator | Not in v1.0. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
+| Strong CSV import and export, aliases, one-time pairing | Done. Round-trip test passes. Not tried against a private export. |
+| Automatic weekly Strong CSV in `exports/` | Done in the sync path. Untested without Drive. |
+| Pain flag: skip the lift, offer a swap, no diagnosis | Done. |
+| Settings listed for v1.0 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |
+| Privacy policy, linked from Settings and sign-in, dated | Done. Last updated December 9, 2026. |
+| Achilles reading these files instead of Strong | Not done here. The JSON layout above is what a check-in can read. Switching Achilles is outside this repo. |
+| Google sign-in and Drive sync | Implemented, not verified with a real account from this environment. |
+| Picker API | Config value only. Empty. App runs without it. |
+
+A release is really done when the items above are tried on the phone: log a workout offline, confirm it syncs, import a Strong CSV, and change a setting.
+
+## Out of scope
+
+v1.1 and later from the roadmap are not in this build: editable programs, check-in, cardio and weather calls, projects, charts, profile tab, plate calculator, calendar skip, cover-screen and flex layouts, and nutrition. The core files and empty project, body-weight, and nutrition slots are there so those can be added without a new storage scheme.

@@ -1,0 +1,23 @@
+{
+  "name": "Phalanx",
+  "short_name": "Phalanx",
+  "description": "Personal workout log",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12130f",
+  "theme_color": "#12130f",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Start today's workout",
+      "short_name": "Start workout",
+      "url": "./#/workout",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

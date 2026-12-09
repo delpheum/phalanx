@@ -1,0 +1,8 @@
+{
+  "name": "phalanx",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
