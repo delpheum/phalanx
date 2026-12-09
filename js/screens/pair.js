@@ -4,6 +4,7 @@ import { h } from '../dom.js';
 import { openExercisePicker } from '../exercise-pick.js';
 import { commitStrongImport } from '../import-run.js';
 import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
+import { withCatalog } from '../catalog.js';
 import { FILES } from '../model.js';
 
 export async function render(root, { navigate }) {
@@ -15,7 +16,7 @@ export async function render(root, { navigate }) {
   }
   const exerciseDoc = await getDoc(FILES.exercises);
   const all = exerciseDoc?.records || [];
-  const exercises = all.filter((exercise) => exercise && !exercise.deleted);
+  const exercises = withCatalog(all);
   let decisions = Array.isArray(pending.decisions) ? pending.decisions.map((decision) => ({ ...decision })) : null;
   if (!decisions) {
     const names = pending.unknown || [];
@@ -149,7 +150,7 @@ export async function render(root, { navigate }) {
       const count = await commitStrongImport({
         parsedSessions: sessions,
         binding,
-        exercises: all,
+        exercises,
       });
       const saved = mergeStored(await getMeta('importPairings'), decisions);
       await setMeta('importPairings', saved);

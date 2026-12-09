@@ -1,7 +1,18 @@
 const LB_PER_KG = 0.45359237;
 
 export function displayUnit(settings) {
+  if (settings?.liftUnit === 'kg' || settings?.liftUnit === 'lb') return settings.liftUnit;
   return settings?.units === 'metric' ? 'kg' : 'lb';
+}
+
+export function bodyWeightUnit(settings) {
+  if (settings?.bodyUnit === 'kg' || settings?.bodyUnit === 'lb') return settings.bodyUnit;
+  return displayUnit(settings);
+}
+
+export function distancePreference(settings) {
+  if (settings?.distanceUnit === 'km' || settings?.distanceUnit === 'mi') return settings.distanceUnit;
+  return displayUnit(settings) === 'kg' ? 'km' : 'mi';
 }
 
 export function convertWeight(value, fromUnit, toUnit) {

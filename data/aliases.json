@@ -1,0 +1,1861 @@
+{
+  "8eada469-0d47-51e3-9955-2bc85a402cf2": {
+    "strong": [
+      "Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Back Squat",
+      "Barbell Back Squat"
+    ]
+  },
+  "6a884293-d850-51c4-b20b-11702222b785": {
+    "strong": [
+      "Leg Press"
+    ],
+    "hevy": [],
+    "other": [
+      "Leg Press (Machine)"
+    ]
+  },
+  "07751e27-63e8-5946-8c85-aecdc08dd5c5": {
+    "strong": [],
+    "hevy": [],
+    "other": [
+      "Goblet Squat",
+      "Goblet Squat (Dumbbell)"
+    ]
+  },
+  "15acbd78-e9c8-5b2b-a2b2-0c75f75cea00": {
+    "strong": [
+      "Bench Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Bench Press"
+    ]
+  },
+  "dd349681-01fb-5113-960d-5dad22ff0ba7": {
+    "strong": [
+      "Bench Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f4a6c73c-1fc3-5e08-9e80-35dd67dd1bf6": {
+    "strong": [
+      "Chest Press (Machine)"
+    ],
+    "hevy": [],
+    "other": [
+      "Chest Press"
+    ]
+  },
+  "c5836f5b-135f-589b-98b4-0e2e860c83bf": {
+    "strong": [
+      "Bent Over Row (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Barbell Row",
+      "Bent-Over Row (Barbell)"
+    ]
+  },
+  "6eb435da-b155-5e75-b67a-bc6aae0e7497": {
+    "strong": [
+      "Seated Row (Cable)"
+    ],
+    "hevy": [],
+    "other": [
+      "Seated Cable Row",
+      "Cable Row"
+    ]
+  },
+  "0203f86e-9bd7-5d27-b06a-36970129e189": {
+    "strong": [
+      "Bent Over One Arm Row (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Dumbbell Row",
+      "One Arm Dumbbell Row",
+      "Dumbbell Row (Single Arm)"
+    ]
+  },
+  "5fa6b7d2-c2a7-5d10-bddc-131c3238f24e": {
+    "strong": [
+      "Romanian Deadlift (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Romanian Deadlift",
+      "RDL"
+    ]
+  },
+  "9f16d5a9-b4de-5b8e-a28d-f223ed133341": {
+    "strong": [
+      "Romanian Deadlift (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "33d17706-e1f9-5d28-b468-81a7044bbfcf": {
+    "strong": [
+      "Deadlift (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Deadlift",
+      "Conventional Deadlift"
+    ]
+  },
+  "eec2a47a-920b-56b5-bc22-0960c8e4c7b8": {
+    "strong": [
+      "Overhead Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Shoulder Press (Dumbbell)",
+      "Dumbbell Overhead Press"
+    ]
+  },
+  "aa4ca3d6-82ba-5afb-9cd8-76821fa98c0a": {
+    "strong": [
+      "Overhead Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Shoulder Press (Barbell)",
+      "Military Press"
+    ]
+  },
+  "f45bceb4-4900-54e2-9068-d035c1c7da07": {
+    "strong": [
+      "Shoulder Press (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2796d1a7-d93a-5f70-ae88-1dcb4e66f7ae": {
+    "strong": [
+      "Lat Pulldown (Cable)"
+    ],
+    "hevy": [],
+    "other": [
+      "Lat Pulldown",
+      "Cable Pulldown"
+    ]
+  },
+  "3eacb7d4-e17c-55bf-832e-c29992b3a4a8": {
+    "strong": [
+      "Pull Up"
+    ],
+    "hevy": [],
+    "other": [
+      "Pullup",
+      "Pull Up (Bodyweight)",
+      "Pull-Up (Bodyweight)"
+    ]
+  },
+  "1040d627-ce76-5a23-9eeb-4d16f52c7043": {
+    "strong": [
+      "Lateral Raise (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Lateral Raise"
+    ]
+  },
+  "fcf28838-95bf-52ab-91f6-8d67380173bb": {
+    "strong": [
+      "Triceps Pushdown (Cable - Straight Bar)"
+    ],
+    "hevy": [],
+    "other": [
+      "Triceps Pushdown",
+      "Tricep Pushdown (Cable)"
+    ]
+  },
+  "3b4dc997-6023-5696-a411-bca24e48b608": {
+    "strong": [
+      "Bicep Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Dumbbell Curl",
+      "Biceps Curl (Dumbbell)"
+    ]
+  },
+  "25598c27-ee2a-5866-bf7c-d5c92519828c": {
+    "strong": [
+      "Hammer Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": [
+      "Hammer Curl"
+    ]
+  },
+  "fbacffe2-6daa-56eb-bd36-5ff8a60e19fc": {
+    "strong": [
+      "Face Pull (Cable)"
+    ],
+    "hevy": [],
+    "other": [
+      "Face Pull"
+    ]
+  },
+  "e139f3e6-b19f-533d-a192-c09f74f029a3": {
+    "strong": [
+      "Lying Leg Curl (Machine)"
+    ],
+    "hevy": [],
+    "other": [
+      "Lying Leg Curl"
+    ]
+  },
+  "07272baf-1f71-5428-8d59-d7889221a867": {
+    "strong": [
+      "Leg Extension (Machine)"
+    ],
+    "hevy": [],
+    "other": [
+      "Leg Extension"
+    ]
+  },
+  "344b6ffd-500a-5dfa-a8dd-e53dc1eb10dd": {
+    "strong": [
+      "Cable Crunch"
+    ],
+    "hevy": [],
+    "other": [
+      "Crunch (Cable)"
+    ]
+  },
+  "b6f7f750-6c16-503c-9777-bad1281fd356": {
+    "strong": [
+      "Push Up"
+    ],
+    "hevy": [],
+    "other": [
+      "Pushup",
+      "Push-Up (Bodyweight)",
+      "Push Up (Bodyweight)"
+    ]
+  },
+  "5f998cec-630f-57a4-ae85-dfcd8d6f8db0": {
+    "strong": [
+      "Running (Treadmill)"
+    ],
+    "hevy": [],
+    "other": [
+      "Treadmill"
+    ]
+  },
+  "73dcf66f-4a62-579d-a370-fd04131af72c": {
+    "strong": [
+      "Running"
+    ],
+    "hevy": [],
+    "other": [
+      "Run",
+      "Outdoor Running"
+    ]
+  },
+  "36e20522-9b54-59fb-8011-94dedaed18b0": {
+    "strong": [
+      "Cycling (Indoor)"
+    ],
+    "hevy": [],
+    "other": [
+      "Bike",
+      "Exercise Bike"
+    ]
+  },
+  "f8bac4f6-3708-530c-b7c8-6f0296ef591f": {
+    "strong": [
+      "Rowing (Machine)"
+    ],
+    "hevy": [],
+    "other": [
+      "Rowing",
+      "Rower",
+      "Indoor Row"
+    ]
+  },
+  "fe4c6b7c-69e4-5597-b683-cb6a94f27589": {
+    "strong": [],
+    "hevy": [],
+    "other": [
+      "Stair Climber (Machine)",
+      "Stairmaster"
+    ]
+  },
+  "53385344-4629-5a7b-b000-9a7f9c6a465b": {
+    "strong": [
+      "Ab Wheel"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7b22d3ed-cbfa-5f34-8ff5-3f78d4f551e6": {
+    "strong": [
+      "Aerobics"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3e3d1447-eefd-5451-bf77-83078b652925": {
+    "strong": [
+      "Arnold Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c885ba7f-ddf0-5585-b12f-534bb7527f3f": {
+    "strong": [
+      "Around the World"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0b87ec2e-e23d-50e1-9a11-1b3cb0f15868": {
+    "strong": [
+      "Back Extension"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "83fee7d1-9292-58d4-bb91-69c90bc61d9e": {
+    "strong": [
+      "Back Extension (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "966a9457-2401-5e0d-bd67-85adbfa9bf31": {
+    "strong": [
+      "Ball Slams"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9cf26e45-9419-5e59-bdc9-f6aaf8be9946": {
+    "strong": [
+      "Battle Ropes"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "da9eb1ac-1ca3-5295-856a-6bae4751b5d5": {
+    "strong": [
+      "Bench Dip"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "83ba9314-fca5-551e-b58d-7b08d381bb36": {
+    "strong": [
+      "Bench Press (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "eef83fd1-1482-57fa-a00e-d7699e2b7e18": {
+    "strong": [
+      "Bench Press (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f4d76d8e-e045-5152-aeab-3683b23ea26f": {
+    "strong": [
+      "Bench Press - Close Grip (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0cedd0c3-3edf-52fb-a1fd-c096025a3a72": {
+    "strong": [
+      "Bench Press - Wide Grip (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a763809c-8d19-5619-8c68-378dd44e9acc": {
+    "strong": [
+      "Bent Over Row (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9f1ff518-c086-5a8c-9d45-4eef7cada8eb": {
+    "strong": [
+      "Bent Over Row (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "5f057dbf-f978-5675-9886-1fff3f849ad4": {
+    "strong": [
+      "Bent Over Row - Underhand (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "cc24cb53-1cc9-54f5-8f92-8f730205ea88": {
+    "strong": [
+      "Bicep Curl (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c9e51855-a6f9-5269-b4d5-be947367e717": {
+    "strong": [
+      "Bicep Curl (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8dc226d4-efae-549d-877d-28bc1b40749c": {
+    "strong": [
+      "Bicep Curl (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d9445f9d-1f58-5116-84a8-2eba30eaf511": {
+    "strong": [
+      "Bicycle Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1aa98490-3b61-58cc-8795-0048772e3a84": {
+    "strong": [
+      "Box Jump"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "939c798c-546f-5778-95b8-d8632b820474": {
+    "strong": [
+      "Box Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "702c4ff8-cb50-5e76-9a74-1d30ebd10bff": {
+    "strong": [
+      "Bulgarian Split Squat"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "dcda125a-7cb4-5be2-8082-32214aa0a478": {
+    "strong": [
+      "Burpee"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f6fd00bc-5d13-523e-8725-7498af63f601": {
+    "strong": [
+      "Cable Crossover"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2d5d80e1-392f-51c6-96d8-d3d088fdf546": {
+    "strong": [
+      "Cable Kickback"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "90bc5c07-267c-53f1-809c-b658cec01393": {
+    "strong": [
+      "Cable Pull Through"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "fd6abc34-be68-5e71-aba5-b456c7c04829": {
+    "strong": [
+      "Cable Twist"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "82f7dad3-2da3-52c8-a327-a0966a3999f9": {
+    "strong": [
+      "Calf Press on Leg Press"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c2d57278-a411-5e53-8879-00b6b4b1f427": {
+    "strong": [
+      "Calf Press on Seated Leg Press"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "429fb112-908f-5490-baed-b4cb035c0c62": {
+    "strong": [
+      "Chest Dip"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "4cb90993-790c-557d-9aa7-597d147c4d04": {
+    "strong": [
+      "Chest Dip (Assisted)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "155858d2-12bc-54a9-b02d-98685ce45b44": {
+    "strong": [
+      "Chest Fly"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2ca7d6c5-9741-5b17-af99-78cd949f717b": {
+    "strong": [
+      "Chest Fly (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "97545faa-bf35-54ff-927e-8a770a5407ec": {
+    "strong": [
+      "Chest Fly (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3ef59b4c-429e-563b-8012-500e040fcfb1": {
+    "strong": [
+      "Chest Press (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "422916a5-06cf-5cc7-a891-b3865d58c991": {
+    "strong": [
+      "Chin Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a15e6caf-52d5-5b3f-93b4-8f2c4e01943a": {
+    "strong": [
+      "Chin Up (Assisted)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2af77356-d60e-5057-95e3-7008cc315bf7": {
+    "strong": [
+      "Clean (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "348e7481-760b-5736-8947-68bbcf1308be": {
+    "strong": [
+      "Clean and Jerk (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3db0f74f-7178-509d-adf7-7a2bac80fa4d": {
+    "strong": [
+      "Climbing"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3ca87eb5-0a06-5f5d-94d6-10cfe11da583": {
+    "strong": [
+      "Concentration Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "595efd30-3a87-52ef-b27d-088e1ba15509": {
+    "strong": [
+      "Cross Body Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0f828a58-7680-5b02-bda1-61faf25782ee": {
+    "strong": [
+      "Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "35381b06-d84e-54af-9a8c-010e65cb16d0": {
+    "strong": [
+      "Crunch (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2c2fbdc1-884e-5b6b-912c-2a05594d696d": {
+    "strong": [
+      "Crunch (Stability Ball)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f1bd9b71-6cd7-56f0-ae92-a2dfedf886a3": {
+    "strong": [
+      "Cycling"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "cff2034c-a45b-5f31-aaa5-8f37b9533dc8": {
+    "strong": [
+      "Deadlift (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "aec1bc1b-caaf-57da-8fb7-5c9f9e268931": {
+    "strong": [
+      "Deadlift (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "6f2de78e-e20a-5e0b-9ee3-ac3250ba0aeb": {
+    "strong": [
+      "Deadlift (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d61fa4ad-e752-5448-85f9-65fa5b8e022b": {
+    "strong": [
+      "Deadlift High Pull (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "30b2d16a-83ee-5941-a576-7c7ea5d60a74": {
+    "strong": [
+      "Decline Bench Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "295b58bb-c599-5a2a-a93c-2db14e678190": {
+    "strong": [
+      "Decline Bench Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c8fec72f-25d5-5614-8b16-bdf1598c9d57": {
+    "strong": [
+      "Decline Bench Press (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "577b630c-7d1d-5983-ba60-2cedec7e5c68": {
+    "strong": [
+      "Decline Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bb5a4898-159e-56f1-9b90-ed47418c64a1": {
+    "strong": [
+      "Deficit Deadlift (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "94560ae6-0caf-5806-849b-844bb53dfa03": {
+    "strong": [
+      "Elliptical Machine"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "af7ec7bd-14d9-59c1-a411-ba2a0a968c49": {
+    "strong": [
+      "Flat Knee Raise"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "98f14ba9-478f-5be6-a5df-27094cca1913": {
+    "strong": [
+      "Flat Leg Raise"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d17cf23a-b036-5e44-93e0-4bda6ac628eb": {
+    "strong": [
+      "Floor Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "70b05333-9f9f-5c4f-b8a5-9f44a9de04fb": {
+    "strong": [
+      "Front Raise (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "54dd7c61-9261-5b44-b644-a6965dfbac7a": {
+    "strong": [
+      "Front Raise (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "24b9b005-fa41-5f23-afaa-bcf6b35b54da": {
+    "strong": [
+      "Front Raise (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "436da0b5-f2aa-540c-b6a9-41602ea509ab": {
+    "strong": [
+      "Front Raise (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1163e055-de71-5e6b-a7ea-d2db1f7eed64": {
+    "strong": [
+      "Front Raise (Plate)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d1f755c8-0d23-58cb-887b-b61a6f72ecfa": {
+    "strong": [
+      "Front Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7b40d898-ca85-5825-9755-ce5973502401": {
+    "strong": [
+      "Glute Ham Raise"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "469819cb-e8d0-5e81-a6af-c94a8412d5c7": {
+    "strong": [
+      "Glute Kickback (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "22723001-813e-513c-b3d8-4dfcd3d030c2": {
+    "strong": [
+      "Goblet Squat (Kettlebell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b20c1b4a-825a-5369-8d66-decd009b01d4": {
+    "strong": [
+      "Good Morning (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ce3f9695-65b2-5a03-a07f-66480cce871a": {
+    "strong": [
+      "Hack Squat"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "187daaab-085b-5a97-b33b-80c5009ffb5f": {
+    "strong": [
+      "Hack Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "4d6b924e-f82e-5da6-a52b-f45712191b75": {
+    "strong": [
+      "Hammer Curl (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "210ffc7e-2ef8-5c5b-b51d-e51596c3222f": {
+    "strong": [
+      "Hammer Curl (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "945e4566-8243-5120-a03d-d4b489750e7d": {
+    "strong": [
+      "Handstand Push Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9c10b63d-372e-5148-b34b-79ce8a8d0a44": {
+    "strong": [
+      "Hang Clean (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ce680eeb-253a-5e01-8bed-48cdc17075da": {
+    "strong": [
+      "Hang Snatch (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "6708fdc1-571a-504c-94fc-6cfb2d850348": {
+    "strong": [
+      "Hanging Knee Raise"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c67f4336-f93a-5d8c-aa98-07b05f4b76d8": {
+    "strong": [
+      "Hanging Leg Raise"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0b6decc4-a538-5c30-aafa-d414f4f13be5": {
+    "strong": [
+      "High Knee Skips"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f5b209cc-42c7-56b1-b9c7-72a1b95a1b74": {
+    "strong": [
+      "Hiking"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1dcc06e7-5904-59fe-a89e-416c6d639b3c": {
+    "strong": [
+      "Hip Abductor (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "129b859b-022b-5ae4-a059-3b3364bc9e14": {
+    "strong": [
+      "Hip Adductor (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "96a82610-b199-595f-ab9d-cf3bd65f304c": {
+    "strong": [
+      "Hip Thrust (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "adbf3975-f6fe-58cd-b48c-b1393178880b": {
+    "strong": [
+      "Hip Thrust (Bodyweight)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "826f2c8d-04e5-5690-a819-bb28a527f532": {
+    "strong": [
+      "Incline Bench Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "41755ae0-0578-5320-b95a-21363031021b": {
+    "strong": [
+      "Incline Bench Press (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b2e9084f-5936-5919-b18e-8b8824706c52": {
+    "strong": [
+      "Incline Bench Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0a21ca34-80e9-525b-a14a-b91b551b8ce5": {
+    "strong": [
+      "Incline Bench Press (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "936677f5-80be-51be-9b58-bfa57507c706": {
+    "strong": [
+      "Incline Chest Fly (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "07c2eab1-6618-5ba6-96da-ac0a49011a28": {
+    "strong": [
+      "Incline Chest Press (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "77dcfe95-609e-5e74-99ba-0ee80c83fcd7": {
+    "strong": [
+      "Incline Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "68288bb8-7443-5b57-b0f4-3a367d0afae1": {
+    "strong": [
+      "Incline Row (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "235b142e-e85d-5796-bf05-effcad25f8be": {
+    "strong": [
+      "Inverted Row (Bodyweight)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "53810e4e-cb89-5866-be6f-6cd3b62b5453": {
+    "strong": [
+      "Iso-Lateral Chest Press (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f3d4f1d4-6417-5404-b54c-d6bd7f75566c": {
+    "strong": [
+      "Iso-Lateral Row (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9eb334c5-32e1-52b0-a040-b898cc42dad7": {
+    "strong": [
+      "Jackknife Sit Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0ed8855f-f5c0-5410-ab6e-877630c4bd4b": {
+    "strong": [
+      "Jump Rope"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b46cad91-05af-550b-89b8-83a3a5e578fd": {
+    "strong": [
+      "Jump Shrug (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bf302b9a-ca07-5a89-a70e-1965e348cfd8": {
+    "strong": [
+      "Jump Squat"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ba0dbd4a-da45-52bd-8a99-8640a0211490": {
+    "strong": [
+      "Jumping Jack"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ceff4a3c-9e78-5ed7-8d3c-1ee69ef8af42": {
+    "strong": [
+      "Kettlebell Swing"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "13a0ec6d-9c79-533f-b877-565eecdc2918": {
+    "strong": [
+      "Kettlebell Turkish Get Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3faf4f26-3c75-5c91-86db-a5da2cfa405a": {
+    "strong": [
+      "Kipping Pull Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "35965d6d-3ead-559d-896c-29b7cf47551d": {
+    "strong": [
+      "Knee Raise (Captain's Chair)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "36fc6e53-f9e9-5af0-ab01-ac5ac902edae": {
+    "strong": [
+      "Kneeling Pulldown (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "6dce8df0-6621-57c7-bd08-dfe6e6d9162b": {
+    "strong": [
+      "Knees to Elbows"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "63311f42-a993-575e-a10b-2dbab1d31ff8": {
+    "strong": [
+      "Lat Pulldown (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bc96e6c9-1a54-597a-8941-48c8f4fd56e1": {
+    "strong": [
+      "Lat Pulldown (Single Arm)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2d2e1df8-5520-5d75-baeb-28a0749e540d": {
+    "strong": [
+      "Lat Pulldown - Underhand (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "deab53d9-388e-5b40-af17-47cdac0c806a": {
+    "strong": [
+      "Lat Pulldown - Underhand (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "71687244-ea18-54e3-b4e0-e5d3d0314d58": {
+    "strong": [
+      "Lat Pulldown - Wide Grip (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "426983e8-cade-5b7b-845e-9c287df2916d": {
+    "strong": [
+      "Lateral Box Jump"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d5c33d0d-7974-52c3-8847-ff0e48312ba4": {
+    "strong": [
+      "Lateral Raise (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7f698cf1-c88e-5651-8092-a806e310fb3f": {
+    "strong": [
+      "Lateral Raise (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "fb6e879d-61d6-524c-9076-69c8b5439b27": {
+    "strong": [
+      "Lateral Raise (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bf22cc80-33f4-5565-9994-9a54965eb8c3": {
+    "strong": [
+      "Lunge (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d95c1400-1fcf-5288-991f-fb1bab3aa2c7": {
+    "strong": [
+      "Lunge (Bodyweight)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "66ac866e-d559-5993-a41d-3c668a763fc9": {
+    "strong": [
+      "Lunge (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bf9ce2b2-1cab-5d9f-9280-22f9fa72b4e3": {
+    "strong": [
+      "Mountain Climber"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "481c8e15-56ae-5f05-bbfc-2aa7fad8d72f": {
+    "strong": [
+      "Muscle Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8165ae33-2e53-5d4b-904f-9cc07da51ff2": {
+    "strong": [
+      "Oblique Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "514c1524-9f7d-52a9-9337-640b80323bc5": {
+    "strong": [
+      "Overhead Press (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "57893b7b-3710-5a07-a607-47fe70ee7bba": {
+    "strong": [
+      "Overhead Press (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1c1bbf3d-d81a-5c04-8415-4b4d88c6d751": {
+    "strong": [
+      "Overhead Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "afc51310-58f3-5137-82cd-b04da4e5d77b": {
+    "strong": [
+      "Pec Deck (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a6953c7e-2a6e-5524-bd28-1495a100d717": {
+    "strong": [
+      "Pendlay Row (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d8a08fee-bc09-5bc1-b5bb-840239afe29f": {
+    "strong": [
+      "Pistol Squat"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c4cc8fcf-6b00-5062-a05d-4581a3cc14c1": {
+    "strong": [
+      "Plank"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "81ce18d8-c545-5310-9d81-5b50d0a6e38a": {
+    "strong": [
+      "Power Clean"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "36481845-12fc-5477-9ae8-1db211a5f14c": {
+    "strong": [
+      "Power Snatch (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7170327d-97c5-5b9c-8e1b-c52b5541efb9": {
+    "strong": [
+      "Preacher Curl (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1f1e0f65-ebd8-5bcc-966f-b31044172499": {
+    "strong": [
+      "Preacher Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b8e41fa0-7356-5a2e-a127-a341849b7bbf": {
+    "strong": [
+      "Preacher Curl (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b4eb75b5-6e2e-5f9b-9690-700f56d5ab24": {
+    "strong": [
+      "Press Under (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "c3a535dd-2950-52a1-94bb-19b104945e78": {
+    "strong": [
+      "Pull Up (Assisted)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d8633a1f-e29b-5dc9-96b4-4db1e8cf9599": {
+    "strong": [
+      "Pull Up (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "dea90ac7-3510-549d-aed7-21f6e7ae5701": {
+    "strong": [
+      "Pullover (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "65f17c0d-3ef3-5bcf-87c9-8b3395b4ba87": {
+    "strong": [
+      "Pullover (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8dde9f0a-f490-595e-be8e-27b954c1fdb8": {
+    "strong": [
+      "Push Press"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8fda054e-d558-5f23-b8e2-beb817580049": {
+    "strong": [
+      "Push Up (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ef3fad62-6b6e-5064-9490-af5c0fc85fc3": {
+    "strong": [
+      "Push Up (Knees)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d85761c9-be10-56db-9ea7-21b369320b9e": {
+    "strong": [
+      "Rack Pull (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bae14380-7096-5de6-b3ef-1ba4176deab5": {
+    "strong": [
+      "Reverse Crunch"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "52cd60c0-4a4f-5758-9f7c-2b38b6894ecd": {
+    "strong": [
+      "Reverse Curl (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1b65b244-6049-5429-9c8b-f6b48644d135": {
+    "strong": [
+      "Reverse Curl (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "52a2901f-a81a-5e3e-8485-562a8fc61b39": {
+    "strong": [
+      "Reverse Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d8a8c0aa-8376-5483-b0f7-8853f33dba8e": {
+    "strong": [
+      "Reverse Fly (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "28b62cd3-ee3d-5397-9856-52c20cacbd56": {
+    "strong": [
+      "Reverse Fly (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "67a2a1a5-527a-5dc6-932d-aabf6f56328c": {
+    "strong": [
+      "Reverse Fly (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "6bfad75a-96b2-5fdc-9b1a-3188ee58a26d": {
+    "strong": [
+      "Reverse Grip Concentration Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9e7485d1-d99d-5032-8bf8-f720a324d771": {
+    "strong": [
+      "Reverse Plank"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "0d0b6af9-b6fb-5d52-91b2-5503d41575ba": {
+    "strong": [
+      "Russian Twist"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "56ffac92-6b38-5e20-8ba9-0839ceec7355": {
+    "strong": [
+      "Seated Calf Raise (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "edca860d-f3cc-5688-92a5-0139bec7ad5a": {
+    "strong": [
+      "Seated Calf Raise (Plate Loaded)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "53a9fa6d-1307-5081-a665-4692957cc0f4": {
+    "strong": [
+      "Seated Leg Curl (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e9119e4d-24d4-516e-b3f8-2fd16ded2a07": {
+    "strong": [
+      "Seated Leg Press (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "75b1dcdb-4e1b-5a15-8232-ac0dff99ebef": {
+    "strong": [
+      "Seated Overhead Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1b65935d-5393-506f-ad71-364930ab5ace": {
+    "strong": [
+      "Seated Overhead Press (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "821f94b6-a9e8-5437-8d16-3984a3a98878": {
+    "strong": [
+      "Seated Palms Up Wrist Curl (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bfb16c34-c952-5170-b406-30cf04bc2e5f": {
+    "strong": [
+      "Seated Row (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e986c3bd-6266-5d49-a54c-98987753c213": {
+    "strong": [
+      "Seated Wide-Grip Row (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "88641252-b117-5e1e-9aa7-bc42b41a73d2": {
+    "strong": [
+      "Shoulder Press (Plate Loaded)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "69bf6028-d7ad-585d-9565-5f0f932f1001": {
+    "strong": [
+      "Shrug (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7f68f37d-864f-538b-9a10-6181149f0953": {
+    "strong": [
+      "Shrug (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "afdf6487-688f-503f-b428-69882dcb35c3": {
+    "strong": [
+      "Shrug (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "aaa3d1e2-d2aa-5168-beae-93a3cabc971b": {
+    "strong": [
+      "Shrug (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "39e9e702-8b9d-5d8b-8e56-96616bfbf543": {
+    "strong": [
+      "Side Bend (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a1552855-8f63-5383-a299-8c93c003a280": {
+    "strong": [
+      "Side Bend (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "26e4060e-06d9-53e1-977b-d8ce1dc50166": {
+    "strong": [
+      "Side Bend (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ace2db55-1baf-576a-839c-11c5f0a8967a": {
+    "strong": [
+      "Side Plank"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "acf1e6a5-b5b7-5525-82bf-f7340b642ac7": {
+    "strong": [
+      "Single Leg Bridge"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7a5d2738-a72e-557b-b20d-13cf13cf5d3b": {
+    "strong": [
+      "Sit Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2f2300bf-cf81-5b3e-a633-8ce5fa042d0f": {
+    "strong": [
+      "Skating"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e130c8c3-22f3-56fd-9285-2ca95af84f7d": {
+    "strong": [
+      "Skiing"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b7e4b5b6-4a62-5dd8-b1e3-8c8b372fc3d2": {
+    "strong": [
+      "Skullcrusher (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e3a358a6-10d6-5893-b4fc-4608bbf72dad": {
+    "strong": [
+      "Skullcrusher (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1dd2258d-b1ac-5153-8795-4a1931566333": {
+    "strong": [
+      "Snatch (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "897f0a52-f834-5aec-9258-4dc06a2c1cbd": {
+    "strong": [
+      "Snatch Pull (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "077d0335-93e6-57a3-977f-eee74b4d5650": {
+    "strong": [
+      "Snowboarding"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "53142b21-ad5c-5b61-9d7d-f5d33ede691c": {
+    "strong": [
+      "Split Jerk (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "33e04e2b-9dd5-5ca7-a94f-92c4ecdb6e69": {
+    "strong": [
+      "Squat (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "49e5db1e-5840-5079-8bc9-6f24dcdfdb20": {
+    "strong": [
+      "Squat (Bodyweight)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "06e73326-73b8-5302-bf02-e3f13d9b9902": {
+    "strong": [
+      "Squat (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "20af0e25-3918-59ca-8d4a-e19b2fdc31f0": {
+    "strong": [
+      "Squat (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "90a41bbd-a2d4-5844-a845-64183634cc87": {
+    "strong": [
+      "Squat (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d6680c4e-b998-5fcc-943d-6781b53a5d03": {
+    "strong": [
+      "Squat Row (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e1c2be69-6337-5ba2-8f03-0ad37fe0b234": {
+    "strong": [
+      "Standing Calf Raise (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "ab243991-839b-52c3-a393-ed86b3edf81a": {
+    "strong": [
+      "Standing Calf Raise (Bodyweight)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a9c1056e-2a5b-593d-9fe8-15ae99cefe6f": {
+    "strong": [
+      "Standing Calf Raise (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "196e4ab7-7b52-57de-a1d4-f09ae3ccc2e6": {
+    "strong": [
+      "Standing Calf Raise (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "9a47b5b9-513b-54c1-b3ca-3cf26290b121": {
+    "strong": [
+      "Standing Calf Raise (Smith Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d113f3ab-7e0d-5119-9add-8e5161af27da": {
+    "strong": [
+      "Step-up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "bb44cbf0-2086-5606-b9d5-27cd7f41461a": {
+    "strong": [
+      "Stiff Leg Deadlift (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1d265b99-e4d8-5074-b679-47b79b529ec0": {
+    "strong": [
+      "Stiff Leg Deadlift (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "01c90d36-0eb4-59a4-97d7-95630ac24527": {
+    "strong": [
+      "Straight Leg Deadlift (Band)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "5ec1cfa6-52c1-5619-9f7c-3496e0f37041": {
+    "strong": [
+      "Stretching"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "800331c3-eb40-5ce8-bcb6-7674853e0e5f": {
+    "strong": [
+      "Strict Military Press (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "7a2fa457-9001-5b09-829b-89f368f3f43d": {
+    "strong": [
+      "Sumo Deadlift (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "71624798-8cb9-5f34-917b-dd5cb4dbb6e8": {
+    "strong": [
+      "Sumo Deadlift High Pull (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "b6186eb2-7724-552c-87e0-da93ec862f65": {
+    "strong": [
+      "Superman"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1bcdb1e9-c5b4-5bba-8be6-cab00f2a8df1": {
+    "strong": [
+      "Swimming"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2206b381-3ce7-557f-b2bf-ca849256ccd7": {
+    "strong": [
+      "T Bar Row"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "1d2a82be-c218-5e7e-a844-6f1770005675": {
+    "strong": [
+      "Thruster (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8a78e8f8-a1af-5514-bc6a-03b4004e7727": {
+    "strong": [
+      "Thruster (Kettlebell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "d025abd2-3c3c-5dc9-99d4-6f1ec14b9362": {
+    "strong": [
+      "Toes To Bar"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "f99ba124-e88d-586b-b9c1-9f2655ba8ede": {
+    "strong": [
+      "Torso Rotation (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "be472ed0-2dc3-5edb-92da-bef7d2f55b21": {
+    "strong": [
+      "Trap Bar Deadlift"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "14c06b5d-397f-589b-8de3-82e8d470301f": {
+    "strong": [
+      "Triceps Dip"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "6f8531e2-0bed-5e00-b96b-ec65d2b3b786": {
+    "strong": [
+      "Triceps Dip (Assisted)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "47127a0a-b855-552e-9694-6eb8cd466dd9": {
+    "strong": [
+      "Triceps Extension"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "4fc6995e-5c02-5754-822c-bd0b67be0433": {
+    "strong": [
+      "Triceps Extension (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "524a8ae1-1639-5655-95ee-6a1a408f1c39": {
+    "strong": [
+      "Triceps Extension (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "cb336912-050d-51bc-b0bc-9ef75748d5f1": {
+    "strong": [
+      "Triceps Extension (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "caea3c8d-7fb4-5429-99b0-fd08bbbf352c": {
+    "strong": [
+      "Triceps Extension (Machine)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e49de4b2-e941-5c72-95fd-cf0a05361171": {
+    "strong": [
+      "Upright Row (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "82cd3e2e-401d-58c4-bb8e-e3be7d5e6415": {
+    "strong": [
+      "Upright Row (Cable)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "29d78fea-e50c-5bfc-8a7f-be35a42c6165": {
+    "strong": [
+      "Upright Row (Dumbbell)"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "a31bbfd4-fba8-5936-b614-d6214f1af4d8": {
+    "strong": [
+      "V Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "3ccce98e-3f9c-566e-82c9-f22904a33fcb": {
+    "strong": [
+      "Walking"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "8b06a7df-2318-5243-9729-de6235ca7b19": {
+    "strong": [
+      "Wide Pull Up"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "e2c465e7-8e64-57cd-b0a9-272668e7fa66": {
+    "strong": [
+      "Wrist Roller"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "2830dfa1-25ea-5682-a47c-faab508a51c7": {
+    "strong": [
+      "Yoga"
+    ],
+    "hevy": [],
+    "other": []
+  },
+  "4460780c-2a2f-5b62-880f-624f3309e7ae": {
+    "strong": [
+      "Zercher Squat (Barbell)"
+    ],
+    "hevy": [],
+    "other": []
+  }
+}

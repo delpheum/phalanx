@@ -1,3 +1,6 @@
+import aliasFile from '../data/aliases.json' with { type: 'json' };
+import strongCatalog from '../data/catalog-strong.json' with { type: 'json' };
+
 /** Stable ids for the built-in catalog. User-created records use crypto.randomUUID. */
 export const ID = {
   squat: '8eada469-0d47-51e3-9955-2bc85a402cf2',
@@ -53,7 +56,7 @@ function ex(id, name, aliases, fields) {
   };
 }
 
-export const EXERCISES = [
+const BASE_EXERCISES = [
   ex(ID.squat, 'Barbell Squat', ['Squat (Barbell)', 'Back Squat', 'Barbell Back Squat'], { role: 'main', equipment: 'barbell', muscles: ['quads', 'glutes'], swapGroup: 'squat' }),
   ex(ID.legPress, 'Machine Leg Press', ['Leg Press', 'Leg Press (Machine)'], { equipment: 'machine', muscles: ['quads', 'glutes'], swapGroup: 'squat' }),
   ex(ID.goblet, 'Dumbbell Goblet Squat', ['Goblet Squat', 'Goblet Squat (Dumbbell)'], { equipment: 'dumbbell', muscles: ['quads'], swapGroup: 'squat' }),
@@ -86,6 +89,71 @@ export const EXERCISES = [
   ex(ID.rower, 'Rowing Machine', ['Rowing', 'Rower', 'Indoor Row'], { equipment: 'machine', type: 'cardio', muscles: ['back', 'legs'], swapGroup: 'row-cardio' }),
   ex(ID.stairs, 'Stair Climber', ['Stair Climber (Machine)', 'Stairmaster'], { equipment: 'machine', type: 'cardio', muscles: ['legs'], swapGroup: 'stairs' }),
 ];
+
+/** Strong, Hevy, and other spellings live in data/aliases.json so a rename is one line. */
+export function aliasEntry(id) {
+  return aliasFile[id] || { strong: [], hevy: [], other: [] };
+}
+
+export function aliasLabels(id) {
+  const entry = aliasEntry(id);
+  return [...(entry.strong || []), ...(entry.hevy || []), ...(entry.other || [])];
+}
+
+function withAliasFile(exercise) {
+  const labels = aliasLabels(exercise.id);
+  return { ...exercise, aliases: labels.length ? labels : [...(exercise.aliases || [])] };
+}
+
+const STRONG_OWNER = new Map();
+for (const [id, entry] of Object.entries(aliasFile)) {
+  for (const name of entry.strong || []) STRONG_OWNER.set(name, id);
+}
+
+function ownedElsewhere(alias, id) {
+  const owner = STRONG_OWNER.get(alias);
+  return Boolean(owner && owner !== id);
+}
+
+export function strongOwnerId(name) {
+  return STRONG_OWNER.get(name) || '';
+}
+
+export const EXERCISES = [...BASE_EXERCISES, ...strongCatalog].map(withAliasFile);
+
+/** Catalog records plus anything saved on this phone. Built-in spellings come from the alias file. */
+export function withCatalog(stored = []) {
+  const byId = new Map(EXERCISES.map((exercise) => [exercise.id, {
+    ...exercise,
+    userAliases: [],
+  }]));
+  for (const record of stored || []) {
+    if (!record?.id) continue;
+    const base = byId.get(record.id);
+    if (base) {
+      byId.set(record.id, {
+        ...base,
+        ...record,
+        name: base.name,
+        equipment: base.equipment,
+        type: base.type,
+        muscles: base.muscles,
+        role: base.role,
+        restSec: record.restSec || base.restSec,
+        swapGroup: base.swapGroup,
+        aliases: [...new Set([
+          ...base.aliases,
+          ...(record.aliases || []).filter((alias) => !ownedElsewhere(alias, record.id)),
+        ])],
+        userAliases: [...(record.userAliases || [])],
+        deleted: Boolean(record.deleted),
+      });
+    } else if (!record.deleted) {
+      byId.set(record.id, { ...record, userAliases: [...(record.userAliases || [])] });
+    }
+  }
+  return [...byId.values()].filter((exercise) => exercise && !exercise.deleted);
+}
 
 export const PLAN_EXERCISES = [
   { exerciseId: ID.squat, sets: 3, targetReps: 5, targetWeight: 95, unit: 'lb' },

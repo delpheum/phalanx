@@ -36,10 +36,24 @@ export function defaultSettings(at = SEED_AT) {
     id: SETTINGS_ID,
     updatedAt: at,
     units: 'imperial',
+    liftUnit: 'lb',
+    bodyUnit: 'lb',
+    distanceUnit: 'mi',
     barWeightLb: 45,
     platesLb: [45, 35, 25, 10, 5, 2.5],
     weightJumpLb: 5,
     previousMode: 'last',
+    previousSource: 'any',
+    incompleteSets: 'ask',
+    lockCompleted: false,
+    confirmDeleteSet: true,
+    restIncrement: 30,
+    restAutoStart: true,
+    restVibrate: true,
+    restSound: 'beep',
+    restMainSec: 150,
+    restAccessorySec: 90,
+    oneRm: 'epley',
     timeFormat: '12',
     weekStart: 'monday',
     keepAwake: true,
@@ -52,6 +66,16 @@ export function defaultSettings(at = SEED_AT) {
     weeklyExportWeek: '',
     deleted: false,
   };
+}
+
+export function normalizeSettings(settings) {
+  const next = { ...defaultSettings(), ...(settings || {}) };
+  if (!settings?.liftUnit) next.liftUnit = settings?.units === 'metric' ? 'kg' : 'lb';
+  if (!settings?.bodyUnit) next.bodyUnit = next.liftUnit;
+  if (settings?.distanceUnit !== 'km' && settings?.distanceUnit !== 'mi') {
+    next.distanceUnit = next.liftUnit === 'kg' ? 'km' : 'mi';
+  }
+  return next;
 }
 
 function sampleId(n) {

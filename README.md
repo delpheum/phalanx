@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v1.0.2 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
+Personal workout log for one person. v1.0.3 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
 
 ## Run locally
 
@@ -103,7 +103,7 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 | Dark mode matching the phone, plus bigger text | Done. Default is match the phone and bigger text. |
 | Clock-based rest timer, 2:30 main / 1:30 accessory, vibrate and notify | Done in code. Android delivery with the screen off is best-effort; the time comes from the clock, not a tick count. Untested on the device. |
 | Plate calculator | Not in v1.0. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
-| Strong CSV import and export, aliases, automatic pairing | Done. Import accepts the current Strong header and the older one. High-confidence names pair themselves. Export still writes the older columns. |
+| Strong CSV import and export, aliases, automatic pairing | Done. Every built-in Strong name is an alias in `data/aliases.json`. Machine and cable stay separate. Export still writes the older columns. |
 | Automatic weekly Strong CSV in `exports/` | Done in the sync path. Untested without Drive. |
 | Pain flag: skip the lift, offer a swap, no diagnosis | Done. |
 | Settings listed for v1.0 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |

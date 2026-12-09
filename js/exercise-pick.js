@@ -9,7 +9,8 @@ const EQUIPMENT_TEXT = {
   kettlebell: 'kettlebell kb',
   band: 'band',
   assisted: 'assisted',
-  smith: 'smith',
+  smith: 'smith machine',
+  plate: 'plate loaded',
   'ez-bar': 'ez-bar ez bar',
 };
 

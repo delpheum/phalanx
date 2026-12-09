@@ -65,12 +65,18 @@ export async function rebindStrongName({ strongName, exerciseId, exerciseName, e
   const records = (exerciseDoc?.records || []).map((exercise) => ({
     ...exercise,
     aliases: [...(exercise.aliases || [])],
+    userAliases: [...(exercise.userAliases || [])],
   }));
   const stamp = nowIso();
   for (const exercise of records) {
     const index = exercise.aliases.indexOf(strongName);
     if (index >= 0) {
       exercise.aliases.splice(index, 1);
+      exercise.updatedAt = stamp;
+    }
+    const userIndex = exercise.userAliases.indexOf(strongName);
+    if (userIndex >= 0) {
+      exercise.userAliases.splice(userIndex, 1);
       exercise.updatedAt = stamp;
     }
   }
@@ -80,6 +86,7 @@ export async function rebindStrongName({ strongName, exerciseId, exerciseName, e
       id: exerciseId,
       name: exerciseName,
       aliases: [],
+      userAliases: [],
       role: 'accessory',
       restSec: 90,
       equipment: equipment || 'other',
@@ -91,8 +98,8 @@ export async function rebindStrongName({ strongName, exerciseId, exerciseName, e
     };
     records.push(exercise);
   }
-  if (exercise.name !== strongName && !exercise.aliases.includes(strongName)) {
-    exercise.aliases.push(strongName);
+  if (!exercise.userAliases.includes(strongName)) {
+    exercise.userAliases.push(strongName);
     exercise.updatedAt = stamp;
   }
 

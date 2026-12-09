@@ -150,10 +150,25 @@ function loadLb(set) {
   return convertWeight(set.weight, set.weightUnit || 'lb', 'lb') || 0;
 }
 
-export function previousSet({ exerciseId, setNumber, setKind = 'work', sessions, mode = 'last', excludeSessionId }) {
+export function previousSet({
+  exerciseId,
+  setNumber,
+  setKind = 'work',
+  sessions,
+  mode = 'last',
+  excludeSessionId,
+  source = 'any',
+  planId = null,
+  routineName = '',
+}) {
   const past = [];
   for (const session of sessions || []) {
     if (!session || session.deleted || session.id === excludeSessionId || !session.endedAt) continue;
+    if (source === 'routine') {
+      const samePlan = planId && session.planId && session.planId === planId;
+      const sameName = routineName && session.name === routineName;
+      if (!samePlan && !sameName) continue;
+    }
     for (const set of session.sets || []) {
       if (!set || set.deleted || set.skipped || !set.completedAt) continue;
       if (set.exerciseId !== exerciseId) continue;
@@ -239,6 +254,24 @@ export function painMessage(records, exerciseId, now = new Date()) {
     && Date.parse(record.at) >= cutoff
   )).length;
   return count >= 2 ? PAIN_REPEAT_NOTE : PAIN_NOTE;
+}
+
+export function settleIncomplete(sets, mode, at = new Date()) {
+  const stamp = nowIso(at);
+  return (sets || []).map((set) => {
+    if (!set || set.deleted || set.skipped || set.completedAt) return set;
+    if (mode === 'target') {
+      return {
+        ...set,
+        weight: set.weight ?? set.targetWeight ?? null,
+        reps: set.reps ?? set.targetReps ?? null,
+        completedAt: stamp,
+        updatedAt: stamp,
+      };
+    }
+    if (mode === 'discard') return { ...set, deleted: true, updatedAt: stamp };
+    return set;
+  });
 }
 
 export function findActive(sessions) {

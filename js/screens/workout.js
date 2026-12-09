@@ -2,10 +2,11 @@ import { getDoc, getMeta, listDocs, saveRecordFile, saveSession } from '../db.js
 import { h } from '../dom.js';
 import { ask, reportError } from '../dialog.js';
 import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
-import { exerciseById } from '../catalog.js';
+import { exerciseById, withCatalog } from '../catalog.js';
 import { collectSessions, FILES } from '../model.js';
 import { activePlan } from '../model.js';
 import { clearScheduledRest, enableRestAlerts, restAlert, scheduleRestNotification } from '../notify.js';
+import { toStrongExerciseName } from '../names.js';
 import { readSettings } from '../db.js';
 import { scheduleSync } from '../sync.js';
 import { addSeconds, nowIso } from '../time.js';
@@ -22,6 +23,7 @@ import {
   placeholderWeight,
   previousSet,
   resolveCheck,
+  settleIncomplete,
   sessionHasExercise,
   shownWeight,
   skipExerciseSets,
@@ -50,7 +52,7 @@ export async function render(root, { navigate }) {
     getDoc(FILES.pain),
   ]);
   const plan = activePlan(planDoc);
-  const exercises = (exerciseDoc?.records || []).filter((exercise) => exercise && !exercise.deleted);
+  const exercises = withCatalog(exerciseDoc?.records || []);
   const byId = exerciseById(exercises);
   const unit = displayUnit(settings);
   let pain = painDoc?.records || [];
@@ -65,14 +67,18 @@ export async function render(root, { navigate }) {
 
   const rest = h('div', { class: 'rest', 'data-rest': '1', hidden: true },
     h('p', { class: 'rest-clock', 'data-rest-clock': '1' }, '0:00'),
-    h('button', { type: 'button', class: 'btn ghost', onclick: () => bumpRest(30) }, '+30s'),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => bumpRest(-(Number(settings.restIncrement) || 30)) }, `-${Number(settings.restIncrement) || 30}s`),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => bumpRest(Number(settings.restIncrement) || 30) }, `+${Number(settings.restIncrement) || 30}s`),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => clearRest() }, 'Skip'),
   );
 
   function stampNames() {
     for (const set of session.sets) {
       const exercise = byId.get(set.exerciseId);
-      if (exercise && !set.strongName) set.exerciseName = exercise.name;
+      if (exercise && !set.strongName) {
+        set.exerciseName = exercise.name;
+        set.strongName = toStrongExerciseName(exercise);
+      }
     }
   }
 
@@ -129,13 +135,19 @@ export async function render(root, { navigate }) {
     if (bar) bar.hidden = false;
     if (remain <= 0 && !session.restAlerted) {
       session.restAlerted = true;
-      restAlert();
+      restAlert(settings);
       persist();
     }
   }
 
+  function restSeconds(exercise) {
+    if (exercise?.role === 'main') return Number(settings.restMainSec) || 150;
+    return Number(settings.restAccessorySec) || 90;
+  }
+
   async function startRest(exercise) {
-    const seconds = exercise?.restSec || (exercise?.role === 'main' ? 150 : 90);
+    if (settings.restAutoStart === false) return;
+    const seconds = restSeconds(exercise);
     session.restEndsAt = addSeconds(nowIso(), seconds);
     session.restAlerted = false;
     await persist();
@@ -288,6 +300,9 @@ export async function render(root, { navigate }) {
       setKind: set.setKind || 'work',
       sessions: historySessions(),
       mode: settings.previousMode === 'best' ? 'best' : 'last',
+      source: settings.previousSource === 'routine' ? 'routine' : 'any',
+      planId: session.planId,
+      routineName: session.name,
       excludeSessionId: session.id,
     }), unit) || '—';
     const label = set.setKind === 'warmup' ? 'W' : set.setKind === 'drop' ? 'D' : set.setKind === 'failure' ? 'F' : String(set.setNumber || '');
@@ -299,7 +314,7 @@ export async function render(root, { navigate }) {
       'aria-label': `Weight in ${set.weightUnit || unit}`,
       placeholder: placeholderWeight(set, unit),
       value: shownWeight(set, unit),
-      disabled: set.skipped,
+      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
     });
     const reps = h('input', {
       'data-field': 'reps',
@@ -308,7 +323,7 @@ export async function render(root, { navigate }) {
       'aria-label': 'Reps',
       placeholder: set.targetReps == null ? '' : String(set.targetReps),
       value: set.reps == null ? '' : String(set.reps),
-      disabled: set.skipped,
+      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
       onkeydown: (event) => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -331,6 +346,11 @@ export async function render(root, { navigate }) {
         disabled: set.skipped,
         onclick: () => onCheck(set, row),
       }, set.completedAt ? '✓' : ''),
+      h('button', {
+        type: 'button',
+        class: 'text-btn span-all',
+        onclick: () => removeSet(set),
+      }, 'Delete'),
     );
     if (exercise?.type === 'cardio' || set.distance != null || set.seconds != null) {
       row.append(h('span', { class: 'hint span-all' }, [
@@ -410,7 +430,36 @@ export async function render(root, { navigate }) {
     draw();
   }
 
+  async function removeSet(set) {
+    if (settings.confirmDeleteSet !== false) {
+      const yes = await ask(root, {
+        title: 'Delete this set?',
+        text: 'The set is removed from this workout.',
+        confirmLabel: 'Delete set',
+        danger: true,
+      });
+      if (!yes) return;
+    }
+    set.deleted = true;
+    set.updatedAt = nowIso();
+    await persist();
+    draw();
+  }
+
   async function finish() {
+    const open = session.sets.some((set) => set && !set.deleted && !set.skipped && !set.completedAt);
+    const mode = settings.incompleteSets || 'ask';
+    if (open && mode === 'ask') {
+      const yes = await ask(root, {
+        title: 'Unfinished sets',
+        text: 'Log the empty sets as their target, or drop them from this workout?',
+        confirmLabel: 'Log targets',
+        cancelLabel: 'Discard them',
+      });
+      session.sets = settleIncomplete(session.sets, yes ? 'target' : 'discard');
+    } else if (open) {
+      session.sets = settleIncomplete(session.sets, mode);
+    }
     const done = session.sets.filter((set) => set.completedAt && !set.deleted).length;
     if (!done) {
       const yes = await ask(root, {

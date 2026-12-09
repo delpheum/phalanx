@@ -6,8 +6,9 @@ import { ask, reportError } from '../dialog.js';
 import { clear, field, h } from '../dom.js';
 import { openExercisePicker } from '../exercise-pick.js';
 import { commitStrongImport, rebindStrongName } from '../import-run.js';
+import { withCatalog } from '../catalog.js';
 import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
-import { FILES } from '../model.js';
+import { collectSessions, FILES } from '../model.js';
 import { applySettings, downloadBlob } from '../prefs.js';
 import { parseStrongCsv } from '../strong-csv.js';
 import {
@@ -25,7 +26,7 @@ import {
 } from '../sync.js';
 import { resetDriveCache } from '../drive.js';
 import { displayLocation, formatPlace, geocodeSearchUrl } from '../places.js';
-import { displayUnit } from '../units.js';
+import { bodyWeightUnit, displayUnit, distancePreference } from '../units.js';
 import { nowIso, weekStartKey } from '../time.js';
 
 let current = null;
@@ -68,6 +69,27 @@ function binarySwitch({ value, offValue, offLabel, onValue, onLabel, label, onCh
     h('label', { class: 'switch' }, input, h('span', { class: 'switch-ui', 'aria-hidden': 'true' })),
     on,
   );
+}
+
+function toggleSwitch({ label, checked, onChange }) {
+  const input = h('input', {
+    type: 'checkbox',
+    role: 'switch',
+    'aria-label': label,
+    checked,
+  });
+  input.addEventListener('change', () => onChange(input.checked));
+  return h('label', { class: 'switch-line' },
+    h('span', {}, label),
+    h('span', { class: 'switch' }, input, h('span', { class: 'switch-ui', 'aria-hidden': 'true' })),
+  );
+}
+
+function choicePicker(label, value, options, onChange) {
+  return field(label, h('select', {
+    'aria-label': label,
+    onchange: (event) => onChange(event.target.value),
+  }, options.map(([id, text]) => h('option', { value: id, selected: value === id }, text))));
 }
 
 function locationSummary(settings) {
@@ -235,6 +257,15 @@ function setImportNote(note, text, tone) {
 
 export async function render(root, { navigate }) {
   current = await readSettings();
+  const [profileDoc, docs] = await Promise.all([getDoc(FILES.profile), listDocs()]);
+  let profile = profileDoc?.records?.find((record) => record && !record.deleted) || {};
+  const loggedCount = collectSessions(docs).filter((session) => session && !session.deleted && !session.sample && session.endedAt).length;
+  async function saveProfile(partial) {
+    profile = { ...profile, ...partial, updatedAt: nowIso(), deleted: false };
+    await saveRecordFile(FILES.profile, 'phalanx.core.profile', [profile]);
+    scheduleSync();
+    message.textContent = 'Saved on this phone.';
+  }
   const status = h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.');
   const message = h('p', { class: 'live', 'aria-live': 'polite' });
 
@@ -282,6 +313,12 @@ export async function render(root, { navigate }) {
 
   const dataBox = h('div', { class: 'stack' });
 
+  const nameInput = h('input', { value: profile.name || '', autocomplete: 'name', 'aria-label': 'Name' });
+  const gymInput = h('input', { value: profile.gym || '', autocomplete: 'off', 'aria-label': 'Gym' });
+  const restStep = h('input', { value: String(current.restIncrement ?? 30), inputmode: 'numeric', 'aria-label': 'Rest timer step in seconds' });
+  const restMain = h('input', { value: String(current.restMainSec ?? 150), inputmode: 'numeric', 'aria-label': 'Main lift rest in seconds' });
+  const restAccessory = h('input', { value: String(current.restAccessorySec ?? 90), inputmode: 'numeric', 'aria-label': 'Accessory rest in seconds' });
+
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
@@ -290,90 +327,163 @@ export async function render(root, { navigate }) {
     ),
     message,
     h('section', { class: 'card' },
-      h('h2', {}, 'Units'),
-      binarySwitch({
-        value: current.units === 'metric' ? 'metric' : 'imperial',
-        offValue: 'imperial',
-        offLabel: 'lb',
-        onValue: 'metric',
-        onLabel: 'kg',
-        label: 'Weight unit',
-        onChange: (units) => save({ units }),
-      }),
-      h('p', { class: 'hint' }, 'Switching units does not change numbers already logged. New entries use the unit you pick. A Strong import without a unit in the header follows this too. Food portions, when that module exists, stay in grams.'),
+      h('h2', {}, 'Profile'),
+      field('Name', nameInput),
+      field('Gym', gymInput),
+      h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => saveProfile({ name: nameInput.value.trim(), gym: gymInput.value.trim() }),
+      }, 'Save profile'),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Equipment'),
+      h('h2', {}, 'Appearance'),
+      choicePicker('Theme', current.theme || 'system', [
+        ['system', 'Match the phone'],
+        ['dark', 'Dark'],
+        ['light', 'Light'],
+      ], (theme) => save({ theme })),
+      toggleSwitch({
+        label: 'Bigger text and buttons',
+        checked: current.bigText !== false,
+        onChange: (bigText) => save({ bigText }),
+      }),
+    ),
+    h('section', { class: 'card' },
+      h('h2', {}, 'Workout'),
+      toggleSwitch({
+        label: 'Lock completed sets',
+        checked: current.lockCompleted === true,
+        onChange: (lockCompleted) => save({ lockCompleted }),
+      }),
+      toggleSwitch({
+        label: 'Confirm before deleting a set',
+        checked: current.confirmDeleteSet !== false,
+        onChange: (confirmDeleteSet) => save({ confirmDeleteSet }),
+      }),
+      choicePicker('Previous set from', current.previousSource === 'routine' ? 'routine' : 'any', [
+        ['any', 'Any workout'],
+        ['routine', 'Same routine'],
+      ], (previousSource) => save({ previousSource })),
+      choicePicker('Unfinished sets', current.incompleteSets || 'ask', [
+        ['ask', 'Ask every time'],
+        ['target', 'Log as target'],
+        ['discard', 'Discard'],
+      ], (incompleteSets) => save({ incompleteSets })),
       field('Bar weight (lb)', bar),
       field('Plates on hand (lb)', plates),
       field('Smallest jump (lb)', jump),
       h('button', { type: 'button', class: 'btn ghost', onclick: saveEquipment }, 'Save equipment'),
-      h('p', { class: 'hint' }, 'Default is a 45 lb bar and plates of 45, 35, 25, 10, 5, and 2.5, with a 5 lb jump. The plate calculator arrives in a later version.'),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Previous column'),
-      radios('previousMode', current.previousMode, [['last', 'Last session'], ['best', 'Best set']]),
+      h('h2', {}, 'Rest timer'),
+      field('Step (seconds)', restStep),
+      field('Main lift rest (seconds)', restMain),
+      field('Accessory rest (seconds)', restAccessory),
+      h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => {
+          const restIncrement = Number(restStep.value);
+          const restMainSec = Number(restMain.value);
+          const restAccessorySec = Number(restAccessory.value);
+          if (!(restIncrement > 0) || !(restMainSec > 0) || !(restAccessorySec > 0)) {
+            reportError('Enter rest times in seconds.', 'Rest timer');
+            return;
+          }
+          save({ restIncrement, restMainSec, restAccessorySec });
+        },
+      }, 'Save rest times'),
+      toggleSwitch({
+        label: 'Start the timer when a set is checked',
+        checked: current.restAutoStart !== false,
+        onChange: (restAutoStart) => save({ restAutoStart }),
+      }),
+      toggleSwitch({
+        label: 'Vibrate when rest ends',
+        checked: current.restVibrate !== false,
+        onChange: (restVibrate) => save({ restVibrate }),
+      }),
+      choicePicker('Sound', current.restSound || 'beep', [
+        ['none', 'None'],
+        ['beep', 'Beep'],
+        ['chime', 'Chime'],
+      ], (restSound) => save({ restSound })),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Time and week'),
+      h('h2', {}, 'Units and localization'),
+      h('p', { class: 'hint' }, 'Body weight'),
+      binarySwitch({
+        value: bodyWeightUnit(current),
+        offValue: 'lb',
+        offLabel: 'lb',
+        onValue: 'kg',
+        onLabel: 'kg',
+        label: 'Body weight unit',
+        onChange: (bodyUnit) => save({ bodyUnit }),
+      }),
+      h('p', { class: 'hint' }, 'Lifting weight'),
+      binarySwitch({
+        value: displayUnit(current),
+        offValue: 'lb',
+        offLabel: 'lb',
+        onValue: 'kg',
+        onLabel: 'kg',
+        label: 'Lifting weight unit',
+        onChange: (liftUnit) => save({ liftUnit, units: liftUnit === 'kg' ? 'metric' : 'imperial' }),
+      }),
+      h('p', { class: 'hint' }, 'Distance'),
+      binarySwitch({
+        value: distancePreference(current),
+        offValue: 'mi',
+        offLabel: 'mi',
+        onValue: 'km',
+        onLabel: 'km',
+        label: 'Distance unit',
+        onChange: (distanceUnit) => save({ distanceUnit }),
+      }),
+      h('p', { class: 'hint' }, 'Clock'),
       binarySwitch({
         value: current.timeFormat || '12',
         offValue: '12',
-        offLabel: '12-hour',
+        offLabel: '12h',
         onValue: '24',
-        onLabel: '24-hour',
+        onLabel: '24h',
         label: 'Time format',
         onChange: (timeFormat) => save({ timeFormat }),
       }),
+      h('p', { class: 'hint' }, 'Week starts'),
       binarySwitch({
         value: current.weekStart || 'monday',
         offValue: 'sunday',
-        offLabel: 'Sunday',
+        offLabel: 'Sun',
         onValue: 'monday',
-        onLabel: 'Monday',
-        label: 'Week start',
+        onLabel: 'Mon',
+        label: 'First weekday',
         onChange: (weekStart) => {
           weekHint.textContent = `This week starts ${weekStartKey(new Date(), weekStart)}. Stored timestamps stay in Eastern Time.`;
           save({ weekStart });
         },
       }),
       weekHint,
-    ),
-    h('section', { class: 'card' },
-      h('h2', {}, 'Screen and look'),
-      h('label', { class: 'choice' },
-        h('input', {
-          type: 'checkbox',
-          checked: current.keepAwake !== false,
-          onchange: (event) => save({ keepAwake: event.target.checked }),
-        }),
-        'Keep the screen awake during a workout',
-      ),
-      field('Theme', h('select', {
-        'aria-label': 'Theme',
-        onchange: (event) => save({ theme: event.target.value }),
-      }, [
-        ['system', 'Match the phone'],
-        ['dark', 'Dark'],
-        ['light', 'Light'],
-      ].map(([value, label]) => h('option', { value, selected: (current.theme || 'system') === value }, label)))),
-      h('label', { class: 'choice' },
-        h('input', {
-          type: 'checkbox',
-          checked: current.bigText !== false,
-          onchange: (event) => save({ bigText: event.target.checked }),
-        }),
-        'Bigger text and buttons',
-      ),
-    ),
-    h('section', { class: 'card' },
-      h('h2', {}, 'Location'),
       locationBlock(() => current, save),
-      h('p', { class: 'hint' }, 'Suggestions come from Open-Meteo as you type. This version does not look up the weather.'),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Strong CSV'),
-      h('p', { class: 'hint' }, 'Import reads the current Strong header (Date, Timezone, Workout, Exercise, Set) and the older Exercise Name layout, including semicolon files and kilogram headers. Export still writes the older columns: Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE.'),
+      h('h2', {}, 'Advanced'),
+      toggleSwitch({
+        label: 'Keep the screen awake during a workout',
+        checked: current.keepAwake !== false,
+        onChange: (keepAwake) => save({ keepAwake }),
+      }),
+      choicePicker('1RM formula', current.oneRm || 'epley', [
+        ['epley', 'Epley'],
+        ['brzycki', 'Brzycki'],
+        ['hybrid', 'Hybrid average'],
+      ], (oneRm) => save({ oneRm })),
+    ),
+    h('section', { class: 'card' },
+      h('h2', {}, 'Data'),
+      h('p', { class: 'hint' }, 'Import reads Strong’s current header and the older Exercise Name layout. The result stays next to the file control. Export still writes the older columns.'),
       h('div', { class: 'import-slot' },
         h('input', {
           type: 'file',
@@ -389,14 +499,15 @@ export async function render(root, { navigate }) {
       ),
       review,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => exportCsv(message) }, 'Export Strong CSV'),
-    ),
-    h('section', { class: 'card' },
-      h('h2', {}, 'Data'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => syncNow(message) }, 'Sync now'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => runBackup(message) }, 'Back up now'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => showBackups(dataBox, message) }, 'Restore a backup'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => showRevisions(dataBox, message) }, 'Earlier Drive version'),
       dataBox,
+      h('p', {}, getToken() ? 'Signed in to Google.' : 'Not signed in. Workouts stay on this phone until you sign in.'),
+      getToken()
+        ? h('button', { type: 'button', class: 'btn danger', onclick: () => signOut(root, navigate) }, 'Sign out')
+        : h('button', { type: 'button', class: 'btn ghost', onclick: () => doSignIn(message, root, navigate) }, 'Sign in with Google'),
       h('button', {
         type: 'button',
         class: 'btn danger',
@@ -407,13 +518,12 @@ export async function render(root, { navigate }) {
         : 'Google Picker has no API key yet (config.js PICKER_API_KEY). v1.0 does not need it.'),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Account'),
-      h('p', {}, getToken() ? 'Signed in to Google.' : 'Not signed in. Workouts stay on this phone until you sign in.'),
-      getToken()
-        ? h('button', { type: 'button', class: 'btn danger', onclick: () => signOut(root, navigate) }, 'Sign out')
-        : h('button', { type: 'button', class: 'btn ghost', onclick: () => doSignIn(message, root, navigate) }, 'Sign in with Google'),
+      h('h2', {}, 'About'),
       h('p', {}, h('a', { href: './privacy.html' }, 'Privacy policy')),
-      h('p', { class: 'hint' }, `Phalanx ${APP_VERSION}`),
+    ),
+    h('footer', { class: 'about-foot' },
+      h('p', {}, `Phalanx ${APP_VERSION}`),
+      h('p', {}, `Workouts logged: ${loggedCount}`),
     ),
     h('nav', { class: 'nav' },
       h('a', { href: '#/' }, 'Workout'),
@@ -486,7 +596,7 @@ function paintReview(box, rows) {
 
 async function changePairing(box, rows, row) {
   const exerciseDoc = await getDoc(FILES.exercises);
-  const exercises = (exerciseDoc?.records || []).filter((exercise) => exercise && !exercise.deleted);
+  const exercises = withCatalog(exerciseDoc?.records || []);
   const picked = await openExercisePicker({
     exercises,
     title: row.strongName,
@@ -541,7 +651,7 @@ async function importFile(file, note, navigate, review) {
   try {
     const parsed = parseStrongCsv(await file.text(), {
       weightUnit: displayUnit(current),
-      distanceUnit: current.units === 'metric' ? 'km' : 'mi',
+      distanceUnit: distancePreference(current),
     });
     if (!parsed.ok) {
       setImportNote(note, parsed.error, 'bad');
@@ -549,7 +659,7 @@ async function importFile(file, note, navigate, review) {
     }
     const exerciseDoc = await getDoc(FILES.exercises);
     const all = exerciseDoc?.records || [];
-    const exercises = all.filter((exercise) => exercise && !exercise.deleted);
+    const exercises = withCatalog(all);
     const names = new Set();
     for (const session of parsed.sessions) {
       for (const set of session.sets || []) names.add(set.strongName);

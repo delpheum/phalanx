@@ -62,6 +62,9 @@ export function mergeRecord(local, remote) {
   if (Array.isArray(local?.aliases) || Array.isArray(remote?.aliases)) {
     out.aliases = [...new Set([...(local.aliases || []), ...(remote.aliases || [])].map((alias) => String(alias)))];
   }
+  if (Array.isArray(local?.userAliases) || Array.isArray(remote?.userAliases)) {
+    out.userAliases = [...new Set([...(local.userAliases || []), ...(remote.userAliases || [])].map((alias) => String(alias)))];
+  }
   out.updatedAt = laterTimestamp(local.updatedAt, remote.updatedAt) || newer.updatedAt || older.updatedAt;
   return out;
 }

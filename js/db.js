@@ -1,5 +1,5 @@
 import { SETTINGS_ID } from './catalog.js';
-import { defaultSettings, fileKeyForSession, FILES, sampleSessions, seedDocuments, upsertSession } from './model.js';
+import { defaultSettings, fileKeyForSession, FILES, normalizeSettings, sampleSessions, seedDocuments, upsertSession } from './model.js';
 import { nowIso } from './time.js';
 
 const DB_NAME = 'phalanx';
@@ -136,7 +136,7 @@ export async function seedIfEmpty({ sample = true } = {}) {
 
 export async function readSettings() {
   const doc = await getDoc(FILES.settings);
-  return doc?.records?.find((record) => record && record.id === SETTINGS_ID && !record.deleted) || defaultSettings();
+  return normalizeSettings(doc?.records?.find((record) => record && record.id === SETTINGS_ID && !record.deleted) || defaultSettings());
 }
 
 export async function saveSession(session) {

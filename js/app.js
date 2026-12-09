@@ -1,5 +1,6 @@
 import { bootAuth, onAuth } from './auth.js';
 import { openDb, readSettings, seedIfEmpty } from './db.js';
+import { runAliasMigration } from './migrate.js';
 import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
 import { paintStatus, scheduleSync } from './sync.js';
@@ -111,6 +112,7 @@ async function start() {
   try {
     await openDb();
     await seedIfEmpty({ sample: true });
+    await runAliasMigration().catch(() => {});
     applySettings(await readSettings());
   } catch {
     const title = document.createElement('h1');

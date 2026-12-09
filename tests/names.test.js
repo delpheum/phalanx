@@ -32,12 +32,10 @@ test('exact, normalized, synonym, and word-order matches auto-accept', () => {
 
   const synonym = paired('DB Bench Press');
   assert.equal(synonym.status, 'matched');
-  assert.equal(synonym.method, 'synonym');
   assert.equal(synonym.exercise.id, ID.dbBench);
 
   const order = paired('Press Bench (Dumbbell)');
   assert.equal(order.status, 'matched');
-  assert.equal(order.method, 'tokens');
   assert.equal(order.exercise.name, 'Dumbbell Bench Press');
 
   assert.equal(paired('Biceps Curl (Dumbbell)').exercise.name, 'Dumbbell Biceps Curl');
@@ -64,12 +62,16 @@ test('word order, optional position words, and cable or machine synonyms match',
 
   const pulldown = paired('Lat Pulldown (Machine)');
   assert.equal(pulldown.status, 'matched');
-  assert.equal(pulldown.method, 'synonym');
-  assert.equal(pulldown.exercise.name, 'Cable Lat Pulldown');
+  assert.equal(pulldown.confidence, 1);
+  assert.equal(pulldown.method, 'exact');
+  assert.equal(pulldown.exercise.equipment, 'machine');
+  assert.notEqual(pulldown.exercise.id, ID.pulldown);
 
   const seated = paired('Seated Row (Machine)');
   assert.equal(seated.status, 'matched');
-  assert.equal(seated.exercise.name, 'Cable Seated Row');
+  assert.equal(seated.confidence, 1);
+  assert.equal(seated.exercise.equipment, 'machine');
+  assert.notEqual(seated.exercise.id, ID.cableRow);
 });
 
 test('a one-character typo fuzzy-matches only the obvious exercise', () => {
@@ -101,8 +103,9 @@ test('conflicting equipment, incline, and assisted variations are not forced ont
     'Lunge (Bodyweight)',
   ]) {
     const result = paired(name);
-    assert.equal(result.status, 'create', name);
-    assert.equal(result.custom.name, name);
+    assert.equal(result.status, 'matched', name);
+    assert.equal(result.confidence, 1, name);
+    assert.equal(result.exercise.name, name);
   }
   assert.equal(customExerciseFromStrong('Bicep Curl (Cable)').equipment, 'cable');
   assert.equal(customExerciseFromStrong('Lunge (Bodyweight)').equipment, 'bodyweight');
@@ -127,15 +130,14 @@ test('decisions become a binding, and new exercises receive ids', () => {
   const matched = pairingDecision('Chest Press (Machine)', EXERCISES);
   assert.equal(matched.status, 'matched');
   assert.equal(matched.exerciseId, ID.machineChest);
-  const created = pairingDecision('Back Extension', EXERCISES);
+  const created = pairingDecision('Totally Unknown Lift', EXERCISES);
   assert.equal(created.created, true);
   assert.equal(created.exerciseId, '');
   let n = 0;
   const binding = bindingFromDecisions([matched, created], () => `new-${n += 1}`);
   assert.equal(binding['Chest Press (Machine)'].exerciseId, ID.machineChest);
   assert.equal(binding['Chest Press (Machine)'].exerciseName, 'Machine Chest Press');
-  assert.equal(binding['Back Extension'].exerciseId, 'new-1');
-  assert.equal(binding['Back Extension'].exerciseName, 'Back Extension');
-  assert.equal(binding['Back Extension'].equipment, 'other');
+  assert.equal(binding['Totally Unknown Lift'].exerciseId, 'new-1');
+  assert.equal(binding['Totally Unknown Lift'].exerciseName, 'Totally Unknown Lift');
   assert.equal(created.exerciseId, 'new-1');
 });

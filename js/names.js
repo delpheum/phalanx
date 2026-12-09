@@ -19,10 +19,10 @@ export const PAIR_AUTO = 0.86;
 export const PAIR_REASONABLE = 0.72;
 export const PAIR_GAP = 0.08;
 
-const EQUIPMENT_TOKENS = ['ezbar', 'kettlebell', 'dumbbell', 'barbell', 'smith', 'cable', 'machine', 'band', 'bodyweight', 'assisted'];
+const EQUIPMENT_TOKENS = ['ezbar', 'kettlebell', 'dumbbell', 'barbell', 'smith', 'plate', 'cable', 'machine', 'band', 'bodyweight', 'assisted'];
 const EQUIPMENT_SET = new Set(EQUIPMENT_TOKENS);
 const OPTIONAL = new Set(['bentover']);
-const NOISE = new Set(['bar', 'straight', 'rope', 'grip', 'handle', 'attachment', 'wide', 'narrow', 'medium', 'underhand', 'overhand', 'pronated', 'supinated', 'neutral', 'close']);
+const NOISE = new Set(['bar', 'straight', 'rope', 'handle', 'attachment']);
 const MODIFIERS = new Set(['incline', 'decline', 'assisted', 'preacher', 'reverse', 'hammer', 'romanian', 'sumo', 'hack', 'overhead', 'concentration', 'spider', 'deficit', 'pause', 'front', 'rear', 'upright', 'fly', 'skullcrusher']);
 
 const SYNONYMS = {
@@ -66,6 +66,7 @@ const CUSTOM_EQUIPMENT = {
   kettlebell: 'kettlebell',
   band: 'band',
   smith: 'smith',
+  plate: 'plate',
   ezbar: 'ez-bar',
   bodyweight: 'bodyweight',
   assisted: 'assisted',
@@ -102,17 +103,51 @@ export function matchExercise(name, exercises) {
  * Decide whether a Strong name is a catalog exercise, an ambiguous guess, or a new custom exercise.
  * Exact text wins, then case, punctuation, parentheses, synonyms, and word order, then a fuzzy score.
  */
+function userAliasHit(name, list) {
+  const exact = list.find((exercise) => (exercise.userAliases || []).includes(name));
+  if (exact) return exact;
+  const wanted = normalizeName(name);
+  if (!wanted) return null;
+  return list.find((exercise) => (exercise.userAliases || []).some((alias) => normalizeName(alias) === wanted)) || null;
+}
+
 export function classifyPairing(name, exercises) {
   const list = (exercises || []).filter((exercise) => exercise && !exercise.deleted && exercise.name);
+  const saved = userAliasHit(String(name || '').trim(), list);
+  if (saved) {
+    return {
+      status: 'matched',
+      confidence: 1,
+      method: 'user',
+      exercise: saved,
+      custom: null,
+      alternatives: [{ exercise: saved, confidence: 1, method: 'user' }],
+    };
+  }
+  const methodRank = { user: 0, exact: 1, normalized: 2 };
   const ranked = list.map((exercise) => {
     const scored = scoreExerciseName(name, exercise);
     return { exercise, confidence: scored.confidence, method: scored.method };
-  }).sort((a, b) => b.confidence - a.confidence || a.exercise.name.localeCompare(b.exercise.name));
+  }).sort((a, b) => b.confidence - a.confidence
+    || (methodRank[a.method] ?? 9) - (methodRank[b.method] ?? 9)
+    || a.exercise.name.localeCompare(b.exercise.name));
   const best = ranked[0];
   const second = ranked[1];
   const confidence = best?.confidence || 0;
   const gap = confidence - (second?.confidence || 0);
   const alternatives = ranked.filter((row) => row.confidence > 0).slice(0, 4);
+  const aliasHit = best && confidence === 1 && (best.method === 'exact' || best.method === 'normalized' || best.method === 'user');
+  const aliasTie = aliasHit && ranked.some((row) => row.exercise.id !== best.exercise.id && row.confidence === 1);
+  if (aliasHit && !aliasTie) {
+    return {
+      status: 'matched',
+      confidence: 1,
+      method: best.method,
+      exercise: best.exercise,
+      custom: null,
+      alternatives,
+    };
+  }
   if (best && confidence >= PAIR_AUTO && gap >= PAIR_GAP) {
     return {
       status: 'matched',
@@ -226,6 +261,8 @@ function prepare(value) {
   text = text.replace(/\bsingle[\s-]*arms?\b/g, 'onearm');
   text = text.replace(/\bbent[\s-]*overs?\b/g, 'bentover');
   text = text.replace(/\bez[\s-]*bars?\b/g, 'ezbar');
+  text = text.replace(/\bplate[\s-]*loaded\b/g, 'plate');
+  text = text.replace(/\bsmith[\s-]*machines?\b/g, 'smith');
   text = text.replace(/\bstraight[\s-]*bars?\b/g, ' ');
   text = text.replace(/\bv[\s-]*bars?\b/g, ' ');
   return text.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -274,7 +311,6 @@ function mapStoredEquipment(value) {
 function pairRelation(left, right) {
   if (!left || !right) return 'missing';
   if (left === right) return 'same';
-  if ((left === 'cable' && right === 'machine') || (left === 'machine' && right === 'cable')) return 'soft';
   if ((left === 'bodyweight' || left === 'none') && (right === 'bodyweight' || right === 'none')) return 'same';
   return 'conflict';
 }
@@ -286,21 +322,7 @@ function relate(query, label, exercise) {
 
 function methodBetween(rawA, rawB) {
   if (rawA.trim() === rawB.trim()) return 'exact';
-  if (rawA.trim().toLowerCase() === rawB.trim().toLowerCase()) return 'normalized';
-  const preparedA = prepare(rawA);
-  const preparedB = prepare(rawB);
-  if (preparedA === preparedB) return 'normalized';
-  const synA = preparedA.split(' ').map(synonym).filter(Boolean);
-  const synB = preparedB.split(' ').map(synonym).filter(Boolean);
-  const rawTokensA = preparedA.split(' ').filter((token) => token && !NOISE.has(token));
-  const rawTokensB = preparedB.split(' ').filter((token) => token && !NOISE.has(token));
-  const synonymChanged = rawTokensA.join(' ') !== synA.join(' ') || rawTokensB.join(' ') !== synB.join(' ');
-  const word = synonymChanged ? 'synonym' : 'tokens';
-  if (synA.join(' ') === synB.join(' ')) return synonymChanged ? 'synonym' : 'normalized';
-  if (synA.slice().sort().join(' ') === synB.slice().sort().join(' ')) return word;
-  const optA = synA.filter((token) => !OPTIONAL.has(token)).sort().join(' ');
-  const optB = synB.filter((token) => !OPTIONAL.has(token)).sort().join(' ');
-  if (optA && optA === optB) return word;
+  if (normalizeName(rawA) && normalizeName(rawA) === normalizeName(rawB)) return 'normalized';
   return '';
 }
 
@@ -314,6 +336,7 @@ function scoreAgainstLabel(query, label, exercise) {
   if (!query.tokens.length || !label.tokens.length) return { confidence: 0, method: 'none' };
   const structured = methodBetween(query.raw, label.raw);
   if (structured === 'exact') return { confidence: 1, method: 'exact' };
+  if (structured === 'normalized') return { confidence: 1, method: 'normalized' };
   if (structured && relate(query, label, exercise) !== 'conflict') {
     const dropped = structured === 'tokens' && optionalDropped(query.raw, label.raw);
     const confidence = structured === 'normalized' ? 0.99 : structured === 'synonym' ? 0.96 : (dropped ? 0.93 : 0.97);
@@ -321,13 +344,9 @@ function scoreAgainstLabel(query, label, exercise) {
   }
   if (sameSet(movement(query), movement(label)) && movement(query).length) {
     const relation = relate(query, label, exercise);
-    if (relation === 'same') return { confidence: 0.95, method: 'tokens' };
-    if (relation === 'missing') return { confidence: 0.9, method: 'normalized' };
-    if (relation === 'soft' && sameSet(movement(query), movement(analyze(exercise.name)))) {
-      return { confidence: 0.9, method: 'synonym' };
-    }
-    if (relation === 'conflict') return { confidence: 0.45, method: 'fuzzy' };
-    if (relation === 'soft') return { confidence: 0.55, method: 'fuzzy' };
+    if (relation === 'conflict') return { confidence: 0, method: 'none' };
+    if (relation === 'same') return { confidence: 0.95, method: 'parser' };
+    if (relation === 'missing') return { confidence: 0.9, method: 'parser' };
   }
   return fuzzyScore(query, label, exercise);
 }
@@ -344,9 +363,8 @@ function fuzzyScore(query, label, exercise) {
   let score = Math.max(aligned, aligned * 0.6 + grams * 0.4);
   if (!sameSet(modifiers(query), modifiers(label))) score *= 0.42;
   const relation = relate(query, label, exercise);
-  if (relation === 'conflict') score *= 0.5;
-  else if (relation === 'soft') score *= 0.9;
-  else if (relation === 'missing') score *= 0.96;
+  if (relation === 'conflict') return { confidence: 0, method: 'none' };
+  if (relation === 'missing') score *= 0.96;
   return { confidence: clamp(score), method: 'fuzzy' };
 }
 

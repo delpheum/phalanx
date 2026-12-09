@@ -1,0 +1,3138 @@
+[
+  {
+    "id": "53385344-4629-5a7b-b000-9a7f9c6a465b",
+    "name": "Ab Wheel",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "7b22d3ed-cbfa-5f34-8ff5-3f78d4f551e6",
+    "name": "Aerobics",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "3e3d1447-eefd-5451-bf77-83078b652925",
+    "name": "Arnold Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "c885ba7f-ddf0-5585-b12f-534bb7527f3f",
+    "name": "Around the World",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "0b87ec2e-e23d-50e1-9a11-1b3cb0f15868",
+    "name": "Back Extension",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "83fee7d1-9292-58d4-bb91-69c90bc61d9e",
+    "name": "Back Extension (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "966a9457-2401-5e0d-bd67-85adbfa9bf31",
+    "name": "Ball Slams",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "9cf26e45-9419-5e59-bdc9-f6aaf8be9946",
+    "name": "Battle Ropes",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "da9eb1ac-1ca3-5295-856a-6bae4751b5d5",
+    "name": "Bench Dip",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "83ba9314-fca5-551e-b58d-7b08d381bb36",
+    "name": "Bench Press (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "eef83fd1-1482-57fa-a00e-d7699e2b7e18",
+    "name": "Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "f4d76d8e-e045-5152-aeab-3683b23ea26f",
+    "name": "Bench Press - Close Grip (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "arms"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "0cedd0c3-3edf-52fb-a1fd-c096025a3a72",
+    "name": "Bench Press - Wide Grip (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "a763809c-8d19-5619-8c68-378dd44e9acc",
+    "name": "Bent Over Row (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "9f1ff518-c086-5a8c-9d45-4eef7cada8eb",
+    "name": "Bent Over Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "5f057dbf-f978-5675-9886-1fff3f849ad4",
+    "name": "Bent Over Row - Underhand (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "cc24cb53-1cc9-54f5-8f92-8f730205ea88",
+    "name": "Bicep Curl (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "c9e51855-a6f9-5269-b4d5-be947367e717",
+    "name": "Bicep Curl (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "8dc226d4-efae-549d-877d-28bc1b40749c",
+    "name": "Bicep Curl (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "d9445f9d-1f58-5116-84a8-2eba30eaf511",
+    "name": "Bicycle Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "1aa98490-3b61-58cc-8795-0048772e3a84",
+    "name": "Box Jump",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "939c798c-546f-5778-95b8-d8632b820474",
+    "name": "Box Squat (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "702c4ff8-cb50-5e76-9a74-1d30ebd10bff",
+    "name": "Bulgarian Split Squat",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "dcda125a-7cb4-5be2-8082-32214aa0a478",
+    "name": "Burpee",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "f6fd00bc-5d13-523e-8725-7498af63f601",
+    "name": "Cable Crossover",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "2d5d80e1-392f-51c6-96d8-d3d088fdf546",
+    "name": "Cable Kickback",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "arms"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "90bc5c07-267c-53f1-809c-b658cec01393",
+    "name": "Cable Pull Through",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "fd6abc34-be68-5e71-aba5-b456c7c04829",
+    "name": "Cable Twist",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "82f7dad3-2da3-52c8-a327-a0966a3999f9",
+    "name": "Calf Press on Leg Press",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "c2d57278-a411-5e53-8879-00b6b4b1f427",
+    "name": "Calf Press on Seated Leg Press",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "429fb112-908f-5490-baed-b4cb035c0c62",
+    "name": "Chest Dip",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "4cb90993-790c-557d-9aa7-597d147c4d04",
+    "name": "Chest Dip (Assisted)",
+    "equipment": "assisted",
+    "type": "bodyweight",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "155858d2-12bc-54a9-b02d-98685ce45b44",
+    "name": "Chest Fly",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "2ca7d6c5-9741-5b17-af99-78cd949f717b",
+    "name": "Chest Fly (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "97545faa-bf35-54ff-927e-8a770a5407ec",
+    "name": "Chest Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "3ef59b4c-429e-563b-8012-500e040fcfb1",
+    "name": "Chest Press (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "422916a5-06cf-5cc7-a891-b3865d58c991",
+    "name": "Chin Up",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "a15e6caf-52d5-5b3f-93b4-8f2c4e01943a",
+    "name": "Chin Up (Assisted)",
+    "equipment": "assisted",
+    "type": "bodyweight",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "2af77356-d60e-5057-95e3-7008cc315bf7",
+    "name": "Clean (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "348e7481-760b-5736-8947-68bbcf1308be",
+    "name": "Clean and Jerk (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "3db0f74f-7178-509d-adf7-7a2bac80fa4d",
+    "name": "Climbing",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "3ca87eb5-0a06-5f5d-94d6-10cfe11da583",
+    "name": "Concentration Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "595efd30-3a87-52ef-b27d-088e1ba15509",
+    "name": "Cross Body Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "0f828a58-7680-5b02-bda1-61faf25782ee",
+    "name": "Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "35381b06-d84e-54af-9a8c-010e65cb16d0",
+    "name": "Crunch (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "2c2fbdc1-884e-5b6b-912c-2a05594d696d",
+    "name": "Crunch (Stability Ball)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "f1bd9b71-6cd7-56f0-ae92-a2dfedf886a3",
+    "name": "Cycling",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "cff2034c-a45b-5f31-aaa5-8f37b9533dc8",
+    "name": "Deadlift (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "aec1bc1b-caaf-57da-8fb7-5c9f9e268931",
+    "name": "Deadlift (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "6f2de78e-e20a-5e0b-9ee3-ac3250ba0aeb",
+    "name": "Deadlift (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "d61fa4ad-e752-5448-85f9-65fa5b8e022b",
+    "name": "Deadlift High Pull (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "30b2d16a-83ee-5941-a576-7c7ea5d60a74",
+    "name": "Decline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "295b58bb-c599-5a2a-a93c-2db14e678190",
+    "name": "Decline Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "c8fec72f-25d5-5614-8b16-bdf1598c9d57",
+    "name": "Decline Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "577b630c-7d1d-5983-ba60-2cedec7e5c68",
+    "name": "Decline Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "bb5a4898-159e-56f1-9b90-ed47418c64a1",
+    "name": "Deficit Deadlift (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "94560ae6-0caf-5806-849b-844bb53dfa03",
+    "name": "Elliptical Machine",
+    "equipment": "machine",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "af7ec7bd-14d9-59c1-a411-ba2a0a968c49",
+    "name": "Flat Knee Raise",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "98f14ba9-478f-5be6-a5df-27094cca1913",
+    "name": "Flat Leg Raise",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "d17cf23a-b036-5e44-93e0-4bda6ac628eb",
+    "name": "Floor Press (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "70b05333-9f9f-5c4f-b8a5-9f44a9de04fb",
+    "name": "Front Raise (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "54dd7c61-9261-5b44-b644-a6965dfbac7a",
+    "name": "Front Raise (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "24b9b005-fa41-5f23-afaa-bcf6b35b54da",
+    "name": "Front Raise (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "436da0b5-f2aa-540c-b6a9-41602ea509ab",
+    "name": "Front Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "1163e055-de71-5e6b-a7ea-d2db1f7eed64",
+    "name": "Front Raise (Plate)",
+    "equipment": "plate",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "d1f755c8-0d23-58cb-887b-b61a6f72ecfa",
+    "name": "Front Squat (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "7b40d898-ca85-5825-9755-ce5973502401",
+    "name": "Glute Ham Raise",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "469819cb-e8d0-5e81-a6af-c94a8412d5c7",
+    "name": "Glute Kickback (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "22723001-813e-513c-b3d8-4dfcd3d030c2",
+    "name": "Goblet Squat (Kettlebell)",
+    "equipment": "kettlebell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "b20c1b4a-825a-5369-8d66-decd009b01d4",
+    "name": "Good Morning (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "ce3f9695-65b2-5a03-a07f-66480cce871a",
+    "name": "Hack Squat",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "187daaab-085b-5a97-b33b-80c5009ffb5f",
+    "name": "Hack Squat (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "4d6b924e-f82e-5da6-a52b-f45712191b75",
+    "name": "Hammer Curl (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "210ffc7e-2ef8-5c5b-b51d-e51596c3222f",
+    "name": "Hammer Curl (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "945e4566-8243-5120-a03d-d4b489750e7d",
+    "name": "Handstand Push Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "9c10b63d-372e-5148-b34b-79ce8a8d0a44",
+    "name": "Hang Clean (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "ce680eeb-253a-5e01-8bed-48cdc17075da",
+    "name": "Hang Snatch (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "6708fdc1-571a-504c-94fc-6cfb2d850348",
+    "name": "Hanging Knee Raise",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "c67f4336-f93a-5d8c-aa98-07b05f4b76d8",
+    "name": "Hanging Leg Raise",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "0b6decc4-a538-5c30-aafa-d414f4f13be5",
+    "name": "High Knee Skips",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "f5b209cc-42c7-56b1-b9c7-72a1b95a1b74",
+    "name": "Hiking",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "1dcc06e7-5904-59fe-a89e-416c6d639b3c",
+    "name": "Hip Abductor (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "129b859b-022b-5ae4-a059-3b3364bc9e14",
+    "name": "Hip Adductor (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "96a82610-b199-595f-ab9d-cf3bd65f304c",
+    "name": "Hip Thrust (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "adbf3975-f6fe-58cd-b48c-b1393178880b",
+    "name": "Hip Thrust (Bodyweight)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "826f2c8d-04e5-5690-a819-bb28a527f532",
+    "name": "Incline Bench Press (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "41755ae0-0578-5320-b95a-21363031021b",
+    "name": "Incline Bench Press (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "b2e9084f-5936-5919-b18e-8b8824706c52",
+    "name": "Incline Bench Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "0a21ca34-80e9-525b-a14a-b91b551b8ce5",
+    "name": "Incline Bench Press (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "936677f5-80be-51be-9b58-bfa57507c706",
+    "name": "Incline Chest Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "07c2eab1-6618-5ba6-96da-ac0a49011a28",
+    "name": "Incline Chest Press (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "77dcfe95-609e-5e74-99ba-0ee80c83fcd7",
+    "name": "Incline Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "68288bb8-7443-5b57-b0f4-3a367d0afae1",
+    "name": "Incline Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "235b142e-e85d-5796-bf05-effcad25f8be",
+    "name": "Inverted Row (Bodyweight)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "53810e4e-cb89-5866-be6f-6cd3b62b5453",
+    "name": "Iso-Lateral Chest Press (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "f3d4f1d4-6417-5404-b54c-d6bd7f75566c",
+    "name": "Iso-Lateral Row (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "9eb334c5-32e1-52b0-a040-b898cc42dad7",
+    "name": "Jackknife Sit Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "0ed8855f-f5c0-5410-ab6e-877630c4bd4b",
+    "name": "Jump Rope",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "b46cad91-05af-550b-89b8-83a3a5e578fd",
+    "name": "Jump Shrug (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "bf302b9a-ca07-5a89-a70e-1965e348cfd8",
+    "name": "Jump Squat",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "ba0dbd4a-da45-52bd-8a99-8640a0211490",
+    "name": "Jumping Jack",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "ceff4a3c-9e78-5ed7-8d3c-1ee69ef8af42",
+    "name": "Kettlebell Swing",
+    "equipment": "kettlebell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "13a0ec6d-9c79-533f-b877-565eecdc2918",
+    "name": "Kettlebell Turkish Get Up",
+    "equipment": "kettlebell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "3faf4f26-3c75-5c91-86db-a5da2cfa405a",
+    "name": "Kipping Pull Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "35965d6d-3ead-559d-896c-29b7cf47551d",
+    "name": "Knee Raise (Captain's Chair)",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "36fc6e53-f9e9-5af0-ab01-ac5ac902edae",
+    "name": "Kneeling Pulldown (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "6dce8df0-6621-57c7-bd08-dfe6e6d9162b",
+    "name": "Knees to Elbows",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "63311f42-a993-575e-a10b-2dbab1d31ff8",
+    "name": "Lat Pulldown (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "bc96e6c9-1a54-597a-8941-48c8f4fd56e1",
+    "name": "Lat Pulldown (Single Arm)",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "2d2e1df8-5520-5d75-baeb-28a0749e540d",
+    "name": "Lat Pulldown - Underhand (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "deab53d9-388e-5b40-af17-47cdac0c806a",
+    "name": "Lat Pulldown - Underhand (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "71687244-ea18-54e3-b4e0-e5d3d0314d58",
+    "name": "Lat Pulldown - Wide Grip (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "426983e8-cade-5b7b-845e-9c287df2916d",
+    "name": "Lateral Box Jump",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "d5c33d0d-7974-52c3-8847-ff0e48312ba4",
+    "name": "Lateral Raise (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "7f698cf1-c88e-5651-8092-a806e310fb3f",
+    "name": "Lateral Raise (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "fb6e879d-61d6-524c-9076-69c8b5439b27",
+    "name": "Lateral Raise (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "bf22cc80-33f4-5565-9994-9a54965eb8c3",
+    "name": "Lunge (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "d95c1400-1fcf-5288-991f-fb1bab3aa2c7",
+    "name": "Lunge (Bodyweight)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "66ac866e-d559-5993-a41d-3c668a763fc9",
+    "name": "Lunge (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "bf9ce2b2-1cab-5d9f-9280-22f9fa72b4e3",
+    "name": "Mountain Climber",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "481c8e15-56ae-5f05-bbfc-2aa7fad8d72f",
+    "name": "Muscle Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "8165ae33-2e53-5d4b-904f-9cc07da51ff2",
+    "name": "Oblique Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "514c1524-9f7d-52a9-9337-640b80323bc5",
+    "name": "Overhead Press (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "57893b7b-3710-5a07-a607-47fe70ee7bba",
+    "name": "Overhead Press (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "1c1bbf3d-d81a-5c04-8415-4b4d88c6d751",
+    "name": "Overhead Squat (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "afc51310-58f3-5137-82cd-b04da4e5d77b",
+    "name": "Pec Deck (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "a6953c7e-2a6e-5524-bd28-1495a100d717",
+    "name": "Pendlay Row (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "d8a08fee-bc09-5bc1-b5bb-840239afe29f",
+    "name": "Pistol Squat",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "c4cc8fcf-6b00-5062-a05d-4581a3cc14c1",
+    "name": "Plank",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "81ce18d8-c545-5310-9d81-5b50d0a6e38a",
+    "name": "Power Clean",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "36481845-12fc-5477-9ae8-1db211a5f14c",
+    "name": "Power Snatch (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "7170327d-97c5-5b9c-8e1b-c52b5541efb9",
+    "name": "Preacher Curl (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "1f1e0f65-ebd8-5bcc-966f-b31044172499",
+    "name": "Preacher Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "b8e41fa0-7356-5a2e-a127-a341849b7bbf",
+    "name": "Preacher Curl (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "b4eb75b5-6e2e-5f9b-9690-700f56d5ab24",
+    "name": "Press Under (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "c3a535dd-2950-52a1-94bb-19b104945e78",
+    "name": "Pull Up (Assisted)",
+    "equipment": "assisted",
+    "type": "bodyweight",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "d8633a1f-e29b-5dc9-96b4-4db1e8cf9599",
+    "name": "Pull Up (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "dea90ac7-3510-549d-aed7-21f6e7ae5701",
+    "name": "Pullover (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "65f17c0d-3ef3-5bcf-87c9-8b3395b4ba87",
+    "name": "Pullover (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "8dde9f0a-f490-595e-be8e-27b954c1fdb8",
+    "name": "Push Press",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "8fda054e-d558-5f23-b8e2-beb817580049",
+    "name": "Push Up (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "ef3fad62-6b6e-5064-9490-af5c0fc85fc3",
+    "name": "Push Up (Knees)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "chest"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "chest",
+    "category": "Chest",
+    "deleted": false
+  },
+  {
+    "id": "d85761c9-be10-56db-9ea7-21b369320b9e",
+    "name": "Rack Pull (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "bae14380-7096-5de6-b3ef-1ba4176deab5",
+    "name": "Reverse Crunch",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "52cd60c0-4a4f-5758-9f7c-2b38b6894ecd",
+    "name": "Reverse Curl (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "1b65b244-6049-5429-9c8b-f6b48644d135",
+    "name": "Reverse Curl (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "52a2901f-a81a-5e3e-8485-562a8fc61b39",
+    "name": "Reverse Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "d8a8c0aa-8376-5483-b0f7-8853f33dba8e",
+    "name": "Reverse Fly (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "28b62cd3-ee3d-5397-9856-52c20cacbd56",
+    "name": "Reverse Fly (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "67a2a1a5-527a-5dc6-932d-aabf6f56328c",
+    "name": "Reverse Fly (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "6bfad75a-96b2-5fdc-9b1a-3188ee58a26d",
+    "name": "Reverse Grip Concentration Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "9e7485d1-d99d-5032-8bf8-f720a324d771",
+    "name": "Reverse Plank",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "0d0b6af9-b6fb-5d52-91b2-5503d41575ba",
+    "name": "Russian Twist",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "56ffac92-6b38-5e20-8ba9-0839ceec7355",
+    "name": "Seated Calf Raise (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "edca860d-f3cc-5688-92a5-0139bec7ad5a",
+    "name": "Seated Calf Raise (Plate Loaded)",
+    "equipment": "plate",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "53a9fa6d-1307-5081-a665-4692957cc0f4",
+    "name": "Seated Leg Curl (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "e9119e4d-24d4-516e-b3f8-2fd16ded2a07",
+    "name": "Seated Leg Press (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "75b1dcdb-4e1b-5a15-8232-ac0dff99ebef",
+    "name": "Seated Overhead Press (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "1b65935d-5393-506f-ad71-364930ab5ace",
+    "name": "Seated Overhead Press (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "821f94b6-a9e8-5437-8d16-3984a3a98878",
+    "name": "Seated Palms Up Wrist Curl (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "biceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "bfb16c34-c952-5170-b406-30cf04bc2e5f",
+    "name": "Seated Row (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "e986c3bd-6266-5d49-a54c-98987753c213",
+    "name": "Seated Wide-Grip Row (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "88641252-b117-5e1e-9aa7-bc42b41a73d2",
+    "name": "Shoulder Press (Plate Loaded)",
+    "equipment": "plate",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "69bf6028-d7ad-585d-9565-5f0f932f1001",
+    "name": "Shrug (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "7f68f37d-864f-538b-9a10-6181149f0953",
+    "name": "Shrug (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "afdf6487-688f-503f-b428-69882dcb35c3",
+    "name": "Shrug (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "aaa3d1e2-d2aa-5168-beae-93a3cabc971b",
+    "name": "Shrug (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "39e9e702-8b9d-5d8b-8e56-96616bfbf543",
+    "name": "Side Bend (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "a1552855-8f63-5383-a299-8c93c003a280",
+    "name": "Side Bend (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "26e4060e-06d9-53e1-977b-d8ce1dc50166",
+    "name": "Side Bend (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "ace2db55-1baf-576a-839c-11c5f0a8967a",
+    "name": "Side Plank",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "acf1e6a5-b5b7-5525-82bf-f7340b642ac7",
+    "name": "Single Leg Bridge",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "7a5d2738-a72e-557b-b20d-13cf13cf5d3b",
+    "name": "Sit Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "2f2300bf-cf81-5b3e-a633-8ce5fa042d0f",
+    "name": "Skating",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "e130c8c3-22f3-56fd-9285-2ca95af84f7d",
+    "name": "Skiing",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "b7e4b5b6-4a62-5dd8-b1e3-8c8b372fc3d2",
+    "name": "Skullcrusher (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "e3a358a6-10d6-5893-b4fc-4608bbf72dad",
+    "name": "Skullcrusher (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "1dd2258d-b1ac-5153-8795-4a1931566333",
+    "name": "Snatch (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "897f0a52-f834-5aec-9258-4dc06a2c1cbd",
+    "name": "Snatch Pull (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "077d0335-93e6-57a3-977f-eee74b4d5650",
+    "name": "Snowboarding",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "53142b21-ad5c-5b61-9d7d-f5d33ede691c",
+    "name": "Split Jerk (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "olympic",
+    "category": "Olympic",
+    "deleted": false
+  },
+  {
+    "id": "33e04e2b-9dd5-5ca7-a94f-92c4ecdb6e69",
+    "name": "Squat (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "49e5db1e-5840-5079-8bc9-6f24dcdfdb20",
+    "name": "Squat (Bodyweight)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "06e73326-73b8-5302-bf02-e3f13d9b9902",
+    "name": "Squat (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "20af0e25-3918-59ca-8d4a-e19b2fdc31f0",
+    "name": "Squat (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "90a41bbd-a2d4-5844-a845-64183634cc87",
+    "name": "Squat (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "d6680c4e-b998-5fcc-943d-6781b53a5d03",
+    "name": "Squat Row (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "e1c2be69-6337-5ba2-8f03-0ad37fe0b234",
+    "name": "Standing Calf Raise (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "ab243991-839b-52c3-a393-ed86b3edf81a",
+    "name": "Standing Calf Raise (Bodyweight)",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "a9c1056e-2a5b-593d-9fe8-15ae99cefe6f",
+    "name": "Standing Calf Raise (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "196e4ab7-7b52-57de-a1d4-f09ae3ccc2e6",
+    "name": "Standing Calf Raise (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "9a47b5b9-513b-54c1-b3ca-3cf26290b121",
+    "name": "Standing Calf Raise (Smith Machine)",
+    "equipment": "smith",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "d113f3ab-7e0d-5119-9add-8e5161af27da",
+    "name": "Step-up",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "bb44cbf0-2086-5606-b9d5-27cd7f41461a",
+    "name": "Stiff Leg Deadlift (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "1d265b99-e4d8-5074-b679-47b79b529ec0",
+    "name": "Stiff Leg Deadlift (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "01c90d36-0eb4-59a4-97d7-95630ac24527",
+    "name": "Straight Leg Deadlift (Band)",
+    "equipment": "band",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "5ec1cfa6-52c1-5619-9f7c-3496e0f37041",
+    "name": "Stretching",
+    "equipment": "none",
+    "type": "duration",
+    "muscles": [
+      "other"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "other",
+    "category": "Other",
+    "deleted": false
+  },
+  {
+    "id": "800331c3-eb40-5ce8-bcb6-7674853e0e5f",
+    "name": "Strict Military Press (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "7a2fa457-9001-5b09-829b-89f368f3f43d",
+    "name": "Sumo Deadlift (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "71624798-8cb9-5f34-917b-dd5cb4dbb6e8",
+    "name": "Sumo Deadlift High Pull (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "b6186eb2-7724-552c-87e0-da93ec862f65",
+    "name": "Superman",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "1bcdb1e9-c5b4-5bba-8be6-cab00f2a8df1",
+    "name": "Swimming",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "2206b381-3ce7-557f-b2bf-ca849256ccd7",
+    "name": "T Bar Row",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "1d2a82be-c218-5e7e-a844-6f1770005675",
+    "name": "Thruster (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "8a78e8f8-a1af-5514-bc6a-03b4004e7727",
+    "name": "Thruster (Kettlebell)",
+    "equipment": "kettlebell",
+    "type": "weights",
+    "muscles": [
+      "full"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "full-body",
+    "category": "Full Body",
+    "deleted": false
+  },
+  {
+    "id": "d025abd2-3c3c-5dc9-99d4-6f1ec14b9362",
+    "name": "Toes To Bar",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "f99ba124-e88d-586b-b9c1-9f2655ba8ede",
+    "name": "Torso Rotation (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "be472ed0-2dc3-5edb-92da-bef7d2f55b21",
+    "name": "Trap Bar Deadlift",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  },
+  {
+    "id": "14c06b5d-397f-589b-8de3-82e8d470301f",
+    "name": "Triceps Dip",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "6f8531e2-0bed-5e00-b96b-ec65d2b3b786",
+    "name": "Triceps Dip (Assisted)",
+    "equipment": "assisted",
+    "type": "bodyweight",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "47127a0a-b855-552e-9694-6eb8cd466dd9",
+    "name": "Triceps Extension",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "4fc6995e-5c02-5754-822c-bd0b67be0433",
+    "name": "Triceps Extension (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "524a8ae1-1639-5655-95ee-6a1a408f1c39",
+    "name": "Triceps Extension (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "cb336912-050d-51bc-b0bc-9ef75748d5f1",
+    "name": "Triceps Extension (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "caea3c8d-7fb4-5429-99b0-fd08bbbf352c",
+    "name": "Triceps Extension (Machine)",
+    "equipment": "machine",
+    "type": "weights",
+    "muscles": [
+      "triceps"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "e49de4b2-e941-5c72-95fd-cf0a05361171",
+    "name": "Upright Row (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "82cd3e2e-401d-58c4-bb8e-e3be7d5e6415",
+    "name": "Upright Row (Cable)",
+    "equipment": "cable",
+    "type": "weights",
+    "muscles": [
+      "arms"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "29d78fea-e50c-5bfc-8a7f-be35a42c6165",
+    "name": "Upright Row (Dumbbell)",
+    "equipment": "dumbbell",
+    "type": "weights",
+    "muscles": [
+      "shoulders"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "shoulders",
+    "category": "Shoulders",
+    "deleted": false
+  },
+  {
+    "id": "a31bbfd4-fba8-5936-b614-d6214f1af4d8",
+    "name": "V Up",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "abs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "core",
+    "category": "Core",
+    "deleted": false
+  },
+  {
+    "id": "3ccce98e-3f9c-566e-82c9-f22904a33fcb",
+    "name": "Walking",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "8b06a7df-2318-5243-9729-de6235ca7b19",
+    "name": "Wide Pull Up",
+    "equipment": "bodyweight",
+    "type": "bodyweight",
+    "muscles": [
+      "back"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "back",
+    "category": "Back",
+    "deleted": false
+  },
+  {
+    "id": "e2c465e7-8e64-57cd-b0a9-272668e7fa66",
+    "name": "Wrist Roller",
+    "equipment": "other",
+    "type": "weights",
+    "muscles": [
+      "arms"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "arms",
+    "category": "Arms",
+    "deleted": false
+  },
+  {
+    "id": "2830dfa1-25ea-5682-a47c-faab508a51c7",
+    "name": "Yoga",
+    "equipment": "none",
+    "type": "cardio",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "cardio",
+    "category": "Cardio",
+    "deleted": false
+  },
+  {
+    "id": "4460780c-2a2f-5b62-880f-624f3309e7ae",
+    "name": "Zercher Squat (Barbell)",
+    "equipment": "barbell",
+    "type": "weights",
+    "muscles": [
+      "legs"
+    ],
+    "role": "accessory",
+    "restSec": 90,
+    "swapGroup": "legs",
+    "category": "Legs",
+    "deleted": false
+  }
+]
