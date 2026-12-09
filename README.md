@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v1.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
+Personal workout log for one person. v1.0.1 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ That runs the Strong CSV round trip and the merge-by-id checks. Node 20 or newer
 | `PICKER_API_KEY` | Empty until a browser API key exists. v1.0 does not open the Google Picker. |
 | `DRIVE_SCOPE` | `https://www.googleapis.com/auth/drive.file` only. Calendar is not requested. |
 
-Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come from Google. Nothing else is loaded from a CDN. The content security policy allows that host and the Drive API, and blocks everything else.
+Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come from Google. Nothing else is loaded from a CDN. Location suggestions call `https://geocoding-api.open-meteo.com` with the text you typed. The content security policy allows that host, the Google sign-in host, and the Drive API, and blocks everything else.
 
 ## Deploy to GitHub Pages
 
@@ -69,13 +69,19 @@ The active program is full body, in pounds, with no preset days or times. You se
 
 ## Strong CSV
 
-Export columns, in order:
+Export stays on the older columns, in order:
 
 `Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE`
 
-Import also accepts semicolon-separated files, a `sep=` line, decimal commas, and the 2026 metric layout (`Weight (kg)`, `Duration (sec)`, `Rest Timer` rows, `W`/`D`/`F` set markers). Rest-timer rows are skipped. A plain `Weight` column is pounds unless Settings is set to metric, or the header names the unit.
+Import reads that layout and the header Strong writes now:
 
-Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still that column layout, for a backup and for bringing history into Phalanx. A private export was not available for this build, so the parser follows that help page plus the column layouts documented by independent importers in 2026. Re-importing the same file updates the earlier import instead of copying it. Unmatched names are paired once and saved as aliases.
+`Date, Timezone, Workout, Workout Duration (s), Group, Exercise, Set, Weight (lb), Reps, RPE, Distance (ft), Duration (s), Rest Timer (s), Workout Notes, Exercise Notes`
+
+The unit in parentheses can also be kilograms, or meters, kilometers, or miles. Durations in that file are seconds. The offset inside the Timezone value (`America/New_York (-05:00)` or with a `[device]` suffix) is the timestamp. Set `W` is a warm-up, `D` a drop set, `F` a failure set, and a number is a work set. Order is the file order within each exercise. `Group` is a superset label. `Rest Timer (s)` is stored on the set. Rest-timer *rows* in the older metric layout are still skipped.
+
+Import also accepts semicolon-separated files, a `sep=` line, and decimal commas. A plain `Weight` column is pounds unless Settings is set to metric, or the header names the unit.
+
+Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still the older column layout, so a backup round-trips. Re-importing the same file updates the earlier import instead of copying it. Unmatched names are paired once and saved as aliases. A private export was used to check the current header and is not in this repository.
 
 ## v1.0 checklist
 
@@ -97,7 +103,7 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 | Dark mode matching the phone, plus bigger text | Done. Default is match the phone and bigger text. |
 | Clock-based rest timer, 2:30 main / 1:30 accessory, vibrate and notify | Done in code. Android delivery with the screen off is best-effort; the time comes from the clock, not a tick count. Untested on the device. |
 | Plate calculator | Not in v1.0. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
-| Strong CSV import and export, aliases, one-time pairing | Done. Round-trip test passes. Not tried against a private export. |
+| Strong CSV import and export, aliases, one-time pairing | Done. Import accepts the current Strong header and the older one. Export still writes the older columns. |
 | Automatic weekly Strong CSV in `exports/` | Done in the sync path. Untested without Drive. |
 | Pain flag: skip the lift, offer a swap, no diagnosis | Done. |
 | Settings listed for v1.0 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |

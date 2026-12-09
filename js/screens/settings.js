@@ -1,4 +1,4 @@
-import { PICKER_API_KEY } from '../../config.js';
+import { APP_VERSION, PICKER_API_KEY } from '../../config.js';
 import { getToken, revokeToken, signIn } from '../auth.js';
 import { getDoc, listDocs, readSettings, saveRecordFile, seedIfEmpty, setMeta } from '../db.js';
 import { clearAll } from '../db.js';
@@ -23,6 +23,7 @@ import {
   scheduleSync,
 } from '../sync.js';
 import { resetDriveCache } from '../drive.js';
+import { displayLocation, formatPlace, geocodeSearchUrl } from '../places.js';
 import { displayUnit } from '../units.js';
 import { nowIso, weekStartKey } from '../time.js';
 
@@ -33,6 +34,193 @@ function choice(name, value, selected, label) {
     h('input', { type: 'radio', name, value, checked: selected === value }),
     label,
   );
+}
+
+function binarySwitch({ value, offValue, offLabel, onValue, onLabel, label, onChange }) {
+  const off = h('button', {
+    type: 'button',
+    class: 'switch-end',
+    'aria-pressed': value === offValue ? 'true' : 'false',
+  }, offLabel);
+  const on = h('button', {
+    type: 'button',
+    class: 'switch-end',
+    'aria-pressed': value === onValue ? 'true' : 'false',
+  }, onLabel);
+  const input = h('input', {
+    type: 'checkbox',
+    role: 'switch',
+    'aria-label': label,
+    checked: value === onValue,
+  });
+  function apply(next) {
+    input.checked = next === onValue;
+    off.setAttribute('aria-pressed', next === offValue ? 'true' : 'false');
+    on.setAttribute('aria-pressed', next === onValue ? 'true' : 'false');
+    onChange(next);
+  }
+  input.addEventListener('change', () => apply(input.checked ? onValue : offValue));
+  off.addEventListener('click', () => apply(offValue));
+  on.addEventListener('click', () => apply(onValue));
+  return h('div', { class: 'switch-row' },
+    off,
+    h('label', { class: 'switch' }, input, h('span', { class: 'switch-ui', 'aria-hidden': 'true' })),
+    on,
+  );
+}
+
+function locationSummary(settings) {
+  const label = displayLocation(settings);
+  const lat = Number(settings?.weatherLat);
+  const lon = Number(settings?.weatherLon);
+  if (!label || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return 'Pick a suggestion to store coordinates. Offline, the saved name stays.';
+  }
+  return `Saved ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)}). Phalanx does not store a street address.`;
+}
+
+function locationBlock(getCurrent, save) {
+  const input = h('input', {
+    value: displayLocation(getCurrent()),
+    autocomplete: 'off',
+    role: 'combobox',
+    'aria-autocomplete': 'list',
+    'aria-expanded': 'false',
+    'aria-label': 'Location',
+    'aria-controls': 'location-suggestions',
+  });
+  const list = h('ul', { class: 'suggest', id: 'location-suggestions', role: 'listbox', hidden: true });
+  const status = h('p', { class: 'hint' }, locationSummary(getCurrent()));
+  let timer = 0;
+  let controller = null;
+  let shown = [];
+  let active = -1;
+
+  function closeList() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+
+  function markActive() {
+    const buttons = [...list.querySelectorAll('button')];
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-selected', index === active ? 'true' : 'false');
+    });
+    if (buttons[active]) input.setAttribute('aria-activedescendant', buttons[active].id);
+    else input.removeAttribute('aria-activedescendant');
+  }
+
+  function paint(results) {
+    shown = results;
+    active = -1;
+    list.replaceChildren();
+    if (!results.length) {
+      closeList();
+      status.textContent = 'No matching places. The saved location stays.';
+      return;
+    }
+    results.forEach((place, index) => {
+      const formatted = formatPlace(place);
+      const button = h('button', {
+        type: 'button',
+        role: 'option',
+        id: `location-opt-${index}`,
+        'aria-selected': 'false',
+      }, formatted?.label || place.name);
+      button.addEventListener('mousedown', (event) => event.preventDefault());
+      button.addEventListener('click', () => choose(place));
+      list.append(h('li', {}, button));
+    });
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  async function choose(place) {
+    const formatted = formatPlace(place);
+    if (!formatted) return;
+    input.value = formatted.label;
+    closeList();
+    await save({
+      weatherTown: formatted.label,
+      weatherRegion: formatted.region,
+      weatherLat: formatted.latitude,
+      weatherLon: formatted.longitude,
+    });
+    status.textContent = locationSummary(getCurrent());
+  }
+
+  async function search(query) {
+    if (navigator.onLine === false) {
+      closeList();
+      status.textContent = 'Offline. Suggestions are unavailable. The saved location stays.';
+      return;
+    }
+    controller?.abort();
+    const local = new AbortController();
+    controller = local;
+    try {
+      const response = await fetch(geocodeSearchUrl(query), { signal: local.signal });
+      if (!response.ok) throw new Error('lookup failed');
+      const data = await response.json();
+      if (local.signal.aborted) return;
+      paint(Array.isArray(data.results) ? data.results : []);
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      closeList();
+      status.textContent = 'Suggestions are unavailable right now. The saved location stays.';
+    }
+  }
+
+  input.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    const query = input.value.trim();
+    if (query.length < 2) {
+      closeList();
+      status.textContent = locationSummary(getCurrent());
+      return;
+    }
+    timer = window.setTimeout(() => search(query), 300);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeList();
+      input.value = displayLocation(getCurrent());
+      status.textContent = locationSummary(getCurrent());
+      return;
+    }
+    if (list.hidden || !shown.length) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      active = Math.min(shown.length - 1, active + 1);
+      markActive();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      active = Math.max(0, active - 1);
+      markActive();
+    } else if (event.key === 'Enter' && shown[active]) {
+      event.preventDefault();
+      choose(shown[active]);
+    }
+  });
+  input.addEventListener('blur', () => {
+    window.setTimeout(() => {
+      closeList();
+      input.value = displayLocation(getCurrent());
+    }, 200);
+  });
+
+  return h('div', { class: 'stack' },
+    h('label', { class: 'field' }, h('span', {}, 'Town, state'), input),
+    list,
+    status,
+  );
+}
+
+function setImportNote(note, text, tone) {
+  note.className = tone ? `import-note ${tone}` : 'import-note';
+  note.textContent = text;
 }
 
 export async function render(root, { navigate }) {
@@ -59,8 +247,8 @@ export async function render(root, { navigate }) {
   const plates = h('input', { value: (current.platesLb || []).join(', '), inputmode: 'decimal', 'aria-label': 'Plates in pounds' });
   const bar = h('input', { value: String(current.barWeightLb ?? 45), inputmode: 'decimal', 'aria-label': 'Bar weight in pounds' });
   const jump = h('input', { value: String(current.weightJumpLb ?? 5), inputmode: 'decimal', 'aria-label': 'Smallest weight jump in pounds' });
-  const town = h('input', { value: current.weatherTown || '', autocomplete: 'off', 'aria-label': 'Weather town' });
-  const region = h('input', { value: current.weatherRegion || '', autocomplete: 'off', maxlength: '2', 'aria-label': 'State' });
+  const importNote = h('p', { class: 'import-note', 'aria-live': 'polite' });
+  const weekHint = h('p', { class: 'hint' }, `This week starts ${weekStartKey(new Date(), current.weekStart || 'monday')}. Stored timestamps stay in Eastern Time.`);
 
   function saveEquipment() {
     const platesLb = plates.value.split(/[^0-9.]+/).map(Number).filter((n) => n > 0);
@@ -101,9 +289,28 @@ export async function render(root, { navigate }) {
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'Time and week'),
-      radios('timeFormat', current.timeFormat, [['12', '12-hour'], ['24', '24-hour']]),
-      radios('weekStart', current.weekStart, [['monday', 'Week starts Monday'], ['sunday', 'Week starts Sunday']]),
-      h('p', { class: 'hint' }, `This week starts ${weekStartKey(new Date(), current.weekStart || 'monday')}. Stored timestamps stay in Eastern Time.`),
+      binarySwitch({
+        value: current.timeFormat || '12',
+        offValue: '12',
+        offLabel: '12-hour',
+        onValue: '24',
+        onLabel: '24-hour',
+        label: 'Time format',
+        onChange: (timeFormat) => save({ timeFormat }),
+      }),
+      binarySwitch({
+        value: current.weekStart || 'monday',
+        offValue: 'sunday',
+        offLabel: 'Sunday',
+        onValue: 'monday',
+        onLabel: 'Monday',
+        label: 'Week start',
+        onChange: (weekStart) => {
+          weekHint.textContent = `This week starts ${weekStartKey(new Date(), weekStart)}. Stored timestamps stay in Eastern Time.`;
+          save({ weekStart });
+        },
+      }),
+      weekHint,
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'Screen and look'),
@@ -115,7 +322,14 @@ export async function render(root, { navigate }) {
         }),
         'Keep the screen awake during a workout',
       ),
-      radios('theme', current.theme || 'system', [['system', 'Match the phone'], ['dark', 'Dark'], ['light', 'Light']]),
+      field('Theme', h('select', {
+        'aria-label': 'Theme',
+        onchange: (event) => save({ theme: event.target.value }),
+      }, [
+        ['system', 'Match the phone'],
+        ['dark', 'Dark'],
+        ['light', 'Light'],
+      ].map(([value, label]) => h('option', { value, selected: (current.theme || 'system') === value }, label)))),
       h('label', { class: 'choice' },
         h('input', {
           type: 'checkbox',
@@ -126,33 +340,26 @@ export async function render(root, { navigate }) {
       ),
     ),
     h('section', { class: 'card' },
-      h('h2', {}, 'Weather town'),
-      field('Town', town),
-      field('State', region),
-      h('button', {
-        type: 'button',
-        class: 'btn ghost',
-        onclick: () => {
-          const weatherTown = town.value.trim();
-          const weatherRegion = region.value.trim();
-          if (!weatherTown || weatherTown.length > 40 || /\d/.test(weatherTown)) {
-            message.textContent = 'Enter a town name, not a street address.';
-            return;
-          }
-          save({ weatherTown, weatherRegion: weatherRegion || '' });
-        },
-      }, 'Save town'),
-      h('p', { class: 'hint' }, 'Town only. Phalanx never stores a street address. This version does not look up the weather.'),
+      h('h2', {}, 'Location'),
+      locationBlock(() => current, save),
+      h('p', { class: 'hint' }, 'Suggestions come from Open-Meteo as you type. This version does not look up the weather.'),
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'Strong CSV'),
-      h('p', { class: 'hint' }, 'Import reads comma and semicolon files, including Strong’s kilogram layout. Export writes Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE.'),
-      h('input', {
-        type: 'file',
-        accept: '.csv,text/csv',
-        'aria-label': 'Strong CSV file',
-        onchange: (event) => importFile(event.target.files?.[0], message, navigate),
-      }),
+      h('p', { class: 'hint' }, 'Import reads the current Strong header (Date, Timezone, Workout, Exercise, Set) and the older Exercise Name layout, including semicolon files and kilogram headers. Export still writes the older columns: Date, Workout Name, Duration, Exercise Name, Set Order, Weight, Reps, Distance, Seconds, Notes, Workout Notes, RPE.'),
+      h('div', { class: 'import-slot' },
+        h('input', {
+          type: 'file',
+          accept: '.csv,text/csv',
+          'aria-label': 'Strong CSV file',
+          onchange: (event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            importFile(file, importNote, navigate);
+          },
+        }),
+        importNote,
+      ),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => exportCsv(message) }, 'Export Strong CSV'),
     ),
     h('section', { class: 'card' },
@@ -178,6 +385,7 @@ export async function render(root, { navigate }) {
         ? h('button', { type: 'button', class: 'btn danger', onclick: () => signOut(root, navigate) }, 'Sign out')
         : h('button', { type: 'button', class: 'btn ghost', onclick: () => doSignIn(message, root, navigate) }, 'Sign in with Google'),
       h('p', {}, h('a', { href: './privacy.html' }, 'Privacy policy')),
+      h('p', { class: 'hint' }, `Phalanx ${APP_VERSION}`),
     ),
     h('nav', { class: 'nav' },
       h('a', { href: '#/' }, 'Workout'),
@@ -187,42 +395,52 @@ export async function render(root, { navigate }) {
   paintStatus();
 }
 
-async function importFile(file, message, navigate) {
+async function importFile(file, note, navigate) {
   if (!file) return;
-  const parsed = parseStrongCsv(await file.text(), {
-    weightUnit: displayUnit(current),
-    distanceUnit: current.units === 'metric' ? 'km' : 'mi',
-  });
-  if (!parsed.ok) {
-    message.textContent = parsed.error;
-    return;
+  setImportNote(note, 'Reading the file…', '');
+  try {
+    const parsed = parseStrongCsv(await file.text(), {
+      weightUnit: displayUnit(current),
+      distanceUnit: current.units === 'metric' ? 'km' : 'mi',
+    });
+    if (!parsed.ok) {
+      setImportNote(note, parsed.error, 'bad');
+      return;
+    }
+    const exerciseDoc = await getDoc(FILES.exercises);
+    const exercises = exerciseDoc?.records || [];
+    const binding = {};
+    const unknown = [];
+    const names = new Set();
+    for (const session of parsed.sessions) {
+      for (const set of session.sets) names.add(set.strongName);
+    }
+    for (const name of names) {
+      const found = matchExercise(name, exercises);
+      if (found) binding[name] = { exerciseId: found.id, exerciseName: found.name };
+      else unknown.push(name);
+    }
+    await setMeta('pendingImport', {
+      sessions: parsed.sessions,
+      binding,
+      unknown,
+      restRowsSkipped: parsed.restRowsSkipped,
+      warnings: parsed.warnings,
+    });
+    if (unknown.length) {
+      setImportNote(note, `Pair ${unknown.length} exercise name${unknown.length === 1 ? '' : 's'} to finish the import.`, '');
+      navigate('#/pair');
+      return;
+    }
+    const count = await commitStrongImport({ parsedSessions: parsed.sessions, binding, exercises });
+    const extra = [];
+    if (parsed.restRowsSkipped) extra.push(`Skipped ${parsed.restRowsSkipped} rest-timer rows.`);
+    if (parsed.warnings?.length) extra.push(parsed.warnings.slice(0, 2).join(' '));
+    const suffix = extra.length ? ` ${extra.join(' ')}` : '';
+    setImportNote(note, `Imported ${count} workout${count === 1 ? '' : 's'}.${suffix}`, parsed.warnings?.length ? '' : 'ok');
+  } catch (error) {
+    setImportNote(note, error.message || 'The import did not finish.', 'bad');
   }
-  const exerciseDoc = await getDoc(FILES.exercises);
-  const exercises = exerciseDoc?.records || [];
-  const binding = {};
-  const unknown = [];
-  const names = new Set();
-  for (const session of parsed.sessions) {
-    for (const set of session.sets) names.add(set.strongName);
-  }
-  for (const name of names) {
-    const found = matchExercise(name, exercises);
-    if (found) binding[name] = { exerciseId: found.id, exerciseName: found.name };
-    else unknown.push(name);
-  }
-  await setMeta('pendingImport', {
-    sessions: parsed.sessions,
-    binding,
-    unknown,
-    restRowsSkipped: parsed.restRowsSkipped,
-    warnings: parsed.warnings,
-  });
-  if (unknown.length) {
-    navigate('#/pair');
-    return;
-  }
-  const count = await commitStrongImport({ parsedSessions: parsed.sessions, binding, exercises });
-  message.textContent = `Imported ${count} workout${count === 1 ? '' : 's'}.`;
 }
 
 async function exportCsv(message) {

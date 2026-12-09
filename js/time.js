@@ -47,6 +47,24 @@ export function etWeekday(date = new Date()) {
   return name.toLowerCase();
 }
 
+/** Offset inside a Strong zone label, such as "America/New_York (-05:00) [device]". */
+export function offsetFromZoneLabel(text) {
+  const match = String(text || '').match(/\(([+-]\d{2}:\d{2})\)/);
+  return match ? match[1] : null;
+}
+
+/**
+ * Wall-clock date plus the offset printed in the Timezone column.
+ * Rows with no readable offset are treated as Eastern Time.
+ */
+export function wallClockToIso(text, zoneLabel) {
+  const match = String(text || '').trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
+  if (!match) return null;
+  const offset = offsetFromZoneLabel(zoneLabel);
+  if (offset) return `${match[1]}T${match[2]}${offset}`;
+  return naiveEtToIso(text);
+}
+
 export function naiveEtToIso(text) {
   const match = String(text || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/);
   if (!match) return null;

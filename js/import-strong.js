@@ -43,6 +43,8 @@ export function toPhalanxSessions({ parsedSessions, binding, existingSessions = 
         seconds: set.seconds,
         notes: set.notes || '',
         rpe: set.rpe,
+        restSec: set.restSec ?? null,
+        group: set.group || '',
         completedAt: prior?.completedAt || parsed.startedAt,
         skipped: false,
         deleted: false,

@@ -47,6 +47,8 @@ export function defaultSettings(at = SEED_AT) {
     bigText: true,
     weatherTown: '',
     weatherRegion: '',
+    weatherLat: null,
+    weatherLon: null,
     weeklyExportWeek: '',
     deleted: false,
   };

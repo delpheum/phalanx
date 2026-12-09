@@ -1,6 +1,7 @@
-import { addSeconds, formatDuration, formatStrongStamp, naiveEtToIso } from './time.js';
+import { addSeconds, formatDuration, formatStrongStamp, offsetFromZoneLabel, wallClockToIso } from './time.js';
 import { formatPlainNumber } from './units.js';
 
+/** Legacy backup columns. Export still writes this list. */
 export const STRONG_HEADER = [
   'Date',
   'Workout Name',
@@ -15,6 +16,55 @@ export const STRONG_HEADER = [
   'Workout Notes',
   'RPE',
 ];
+
+/**
+ * Column order Strong writes now. Weight and distance units sit in the header
+ * ("Weight (lb)" or "Weight (kg)", "Distance (ft)" and the other distance units).
+ */
+export const STRONG_CURRENT_HEADER = [
+  'Date',
+  'Timezone',
+  'Workout',
+  'Workout Duration (s)',
+  'Group',
+  'Exercise',
+  'Set',
+  'Weight (lb)',
+  'Reps',
+  'RPE',
+  'Distance (ft)',
+  'Duration (s)',
+  'Rest Timer (s)',
+  'Workout Notes',
+  'Exercise Notes',
+];
+
+const CURRENT_FIELD_BY_BASE = {
+  date: 'date',
+  timezone: 'timezone',
+  workout: 'workoutName',
+  'workout name': 'workoutName',
+  'workout #': 'workoutNumber',
+  'workout number': 'workoutNumber',
+  'workout duration': 'duration',
+  group: 'group',
+  exercise: 'exerciseName',
+  'exercise name': 'exerciseName',
+  set: 'setOrder',
+  'set order': 'setOrder',
+  weight: 'weight',
+  'weight unit': 'weightUnit',
+  reps: 'reps',
+  rpe: 'rpe',
+  distance: 'distance',
+  'distance unit': 'distanceUnit',
+  duration: 'seconds',
+  seconds: 'seconds',
+  'rest timer': 'rest',
+  notes: 'notes',
+  'exercise notes': 'notes',
+  'workout notes': 'workoutNotes',
+};
 
 const FIELD_BY_BASE = {
   date: 'date',
@@ -128,6 +178,7 @@ function normalizeUnit(unit) {
   if (['m', 'meter', 'meters', 'metre', 'metres'].includes(value)) return 'm';
   if (['km', 'kilometer', 'kilometers', 'kilometre', 'kilometres'].includes(value)) return 'km';
   if (['mi', 'mile', 'miles'].includes(value)) return 'mi';
+  if (['ft', 'foot', 'feet'].includes(value)) return 'ft';
   return '';
 }
 
@@ -186,10 +237,35 @@ function prepare(text) {
   return { body, delimiter: delimiter || sniffDelimiter(headerLine) };
 }
 
+function isCurrentLayout(bases) {
+  if (bases.has('timezone') || bases.has('exercise notes')) return true;
+  if (bases.has('exercise') && !bases.has('exercise name')) return true;
+  if (bases.has('workout duration') && bases.has('duration') && !bases.has('exercise name')) return true;
+  return false;
+}
+
+function headerMeansSeconds(header) {
+  return Boolean(header && ['s', 'sec', 'second', 'seconds'].includes(header.unit));
+}
+
+function externalKeyFor(rec, startedAt) {
+  const num = (rec.workoutNumber || '').trim();
+  const name = (rec.workoutName || 'Workout').trim() || 'Workout';
+  const offset = offsetFromZoneLabel(rec.timezone);
+  if (offset) {
+    const wall = String(rec.date || '').trim().replace('T', ' ').slice(0, 19);
+    return `${num}::${wall}::${offset}::${name}`;
+  }
+  return `${num}::${formatStrongStamp(startedAt)}::${name}`;
+}
+
 /**
  * Read a Strong export.
- * Accepts the comma layout named in the v1.0 spec, semicolon files, decimal commas,
- * a leading sep= line, and the 2026 metric layout (Weight (kg), Duration (sec), Rest Timer rows).
+ * Accepts the legacy comma layout, semicolon files, decimal commas, a leading sep= line,
+ * the metric layout (Weight (kg), Duration (sec), Rest Timer rows), and the current
+ * Strong header (Date, Timezone, Workout, Exercise, Set, with units in the column name).
+ * The Timezone column's offset is the timestamp. Set values W, D, and F are warm-up,
+ * drop, and failure. A number is a work set. Order follows the file, within each exercise.
  * Weight with no unit column uses options.weightUnit (pounds unless the caller says otherwise).
  */
 export function parseStrongCsv(text, options = {}) {
@@ -200,11 +276,16 @@ export function parseStrongCsv(text, options = {}) {
   if (!rows.length) {
     return { ok: false, error: 'This file is empty.', sessions: [], restRowsSkipped: 0, warnings: [] };
   }
-  const headers = rows[0].map((cell, index) => ({
+  const rawHeaders = rows[0].map((cell, index) => ({
     index,
     base: headerBase(cell),
     unit: headerUnit(cell),
-    field: FIELD_BY_BASE[headerBase(cell)] || '',
+  }));
+  const layout = isCurrentLayout(new Set(rawHeaders.map((header) => header.base))) ? 'current' : 'legacy';
+  const fieldMap = layout === 'current' ? CURRENT_FIELD_BY_BASE : FIELD_BY_BASE;
+  const headers = rawHeaders.map((header) => ({
+    ...header,
+    field: fieldMap[header.base] || '',
   }));
   const fields = new Set(headers.map((header) => header.field).filter(Boolean));
   if (!fields.has('date') || !fields.has('exerciseName')) {
@@ -223,7 +304,7 @@ export function parseStrongCsv(text, options = {}) {
   const distanceHeader = headers.find((header) => header.field === 'distance' && header.unit)
     || headers.find((header) => header.field === 'distance');
   const durationHeader = headers.find((header) => header.field === 'duration');
-  const durationIsSeconds = Boolean(durationHeader && (durationHeader.unit === 'sec' || durationHeader.unit === 'seconds'));
+  const durationIsSeconds = layout === 'current' || headerMeansSeconds(durationHeader);
 
   const groups = new Map();
   let restRowsSkipped = 0;
@@ -235,18 +316,19 @@ export function parseStrongCsv(text, options = {}) {
       if (!header.field || rec[header.field] != null) continue;
       rec[header.field] = cells[header.index] == null ? '' : String(cells[header.index]);
     }
-    const startedAt = naiveEtToIso(rec.date);
+    const startedAt = wallClockToIso(rec.date, rec.timezone);
     if (!startedAt) {
       warnings.push(`Skipped a row with an unreadable date (${rec.date || 'blank'}).`);
       return;
     }
     const label = (rec.setOrder || '').trim();
     const kind = kindFromLabel(label);
-    const externalKey = `${(rec.workoutNumber || '').trim()}::${formatStrongStamp(startedAt)}::${(rec.workoutName || 'Workout').trim()}`;
+    const name = (rec.workoutName || 'Workout').trim() || 'Workout';
+    const externalKey = externalKeyFor(rec, startedAt);
     if (!groups.has(externalKey)) {
       groups.set(externalKey, {
         externalKey,
-        name: (rec.workoutName || 'Workout').trim() || 'Workout',
+        name,
         startedAt,
         notes: (rec.workoutNotes || '').trim(),
         durationSec: null,
@@ -283,6 +365,8 @@ export function parseStrongCsv(text, options = {}) {
       seconds: parseNumber(rec.seconds),
       notes: rec.notes || '',
       rpe: parseNumber(rec.rpe),
+      restSec: parseNumber(rec.rest),
+      group: (rec.group || '').trim(),
     });
   });
 
@@ -303,9 +387,9 @@ function setOrderForExport(set) {
 }
 
 /**
- * Write the no-unit Strong layout from the v1.0 spec.
- * Column names and order are fixed. Extra Phalanx fields are not included.
- * Numbers are written in the unit stored on the set.
+ * Write the legacy Strong columns (STRONG_HEADER), not the current Timezone layout.
+ * That keeps backups in the shape Phalanx already round-trips. Rest timers, groups,
+ * and header units are not written back. Numbers use the unit stored on the set.
  */
 export function sessionsToStrongCsv(sessions, options = {}) {
   const nameForSet = options.nameForSet || ((set) => set.strongName || set.exerciseName || 'Exercise');

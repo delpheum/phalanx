@@ -1,0 +1,9 @@
+Date,Timezone,Workout,Workout Duration (s),Group,Exercise,Set,Weight (lb),Reps,RPE,Distance (ft),Duration (s),Rest Timer (s),Workout Notes,Exercise Notes
+2024-07-04 18:00:00,America/New_York (-04:00),Holiday Pump,2400,A,Incline Bench Press (Dumbbell),W,20,12,,,,90,"felt ""springy"", then heavy","said ""hi"", then pressed"
+2024-07-04 18:00:00,America/New_York (-04:00),Holiday Pump,2400,A,Incline Bench Press (Dumbbell),1,50,8,7,,,120,,
+2024-07-04 18:00:00,America/New_York (-04:00),Holiday Pump,2400,A,Incline Bench Press (Dumbbell),2,50,6,8,,,120,,
+2024-07-04 18:00:00,America/New_York (-04:00),Holiday Pump,2400,A,Incline Bench Press (Dumbbell),F,55,4,9,,,180,,
+2024-07-04 18:00:00,America/New_York (-04:00),Holiday Pump,2400,A,Chest Fly (Dumbbell),1,30,12,,,,90,,
+2024-12-02 07:15:00,America/New_York (-05:00) [device],Easy Day,1500,,Run,1,,,,5280,1200,30,"commute, then loops",
+2024-12-02 07:15:00,America/New_York (-04:00),Offset Check,600,,Bicep Curl (Cable),1,22,10,,,,45,"kept the file offset, not a corrected one",
+2024-12-02 07:15:00,America/New_York (-04:00),Offset Check,600,,Bicep Curl (Cable),D,15,8,,,,30,,
