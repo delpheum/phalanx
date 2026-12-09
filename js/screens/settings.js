@@ -177,7 +177,7 @@ export async function render(root, { navigate }) {
       getToken()
         ? h('button', { type: 'button', class: 'btn danger', onclick: () => signOut(root, navigate) }, 'Sign out')
         : h('button', { type: 'button', class: 'btn ghost', onclick: () => doSignIn(message, root, navigate) }, 'Sign in with Google'),
-      h('p', {}, h('a', { href: 'privacy.html' }, 'Privacy policy')),
+      h('p', {}, h('a', { href: './privacy.html' }, 'Privacy policy')),
     ),
     h('nav', { class: 'nav' },
       h('a', { href: '#/' }, 'Workout'),

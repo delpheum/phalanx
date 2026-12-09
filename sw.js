@@ -1,6 +1,7 @@
 import { APP_VERSION } from './config.js';
 
 const CACHE = `phalanx-${APP_VERSION}`;
+// Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.
 const FILES = [
   './',
   './index.html',
@@ -61,7 +62,11 @@ self.addEventListener('notificationclick', (event) => {
     for (const client of clients) {
       if ('focus' in client) return client.focus();
     }
-    if (self.clients.openWindow) return self.clients.openWindow('./#/workout');
+    if (self.clients.openWindow) {
+      const openUrl = new URL('./', self.location);
+      openUrl.hash = '/workout';
+      return self.clients.openWindow(openUrl.href);
+    }
     return undefined;
   })());
 });
@@ -83,7 +88,8 @@ async function fromCache(request) {
   const fresh = await fetching;
   if (fresh) return fresh;
   if (request.mode === 'navigate') {
-    return (await cache.match('./index.html')) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+    const fallback = new URL('./index.html', self.location).href;
+    return (await cache.match(fallback)) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
   return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
 }

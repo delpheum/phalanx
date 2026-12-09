@@ -24,8 +24,10 @@ That runs the Strong CSV round trip and the merge-by-id checks. Node 20 or newer
 
 | Name | Purpose |
 | --- | --- |
-| `BASE_PATH` | Leave `''`. The app uses relative URLs, so it works at `/` and at a subpath such as `/phalanx/`. |
-| `GOOGLE_CLIENT_ID` | Public browser OAuth client id. Not a secret. In Google Cloud, add the JavaScript origins you use (`http://127.0.0.1:8080`, `http://localhost:8080`, and the GitHub Pages origin). |
+| `BASE_PATH` | Leave `''`. URLs are relative, so they follow the directory the page is served from. |
+| `PAGES_URL` | `https://delpheum.github.io/phalanx/`. Not prefixed onto requests. |
+| `GOOGLE_ORIGIN` | `https://delpheum.github.io`. This is the OAuth JavaScript origin and the redirect origin. It has no `/phalanx` path. |
+| `GOOGLE_CLIENT_ID` | Public browser OAuth client id. Not a secret. |
 | `PICKER_API_KEY` | Empty until a browser API key exists. v1.0 does not open the Google Picker. |
 | `DRIVE_SCOPE` | `https://www.googleapis.com/auth/drive.file` only. Calendar is not requested. |
 
@@ -33,15 +35,13 @@ Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come 
 
 ## Deploy to GitHub Pages
 
-GitHub Pages for a project site needs a public repository. The source is safe to publish: it has no tokens, no API secret, and no personal workout data.
+The public site is https://delpheum.github.io/phalanx/ from `main` at the repository root. The source has no tokens, no API secret, and no personal workout data. There is no license file; do not add one.
 
-1. Create a public GitHub repository and push this project to `main` (or `gh-pages`).
-2. Settings → Pages → deploy from the branch root (`/`).
-3. If the site is `https://USER.github.io/phalanx/`, leave `BASE_PATH` empty. Relative links pick up the subpath.
-4. Add `https://USER.github.io` as an authorized JavaScript origin on the OAuth client.
-5. Open the Pages URL once while online so the service worker can store the app. After that it opens offline.
+Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/phalanx/` on Pages, `/` on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
 
-A `.nojekyll` file is included so Pages serves the files as they are.
+Google sign-in uses the token client. Set the OAuth client’s authorized JavaScript origin to `https://delpheum.github.io`. Do not put `/phalanx` on that origin. The flow does not redirect; if the console still requires a redirect URI, use `https://delpheum.github.io` as well. For local runs, add `http://127.0.0.1:8080` and `http://localhost:8080` next to that origin.
+
+An empty `.nojekyll` file is in the root so Pages does not run Jekyll. Open the Pages URL once while online so the service worker can store the app. After that it opens offline.
 
 ## Data files
 

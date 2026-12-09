@@ -43,14 +43,21 @@ async function show() {
   paintStatus();
 }
 
+/** Keep the current directory (/phalanx/ on Pages, / locally). A leading slash would jump to the domain root. */
+function atHash(hash) {
+  const url = new URL(location.href);
+  url.hash = hash.startsWith('#') ? hash : `#${hash}`;
+  return url;
+}
+
 function seedHistory() {
   const hash = location.hash;
   if (!hash || hash === '#' || hash === '#/' || hash === '#/home') {
-    if (location.hash !== '#/') location.replace('#/');
+    if (location.hash !== '#/') location.replace(atHash('#/'));
     return;
   }
-  history.replaceState(null, '', '#/');
-  history.pushState(null, '', hash);
+  history.replaceState(null, '', atHash('#/'));
+  history.pushState(null, '', atHash(hash));
 }
 
 function offerUpdate() {
@@ -63,9 +70,12 @@ function offerUpdate() {
 async function registerSw() {
   if (!('serviceWorker' in navigator)) return;
   try {
-    registration = await navigator.serviceWorker.register(new URL('../sw.js', import.meta.url), {
+    const workerUrl = new URL('../sw.js', import.meta.url);
+    const scopeUrl = new URL('../', import.meta.url);
+    registration = await navigator.serviceWorker.register(workerUrl, {
       type: 'module',
       updateViaCache: 'none',
+      scope: scopeUrl.href,
     });
     const watch = (worker) => {
       worker?.addEventListener('statechange', () => offerUpdate());
@@ -105,8 +115,8 @@ async function start() {
   }
   const params = new URLSearchParams(location.search);
   if (params.get('start') === '1' && (!location.hash || location.hash === '#/' || location.hash === '#/home')) {
-    history.replaceState(null, '', '#/');
-    history.pushState(null, '', '#/workout');
+    history.replaceState(null, '', atHash('#/'));
+    history.pushState(null, '', atHash('#/workout'));
   } else {
     seedHistory();
   }

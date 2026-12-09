@@ -1,4 +1,5 @@
 const PATTERN = [180, 90, 180, 90, 320];
+const ICON = new URL('../icons/icon-192.png', import.meta.url).href;
 
 export async function enableRestAlerts() {
   if (!('Notification' in window)) return 'unsupported';
@@ -22,7 +23,7 @@ export async function restAlert() {
     body: 'Next set is ready.',
     tag: 'phalanx-rest',
     renotify: true,
-    icon: 'icons/icon-192.png',
+    icon: ICON,
     vibrate: PATTERN,
   };
   try {
