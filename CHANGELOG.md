@@ -1,0 +1,23 @@
+# Changelog
+
+App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
+
+## 0.1.4
+
+Drive uploads of larger files use a resumable session. Transient Drive errors retry with backoff, and opening the app again continues anything still queued. The sync dialog includes the HTTP status and Google's message, with Retry and Sign in when they apply. Settings shows the last sync time.
+
+## 0.1.3
+
+Every built-in Strong exercise name is an alias in `data/aliases.json`. Machine and cable stay separate. A confirmed pairing is saved on the exercise and applied first next time. Imports from 0.1.2 that stored the Strong name are moved onto the catalog exercise. Settings are grouped for a narrow screen.
+
+## 0.1.2
+
+Strong names are paired on import by exact text, normalized text, synonyms, word order, and a confidence score. High-confidence matches are kept. Other names become custom exercises. The exercise picker is a searchable list.
+
+## 0.1.1
+
+The importer reads the current Strong header, including timezone offsets, warm-up and failure sets, and units named in the header. Export keeps the older column list.
+
+## 0.1.0
+
+First phone build: log sets on the device, keep them in IndexedDB, and sync versioned JSON to a Phalanx folder on Google Drive. No server and no build step.

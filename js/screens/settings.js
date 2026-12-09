@@ -516,7 +516,7 @@ export async function render(root, { navigate }) {
       }, 'Delete all Phalanx data'),
       h('p', { class: 'hint' }, PICKER_API_KEY
         ? 'Google Picker is configured for a later release.'
-        : 'Google Picker has no API key yet (config.js PICKER_API_KEY). v1.0 does not need it.'),
+        : 'Google Picker has no API key yet (config.js PICKER_API_KEY). v0.1 does not need it.'),
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'About'),

@@ -1,9 +1,16 @@
 /**
  * Public config for Phalanx. Nothing in this file is a secret.
  * The Google OAuth client id is a browser client id: it is meant to ship in the page.
- * PICKER_API_KEY stays empty until a browser API key exists. v1.0 does not open the Google Picker.
+ * PICKER_API_KEY stays empty until a browser API key exists. v0.1 does not open the Google Picker.
  */
-export const APP_VERSION = '1.0.4';
+export const APP_VERSION = '0.1.4';
+
+/** Cache name for this build. Cleanup drops every other cache, including phalanx-1.0.x. It does not compare version numbers. */
+export const CACHE_NAME = `phalanx-${APP_VERSION}`;
+
+export function isCurrentAppCache(key) {
+  return key === CACHE_NAME;
+}
 
 /**
  * Leave this empty. Asset URLs are relative, so the same files work at
@@ -27,7 +34,7 @@ export const GOOGLE_CLIENT_ID = '255490447736-rqd27gqg0ja36ipv65e4l30p0ldqq4g3.a
 
 export const PICKER_API_KEY = '';
 
-/** v1.0 reads and writes only files this app creates. Calendar is not requested until a release that uses it. */
+/** v0.1 reads and writes only files this app creates. Calendar is not requested until a release that uses it. */
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 export const TIME_ZONE = 'America/New_York';

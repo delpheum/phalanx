@@ -4,7 +4,7 @@ import { EXERCISES, ID } from '../js/catalog.js';
 import { planAliasMigration } from '../js/migrate.js';
 import { classifyPairing } from '../js/names.js';
 
-test('1.0.2 customs and wrong equipment imports move when the Strong name is stored', () => {
+test('0.1.2 customs and wrong equipment imports move when the Strong name is stored', () => {
   const machineLat = classifyPairing('Lat Pulldown (Machine)', EXERCISES).exercise;
   const machineRow = classifyPairing('Seated Row (Machine)', EXERCISES).exercise;
   const incline = classifyPairing('Incline Bench Press (Dumbbell)', EXERCISES).exercise;

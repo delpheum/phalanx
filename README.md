@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v1.0.4 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step.
+Personal workout log for one person. v0.1.4 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ That runs the Strong CSV round trip and the merge-by-id checks. Node 20 or newer
 | `PAGES_URL` | `https://delpheum.github.io/phalanx/`. Not prefixed onto requests. |
 | `GOOGLE_ORIGIN` | `https://delpheum.github.io`. This is the OAuth JavaScript origin and the redirect origin. It has no `/phalanx` path. |
 | `GOOGLE_CLIENT_ID` | Public browser OAuth client id. Not a secret. |
-| `PICKER_API_KEY` | Empty until a browser API key exists. v1.0 does not open the Google Picker. |
+| `PICKER_API_KEY` | Empty until a browser API key exists. v0.1 does not open the Google Picker. |
 | `DRIVE_SCOPE` | `https://www.googleapis.com/auth/drive.file` only. Calendar is not requested. |
 
 Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come from Google. Nothing else is loaded from a CDN. Location suggestions call `https://geocoding-api.open-meteo.com` with the text you typed. The content security policy allows that host, the Google sign-in host, and the Drive API, and blocks everything else.
@@ -58,7 +58,7 @@ Phalanx/
   exercise/plan.json
   exercise/sessions-YYYY-MM.json
   exercise/pain.json
-  nutrition/reserved.json     (v2 slot, no food logs)
+  nutrition/reserved.json     (v0.6 slot, no food logs)
   exports/                    weekly Strong CSV and backups
   errors/log.json
 ```
@@ -83,7 +83,7 @@ Import also accepts semicolon-separated files, a `sep=` line, and decimal commas
 
 Strong’s own help center says a CSV export cannot be imported back into Strong (article “Can I export my workout data?”, last updated April 27, 2021). The weekly file is still the older column layout, so a backup round-trips. Re-importing the same file updates the earlier import instead of copying it. Each Strong name is matched to the catalog by exact text, then by case, punctuation, equipment in parentheses, synonyms, and word order, then by a confidence score. A high-confidence match is saved as an alias. A name with no reasonable match becomes a custom exercise, using the Strong name and its equipment. Only a genuinely ambiguous name stops on the pairing screen, with the best guess filled in. The auto-paired list can be changed there or later in Settings. A private export was used to check the current header and the matcher, and is not in this repository.
 
-## v1.0 checklist
+## v0.1 checklist
 
 | Item | State |
 | --- | --- |
@@ -102,11 +102,11 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 | Number pad for weight and reps | Done (`inputmode`). |
 | Dark mode matching the phone, plus bigger text | Done. Default is match the phone and bigger text. |
 | Clock-based rest timer, 2:30 main / 1:30 accessory, vibrate and notify | Done in code. Android delivery with the screen off is best-effort; the time comes from the clock, not a tick count. Untested on the device. |
-| Plate calculator | Not in v1.0. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
+| Plate calculator | Not in v0.1. It is a later release. Equipment (45 lb bar, plates, 5 lb jump) is stored. |
 | Strong CSV import and export, aliases, automatic pairing | Done. Every built-in Strong name is an alias in `data/aliases.json`. Machine and cable stay separate. Export still writes the older columns. |
 | Automatic weekly Strong CSV in `exports/` | Done in the sync path. Untested without Drive. |
 | Pain flag: skip the lift, offer a swap, no diagnosis | Done. |
-| Settings listed for v1.0 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |
+| Settings listed for v0.1 | Done. The bigger-text switch survived a reload in Chrome. Other fields use the same save path. Drive sync of settings needs sign-in. |
 | Privacy policy, linked from Settings and sign-in, dated | Done. Last updated December 9, 2026. |
 | Achilles reading these files instead of Strong | Not done here. The JSON layout above is what a check-in can read. Switching Achilles is outside this repo. |
 | Google sign-in and Drive sync | Implemented, not verified with a real account from this environment. |
@@ -114,6 +114,20 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 
 A release is really done when the items above are tried on the phone: log a workout offline, confirm it syncs, import a Strong CSV, and change a setting.
 
-## Out of scope
+## Roadmap
 
-v1.1 and later from the roadmap are not in this build: editable programs, check-in, cardio and weather calls, projects, charts, profile tab, plate calculator, calendar skip, cover-screen and flex layouts, and nutrition. The core files and empty project, body-weight, and nutrition slots are there so those can be added without a new storage scheme.
+Versions follow v0.x until the first full release, which will be 1.0. This build is v0.1.
+
+| Milestone | Was | What it covers |
+| --- | --- | --- |
+| v0.1 | v1.0 | Reliable logging. This build. |
+| v0.2 | v1.1 | Exam training. |
+| v0.3 | v1.2 | Progress. |
+| v0.4 | v1.3 | Everyday fit. |
+| v0.5 | v1.4 | Flip extras. |
+| v0.6 | v2.0 | Nutrition. The reserved nutrition file is the slot for this. |
+| v0.7 | v2.1 | Android wrapper and widget. |
+| v0.8 | v3 | Sensors. |
+| 1.0 | | First full release. Not used for these early builds. |
+
+Not in v0.1: editable programs, check-in, cardio and weather calls, projects, charts, profile tab, plate calculator, calendar skip, cover-screen and flex layouts, and nutrition. The core files and empty project, body-weight, and nutrition slots are there so those can be added without a new storage scheme.

@@ -192,7 +192,7 @@ export function seedDocuments(at = SEED_AT) {
     [FILES.nutrition]: envelope('phalanx.nutrition.reserved', [{
       id: 'reserved',
       updatedAt: at,
-      note: 'Reserved for the v2 nutrition module. v1.0 does not store food logs.',
+      note: 'Reserved for the v0.6 nutrition module. v0.1 does not store food logs.',
       deleted: false,
     }], at),
   };

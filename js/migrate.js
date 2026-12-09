@@ -13,7 +13,14 @@ function bump(map, key, make) {
 }
 
 /**
- * Move 1.0.2 customs and wrong-equipment imports onto the catalog id their Strong name now aliases.
+ * One-time data migration. This id is not the app version: phones that already
+ * ran it stored "1.0.3" while the app was still labeled 1.0.3. Leaving the
+ * string unchanged stops 0.1.4 from running the migration again.
+ */
+export const ALIAS_MIGRATION_ID = '1.0.3';
+
+/**
+ * Move 0.1.2 customs and wrong-equipment imports onto the catalog id their Strong name now aliases.
  * Sets with no stored Strong name stay put, and the report says so.
  */
 export function planAliasMigration({ stored = [], sessions = [], catalog = EXERCISES } = {}) {
@@ -109,7 +116,7 @@ export function planAliasMigration({ stored = [], sessions = [], catalog = EXERC
 }
 
 export async function runAliasMigration() {
-  if ((await getMeta('aliasMigration')) === '1.0.3') return null;
+  if ((await getMeta('aliasMigration')) === ALIAS_MIGRATION_ID) return null;
   const exerciseDoc = await getDoc(FILES.exercises);
   const stored = exerciseDoc?.records || [];
   const docs = await listDocs();
@@ -158,7 +165,7 @@ export async function runAliasMigration() {
     updatedAt: stamp,
     records: merged,
   }, { dirty: true, enqueue: true });
-  await setMeta('aliasMigration', '1.0.3');
+  await setMeta('aliasMigration', ALIAS_MIGRATION_ID);
   await setMeta('aliasMigrationReport', plan.report);
   scheduleSync();
   return plan.report;

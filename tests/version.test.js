@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { APP_VERSION, CACHE_NAME, isCurrentAppCache } from '../config.js';
+import { ALIAS_MIGRATION_ID } from '../js/migrate.js';
+
+test('0.1.4 replaces any other app cache, including caches named 1.0.x', () => {
+  assert.equal(APP_VERSION, '0.1.4');
+  assert.equal(CACHE_NAME, 'phalanx-0.1.4');
+  assert.equal(isCurrentAppCache('phalanx-0.1.4'), true);
+  assert.equal(isCurrentAppCache('phalanx-1.0.4'), false);
+  assert.equal(isCurrentAppCache('phalanx-1.0.3'), false);
+  assert.equal(isCurrentAppCache('phalanx-0.1.3'), false);
+});
+
+test('the alias migration id is not the app version', () => {
+  assert.equal(ALIAS_MIGRATION_ID, '1.0.3');
+  assert.notEqual(ALIAS_MIGRATION_ID, APP_VERSION);
+});
