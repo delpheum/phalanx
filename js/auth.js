@@ -1,6 +1,6 @@
 import { DRIVE_SCOPE, GOOGLE_CLIENT_ID } from '../config.js';
 import { beginSync, clearSessionAccount, forgetOwner, presentMismatch } from './account.js';
-import { getMeta, setMeta } from './db.js';
+import { getMeta, logFailure, setMeta } from './db.js';
 
 let token = '';
 let expiresAt = 0;
@@ -72,7 +72,7 @@ function armRenew() {
   clearTimeout(renewTimer);
   const wait = Math.max(20000, expiresAt - Date.now() - 5 * 60 * 1000);
   renewTimer = setTimeout(() => {
-    silentRenew().catch(() => {});
+    silentRenew().catch((error) => logFailure('renew', error));
   }, wait);
 }
 

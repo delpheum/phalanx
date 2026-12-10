@@ -13,6 +13,7 @@ import {
   getRaw,
   listDocs,
   listQueue,
+  logFailure,
   putDoc,
   readSettings,
   removeQueueFor,
@@ -20,6 +21,8 @@ import {
   seedIfEmpty,
   setMeta,
 } from './db.js';
+import { collapseDuplicateFiles } from './drive-dupes.js';
+import { isFutureVersion, normalizeDoc } from './normalize.js';
 import {
   downloadJson,
   listDataFiles,
@@ -91,9 +94,18 @@ export function lastSyncLabel(iso, mode = '12') {
 }
 
 export async function paintStatus() {
-  const text = await statusText().catch(() => 'Saved on this phone.');
-  const settings = await readSettings().catch(() => ({}));
-  const last = lastSyncLabel(await getMeta('lastSync').catch(() => ''), settings.timeFormat || '12');
+  const text = await statusText().catch((error) => {
+    logFailure('status', error);
+    return 'Saved on this phone.';
+  });
+  const settings = await readSettings().catch((error) => {
+    logFailure('settings', error);
+    return {};
+  });
+  const last = lastSyncLabel(await getMeta('lastSync').catch((error) => {
+    logFailure('meta', error);
+    return '';
+  }), settings.timeFormat || '12');
   if (typeof document === 'undefined') return;
   for (const node of document.querySelectorAll('[data-sync]')) node.textContent = text;
   for (const node of document.querySelectorAll('[data-last-sync]')) node.textContent = last;
@@ -103,7 +115,7 @@ export function scheduleSync() {
   paintStatus();
   clearTimeout(timer);
   timer = setTimeout(() => {
-    flush().catch(() => {});
+    flush().catch((error) => logFailure('flush', error));
   }, 1200);
 }
 
@@ -138,12 +150,18 @@ async function pushKey(token, key) {
     await removeQueueFor(key);
     return;
   }
+  if (isFutureVersion(raw.doc)) {
+    await removeQueueFor(key);
+    return;
+  }
   const written = await writeMergedJson(token, key, raw.doc, {
     fileId: raw.fileId,
     driveVersion: storedDriveMarker(raw),
   });
   const fresh = await getRaw(key);
-  const next = reconcilePushedDoc(raw, fresh, written.doc);
+  const next = written.readonly
+    ? { doc: written.doc, dirty: false, enqueue: false, dropQueue: true }
+    : reconcilePushedDoc(raw, fresh, written.doc);
   await putDoc(key, next.doc, {
     dirty: next.dirty,
     etag: null,
@@ -155,18 +173,63 @@ async function pushKey(token, key) {
   if (next.dropQueue) await removeQueueFor(key);
 }
 
+async function collapseDriveDuplicates(token, files) {
+  return collapseDuplicateFiles(files.filter((file) => isLiveKey(file.key)), {
+    download: async (file) => {
+      const raw = await writeSafeDownload(token, file.id);
+      if (!raw) throw new Error(`Could not read ${file.key}.`);
+      const norm = normalizeDoc(file.key, raw);
+      if (norm.future || !norm.ok) return norm.doc;
+      return norm.doc;
+    },
+    push: async (file, doc) => {
+      const written = await writeMergedJson(token, file.key, doc, { fileId: file.id });
+      if (written.readonly) throw new Error(`Could not update ${file.key}.`);
+    },
+    trash: async (file) => trashFile(token, file.id),
+    log: async (plan) => {
+      await appendError('drive', `Merged ${plan.extras.length + 1} copies of ${plan.key} into one file.`);
+    },
+  });
+}
+
 async function pull(token) {
-  const remoteFiles = await listDataFiles(token);
+  const listed = await listDataFiles(token);
+  const trashed = new Set(await collapseDriveDuplicates(token, listed));
+  const remoteFiles = listed.filter((file) => !trashed.has(file.id));
   for (const file of remoteFiles) {
     if (!isLiveKey(file.key)) continue;
     const before = await getRaw(file.key);
     const remoteMarker = fileMarker(file);
     const localMarker = storedDriveMarker(before);
     if (before && !before.dirty && localMarker && remoteMarker && localMarker === remoteMarker) continue;
-    const remote = await writeSafeDownload(token, file.id);
-    if (!remote) continue;
+    if (isFutureVersion(before?.doc)) continue;
+    const downloaded = await writeSafeDownload(token, file.id);
+    if (!downloaded) continue;
+    const norm = normalizeDoc(file.key, downloaded);
+    for (const skip of norm.skipped) {
+      await appendError('normalize', `${file.key}: skipped ${skip.id || 'a record'} (${skip.reason})`);
+    }
+    if (norm.future || !norm.ok) {
+      if (norm.future) {
+        await putDoc(file.key, norm.doc, {
+          dirty: false,
+          enqueue: false,
+          etag: null,
+          driveVersion: remoteMarker || null,
+          fileId: file.id,
+          md5: file.md5Checksum || null,
+        });
+      }
+      continue;
+    }
+    const remote = norm.doc;
     const fresh = await getRaw(file.key);
     const next = reconcilePulledDoc(before, fresh, remote);
+    if (norm.changed && !next.enqueue) {
+      next.dirty = true;
+      next.enqueue = true;
+    }
     await putDoc(file.key, next.doc, {
       dirty: next.dirty,
       etag: null,
@@ -397,9 +460,16 @@ export async function restoreBackup(fileId) {
   }
   for (const [key, doc] of Object.entries(bundle.files)) {
     if (!isLiveKey(key) || !doc) continue;
+    const norm = normalizeDoc(key, doc);
+    if (norm.future) throw new Error('That backup was written by a newer Phalanx. Update the app before restoring it.');
+    if (!norm.ok) throw new Error('That backup could not be read.');
+    for (const skip of norm.skipped) {
+      await appendError('restore', `${key}: skipped ${skip.id || 'a record'} (${skip.reason})`);
+    }
     const local = await getDoc(key);
-    const merged = local ? mergeDocs(local, doc).doc : doc;
-    await putDoc(key, merged, { dirty: true, enqueue: true });
+    const merged = local ? mergeDocs(local, norm.doc) : { doc: norm.doc, readonly: false };
+    if (merged.readonly) throw new Error('That backup was written by a newer Phalanx. Update the app before restoring it.');
+    await putDoc(key, merged.doc, { dirty: true, enqueue: true });
   }
   await flush();
 }
@@ -415,10 +485,20 @@ export async function revisionsFor(key) {
 export async function restoreRevision(key, revisionId) {
   const token = getToken();
   const raw = await getRaw(key);
-  const remote = await downloadRevision(token, raw.fileId, revisionId);
+  let remote;
+  try {
+    remote = await downloadRevision(token, raw.fileId, revisionId);
+  } catch (error) {
+    if (error?.reason === 'json') throw new Error('That Drive version was not valid JSON.');
+    throw error;
+  }
+  const norm = normalizeDoc(key, remote);
+  if (norm.future) throw new Error('That version was written by a newer Phalanx. Update the app before restoring it.');
+  if (!norm.ok) throw new Error('That Drive version could not be read.');
   const local = await getDoc(key);
-  const merged = local ? mergeDocs(local, remote).doc : remote;
-  await putDoc(key, merged, { dirty: true, enqueue: true });
+  const merged = local ? mergeDocs(local, norm.doc) : { doc: norm.doc, readonly: false };
+  if (merged.readonly) throw new Error('That version was written by a newer Phalanx. Update the app before restoring it.');
+  await putDoc(key, merged.doc, { dirty: true, enqueue: true });
   await flush();
 }
 

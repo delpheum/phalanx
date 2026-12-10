@@ -1,9 +1,11 @@
 import { bootAuth, onAuth } from './auth.js';
-import { openDb, readSettings, seedIfEmpty, setMeta } from './db.js';
+import { appendError, logFailure, openDb, readSettings, seedIfEmpty, setMeta } from './db.js';
+import { h } from './dom.js';
 import { runAliasMigration } from './migrate.js';
 import { ensureHomeWorkout, ensureStarterTemplates, reportHomeWorkoutFailure } from './template-store.js';
 import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
+import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
 import { paintStatus, scheduleSync } from './sync.js';
 
 const root = document.querySelector('#app');
@@ -40,15 +42,31 @@ async function show() {
   destroy();
   destroy = () => {};
   document.body.dataset.screen = route.screen;
-  try {
+  const outcome = await runScreen(async () => {
     const mod = await screens[route.screen]();
     destroy = typeof mod.destroy === 'function' ? mod.destroy : () => {};
     await mod.render(root, { params: route.params, navigate });
-    offerUpdate();
-    paintStatus();
-  } catch (error) {
-    reportError(error?.message || 'This screen could not be opened.', 'Something went wrong');
+  }, {
+    log: (error) => appendError('screen', error?.message || 'This screen could not be opened.'),
+  });
+  if (!outcome.ok) {
+    const copy = outcome.fallback || SCREEN_FALLBACK;
+    root.replaceChildren(h('main', { class: 'screen' },
+      h('header', { class: 'top' },
+        h('p', { class: 'eyebrow' }, 'Phalanx'),
+        h('h1', {}, copy.title),
+      ),
+      h('p', {}, copy.text),
+      h('button', {
+        type: 'button',
+        class: 'btn primary',
+        onclick: () => navigate(copy.hash),
+      }, copy.action),
+    ));
+    return;
   }
+  offerUpdate();
+  paintStatus();
 }
 
 /** Keep the current directory (/phalanx/ on Pages, / locally). A leading slash would jump to the domain root. */
@@ -100,8 +118,8 @@ async function registerSw() {
       refreshing = true;
       location.reload();
     });
-  } catch {
-    // The app still runs without an installed copy.
+  } catch (error) {
+    console.error('service worker', error);
   }
 }
 
@@ -114,8 +132,11 @@ async function start() {
   try {
     await openDb();
     await seedIfEmpty({ sample: true });
-    await runAliasMigration().catch(() => {});
-    const added = await ensureStarterTemplates({ once: true }).catch(() => []);
+    await runAliasMigration().catch((error) => logFailure('migrate', error));
+    const added = await ensureStarterTemplates({ once: true }).catch((error) => {
+      logFailure('templates', error);
+      return [];
+    });
     let homeWorkout = null;
     try {
       homeWorkout = await ensureHomeWorkout();
@@ -155,10 +176,15 @@ async function start() {
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', async () => {
     applySettings(await readSettings());
   });
-  window.addEventListener('unhandledrejection', (event) => {
-    const reason = event.reason;
-    if (reason?.name === 'AbortError') return;
-    reportError(reason?.message || 'Something went wrong.', 'Something went wrong');
+  installErrorHandlers(window, {
+    onError: (error) => {
+      appendError('window', error?.message || 'Something went wrong.');
+      reportError(error?.message || 'Something went wrong.', 'Something went wrong');
+    },
+    onRejection: (reason) => {
+      appendError('rejection', reason?.message || 'Something went wrong.');
+      reportError(reason?.message || 'Something went wrong.', 'Something went wrong');
+    },
   });
   await show();
   registerSw();

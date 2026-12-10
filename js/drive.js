@@ -1,5 +1,6 @@
 import { DRIVE_FOLDER_NAME } from '../config.js';
 import { getMeta, setMeta } from './db.js';
+import { normalizeDoc } from './normalize.js';
 import { mergeDocs } from './merge.js';
 import { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIELDS_PARAM, fileMarker } from './drive-fields.js';
 import { nextOffsetFromRange, parseGoogleError } from './sync-error.js';
@@ -46,7 +47,10 @@ async function api(token, url, options = {}) {
       },
     });
     if (!response.ok && response.status !== 308) {
-      throw driveFailure(response.status, await response.text().catch(() => ''), 'Drive request failed');
+      throw driveFailure(response.status, await response.text().catch((error) => {
+        console.error('Drive error body could not be read', error);
+        return '';
+      }), 'Drive request failed');
     }
     return response;
   } catch (error) {
@@ -128,16 +132,21 @@ async function fileMeta(token, id) {
   return driveJson(token, `https://www.googleapis.com/drive/v3/files/${id}?fields=${FILE_FIELDS_PARAM}`);
 }
 
-export async function downloadJson(token, id) {
-  const response = await api(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`);
-  const text = await response.text();
+export function parseDriveJson(text, what = 'A Drive file') {
   try {
     return JSON.parse(text);
   } catch {
-    const error = new Error('A Drive file was not valid JSON.');
+    const error = new Error(`${what} was not valid JSON.`);
     error.status = 0;
+    error.reason = 'json';
     throw error;
   }
+}
+
+export async function downloadJson(token, id) {
+  const response = await api(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`);
+  const text = await response.text();
+  return parseDriveJson(text, 'A Drive file');
 }
 
 export async function downloadText(token, id) {
@@ -212,7 +221,10 @@ async function sendResumable(token, location, content, mime, offset = 0, resumes
         Authorization: `Bearer ${token}`,
         'Content-Range': `bytes */${total}`,
       },
-    }).catch(() => null);
+    }).catch((error) => {
+      console.error('Drive upload status check failed', error);
+      return null;
+    });
     if (probe?.ok) return probe.json();
     if (probe?.status === 308) {
       return sendResumable(token, location, content, mime, nextOffsetFromRange(probe.headers.get('Range')), resumes + 1);
@@ -253,6 +265,8 @@ async function resumableUpdate(token, id, content, mime) {
 }
 
 async function createFile(token, parentId, name, content, mime) {
+  const existing = await findNamed(token, name, parentId);
+  if (existing) return updateFile(token, existing.id, content, mime);
   if (byteLength(content) >= RESUMABLE_AT) return resumableCreate(token, parentId, name, content, mime);
   const packed = multipartBody({ name, parents: [parentId], mimeType: mime }, content, mime);
   return driveJson(token, `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=${WRITE_FIELDS_PARAM}`, {
@@ -354,17 +368,30 @@ function savedMarker(file, fallback = '') {
  * Fetch the remote version. If it differs from the marker stored at the last
  * sync, download and merge by id, then write. Drive v3 has no file etag.
  */
-async function commitUpdate(token, fileId, doc, seenMarker) {
+function acceptedDriveDoc(key, raw) {
+  const norm = normalizeDoc(key, raw);
+  if (norm.future || !norm.ok) return { doc: norm.doc, readonly: true };
+  const merged = { doc: norm.doc, readonly: false };
+  return merged;
+}
+
+async function commitUpdate(token, key, fileId, doc, seenMarker) {
   const meta = await fileMeta(token, fileId);
   const marker = fileMarker(meta);
   let body = doc;
+  let readonly = false;
   if (!seenMarker || !marker || marker !== seenMarker) {
-    const remote = await downloadJson(token, fileId);
-    body = mergeDocs(doc, remote).doc;
+    const remote = acceptedDriveDoc(key, await downloadJson(token, fileId));
+    const merged = mergeDocs(doc, remote.doc);
+    body = merged.doc;
+    readonly = remote.readonly || merged.readonly;
+  }
+  if (readonly) {
+    return { doc: body, fileId, driveVersion: marker, md5: meta.md5Checksum || null, readonly: true };
   }
   const updated = await updateFile(token, fileId, JSON.stringify(body, null, 2), 'application/json');
   const saved = savedMarker(updated, marker);
-  return { doc: body, fileId, driveVersion: saved.driveVersion, md5: saved.md5 || meta.md5Checksum || null };
+  return { doc: body, fileId, driveVersion: saved.driveVersion, md5: saved.md5 || meta.md5Checksum || null, readonly: false };
 }
 
 export async function writeMergedJson(token, key, localDoc, known = {}) {
@@ -389,11 +416,14 @@ export async function writeMergedJson(token, key, localDoc, known = {}) {
   }
   const seen = fileMarker(current);
   const stored = known.driveVersion || '';
-  if (stored && stored === seen) return commitUpdate(token, current.id, localDoc, seen);
-  const remote = await downloadJson(token, current.id);
-  const merged = mergeDocs(localDoc, remote).doc;
+  if (stored && stored === seen) return commitUpdate(token, key, current.id, localDoc, seen);
+  const remote = acceptedDriveDoc(key, await downloadJson(token, current.id));
+  const merged = mergeDocs(localDoc, remote.doc);
+  if (remote.readonly || merged.readonly) {
+    return { doc: merged.doc, fileId: current.id, driveVersion: seen, md5: current.md5Checksum || null, readonly: true };
+  }
   const again = await fileMeta(token, current.id);
-  return commitUpdate(token, current.id, merged, fileMarker(again));
+  return commitUpdate(token, key, current.id, merged.doc, fileMarker(again));
 }
 
 export async function uploadToFolder(token, folder, filename, content, mime) {
@@ -415,7 +445,7 @@ export async function listRevisions(token, fileId) {
 
 export async function downloadRevision(token, fileId, revisionId) {
   const response = await api(token, `https://www.googleapis.com/drive/v3/files/${fileId}/revisions/${revisionId}?alt=media`);
-  return JSON.parse(await response.text());
+  return parseDriveJson(await response.text(), 'That Drive version');
 }
 
 export async function trashFile(token, fileId) {

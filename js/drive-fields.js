@@ -3,6 +3,7 @@ export const FILE_FIELDS = [
   'id',
   'name',
   'mimeType',
+  'createdTime',
   'trashed',
   'version',
   'modifiedTime',

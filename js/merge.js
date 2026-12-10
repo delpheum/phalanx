@@ -1,3 +1,4 @@
+import { DATA_VERSION, isFutureVersion } from './normalize.js';
 import { compareTime, laterTimestamp } from './time.js';
 
 function clone(value) {
@@ -45,6 +46,8 @@ export function mergeRecordArrays(localList, remoteList) {
 }
 
 export function mergeRecord(local, remote) {
+  if (!local || typeof local !== 'object') return remote && typeof remote === 'object' ? clone(remote) : {};
+  if (!remote || typeof remote !== 'object') return clone(local);
   const localWinsTie = compareTime(local.updatedAt, remote.updatedAt) >= 0;
   const newer = localWinsTie ? local : remote;
   const older = localWinsTie ? remote : local;
@@ -73,9 +76,20 @@ export function mergeRecord(local, remote) {
  * Merge two versioned Phalanx files before a write.
  * Collection files union records by id. The file envelope keeps the later updatedAt.
  */
+function versionOf(doc) {
+  const version = Number(doc?.version);
+  return Number.isFinite(version) ? version : 0;
+}
+
 export function mergeDocs(local, remote) {
-  if (!local) return { doc: clone(remote), conflicts: [] };
-  if (!remote) return { doc: clone(local), conflicts: [] };
+  if (!local) return { doc: clone(remote), conflicts: [], readonly: isFutureVersion(remote) };
+  if (!remote) return { doc: clone(local), conflicts: [], readonly: isFutureVersion(local) };
+  if (versionOf(local) > DATA_VERSION || versionOf(remote) > DATA_VERSION) {
+    const keep = versionOf(remote) > versionOf(local) ? remote
+      : versionOf(local) > versionOf(remote) ? local
+        : (compareTime(local.updatedAt, remote.updatedAt) >= 0 ? local : remote);
+    return { doc: clone(keep), conflicts: ['version'], readonly: true };
+  }
   const conflicts = [];
   if (local.format && remote.format && local.format !== remote.format) conflicts.push('format');
   const localNewer = compareTime(local.updatedAt, remote.updatedAt) >= 0;
@@ -85,8 +99,9 @@ export function mergeDocs(local, remote) {
   doc.version = Math.max(Number(local.version) || 1, Number(remote.version) || 1);
   doc.timezone = local.timezone || remote.timezone || doc.timezone;
   doc.updatedAt = laterTimestamp(local.updatedAt, remote.updatedAt) || doc.updatedAt;
-  if (Array.isArray(local.records) || Array.isArray(remote.records)) {
-    doc.records = mergeRecordArrays(local.records || [], remote.records || []);
-  }
-  return { doc, conflicts };
+  doc.records = mergeRecordArrays(
+    Array.isArray(local.records) ? local.records : [],
+    Array.isArray(remote.records) ? remote.records : [],
+  );
+  return { doc, conflicts, readonly: false };
 }

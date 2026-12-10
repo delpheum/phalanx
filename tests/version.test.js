@@ -3,10 +3,11 @@ import test from 'node:test';
 import { APP_VERSION, CACHE_NAME, isCurrentAppCache } from '../config.js';
 import { ALIAS_MIGRATION_ID } from '../js/migrate.js';
 
-test('0.1.16 replaces any other app cache, including 0.1.15, by exact name', () => {
-  assert.equal(APP_VERSION, '0.1.16');
-  assert.equal(CACHE_NAME, 'phalanx-0.1.16');
-  assert.equal(isCurrentAppCache('phalanx-0.1.16'), true);
+test('0.1.17 replaces any other app cache, including 0.1.16, by exact name', () => {
+  assert.equal(APP_VERSION, '0.1.17');
+  assert.equal(CACHE_NAME, 'phalanx-0.1.17');
+  assert.equal(isCurrentAppCache('phalanx-0.1.17'), true);
+  assert.equal(isCurrentAppCache('phalanx-0.1.16'), false);
   assert.equal(isCurrentAppCache('phalanx-0.1.15'), false);
   assert.equal(isCurrentAppCache('phalanx-0.1.14'), false);
   assert.equal(isCurrentAppCache('phalanx-0.1.13'), false);

@@ -1,5 +1,7 @@
 import { SETTINGS_ID } from './catalog.js';
+import { reportError } from './dialog.js';
 import { defaultSettings, fileKeyForSession, FILES, normalizeSettings, sampleSessions, seedDocuments, upsertSession } from './model.js';
+import { FUTURE_VERSION_MESSAGE, isFutureVersion, normalizeDoc } from './normalize.js';
 import { nowIso } from './time.js';
 
 const DB_NAME = 'phalanx';
@@ -49,19 +51,67 @@ export async function getRaw(key) {
   return requestToPromise(db.transaction('docs').objectStore('docs').get(key));
 }
 
+const futureTold = new Set();
+let observing = false;
+
+function noteFutureFile(key) {
+  if (!key || futureTold.has(key)) return;
+  futureTold.add(key);
+  reportError(FUTURE_VERSION_MESSAGE, 'Update Phalanx');
+}
+
+async function observeNormalize(key, result) {
+  if (result.future) noteFutureFile(key);
+  if (result.changed && result.ok && !result.readonly && !result.future) {
+    await putDoc(key, result.doc, { dirty: true, enqueue: key !== FILES.errors });
+  }
+  if (observing || !result.skipped.length || key === FILES.errors) return;
+  observing = true;
+  try {
+    for (const skip of result.skipped) {
+      const label = skip.id ? skip.id : 'a record';
+      await appendError('normalize', `${key}: skipped ${label} (${skip.reason})`);
+    }
+  } finally {
+    observing = false;
+  }
+}
+
+export async function readStoredDoc(key, doc) {
+  if (!doc) return null;
+  const result = normalizeDoc(key, doc);
+  await observeNormalize(key, result);
+  if (!result.ok) return doc;
+  return result.doc;
+}
+
 export async function getDoc(key) {
   const raw = await getRaw(key);
-  return raw?.doc || null;
+  if (!raw?.doc) return null;
+  return readStoredDoc(key, raw.doc);
 }
 
 export async function listDocs() {
   const db = await openDb();
-  return requestToPromise(db.transaction('docs').objectStore('docs').getAll());
+  const rows = await requestToPromise(db.transaction('docs').objectStore('docs').getAll());
+  const out = [];
+  for (const row of rows || []) {
+    if (!row?.doc) {
+      out.push(row);
+      continue;
+    }
+    out.push({ ...row, doc: await readStoredDoc(row.key, row.doc) });
+  }
+  return out;
 }
 
 export async function putDoc(key, doc, opts = {}) {
   const db = await openDb();
   const prev = await requestToPromise(db.transaction('docs').objectStore('docs').get(key));
+  if (prev?.doc && isFutureVersion(prev.doc) && !isFutureVersion(doc)) {
+    noteFutureFile(key);
+    return prev;
+  }
   const record = {
     key,
     doc,
@@ -163,6 +213,16 @@ export async function saveRecordFile(key, format, records) {
     updatedAt: at,
     records,
   }, { dirty: true, enqueue: true });
+}
+
+export async function logFailure(where, error) {
+  const message = error?.message || String(error || 'Something went wrong.');
+  console.error(where, message);
+  try {
+    await appendError(where, message);
+  } catch {
+    // The log itself must not loop.
+  }
 }
 
 export async function appendError(where, message) {

@@ -9,6 +9,7 @@ import { activePlan } from '../model.js';
 import { clearScheduledRest, enableRestAlerts, restAlert, scheduleRestNotification } from '../notify.js';
 import { toStrongExerciseName } from '../names.js';
 import { readSettings } from '../db.js';
+import { claimSave, hasClaim, releaseSave, saveOnce } from '../once.js';
 import { scheduleSync } from '../sync.js';
 import { addSeconds, nowIso } from '../time.js';
 import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
@@ -358,8 +359,8 @@ export async function render(root, { navigate, params }) {
       h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
       ...cards,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => addExercise() }, 'Add exercise'),
-      h('button', { type: 'button', class: 'btn primary finish-workout', onclick: () => finish() }, 'Finish'),
-      h('button', { type: 'button', class: 'btn ghost save-template', onclick: () => saveAsTemplate() }, 'Save as template'),
+      h('button', { type: 'button', class: 'btn primary finish-workout', disabled: hasClaim('finish', session.id), onclick: () => finish() }, 'Finish'),
+      h('button', { type: 'button', class: 'btn ghost save-template', disabled: hasClaim('template', session.id), onclick: () => saveAsTemplate() }, 'Save as template'),
       rest,
     ));
     window.scrollTo(0, y);
@@ -535,10 +536,16 @@ export async function render(root, { navigate, params }) {
     draw();
   }
 
+  function setBusy(selector, busy) {
+    for (const button of root.querySelectorAll(selector)) button.disabled = busy;
+  }
+
   let finishing = false;
   async function finish() {
     if (finishing) return;
+    if (hasClaim('finish', session.id)) return;
     finishing = true;
+    setBusy('.finish-workout', true);
     try {
     const open = session.sets.some((set) => set && !set.deleted && !set.skipped && !set.completedAt);
     const mode = settings.incompleteSets || 'ask';
@@ -578,19 +585,30 @@ export async function render(root, { navigate, params }) {
         }
       }
     }
-    session.endedAt = nowIso();
-    session.durationSec = Math.max(0, Math.round((Date.parse(session.endedAt) - Date.parse(session.startedAt)) / 1000));
-    session.restEndsAt = null;
-    session.restAlerted = true;
-    await clearScheduledRest();
-    await persist();
+    const endedAt = nowIso();
+    const durationSec = Math.max(0, Math.round((Date.parse(endedAt) - Date.parse(session.startedAt)) / 1000));
+    const saved = await saveOnce('finish', session.id, async () => {
+      session.endedAt = endedAt;
+      session.durationSec = durationSec;
+      session.restEndsAt = null;
+      session.restAlerted = true;
+      await clearScheduledRest();
+      stampNames();
+      session.updatedAt = nowIso();
+      await saveSession(session);
+      scheduleSync();
+    });
+    if (!saved.saved) return;
     releaseWake();
     const moved = totalWeightMoved(session.sets, { unit, exerciseFor: (id) => byId.get(id) });
     const text = moved.note ? `${moved.label}. ${moved.note}` : moved.label;
     await tell(root, { title: 'Weight moved', text });
     navigate(`#/summary?id=${session.id}`);
+    } catch (error) {
+      reportError(error?.message || 'This workout could not be saved on this phone.', 'Could not save');
     } finally {
       finishing = false;
+      if (!hasClaim('finish', session.id)) setBusy('.finish-workout', false);
     }
   }
 
@@ -608,15 +626,29 @@ export async function render(root, { navigate, params }) {
     navigate('#/');
   }
 
+  let savingTemplate = false;
   async function saveAsTemplate() {
-    const typed = await askText(root, {
-      title: 'Save as template',
-      value: session.name || 'New template',
-      label: 'Template name',
-    });
-    if (typed == null) return;
-    const saved = await saveSessionAsTemplate(session, typed);
-    if (saved) await tell(root, { title: 'Template saved', text: saved.name });
+    if (savingTemplate || hasClaim('template', session.id)) return;
+    savingTemplate = true;
+    setBusy('.save-template', true);
+    try {
+      const typed = await askText(root, {
+        title: 'Save as template',
+        value: session.name || 'New template',
+        label: 'Template name',
+      });
+      if (typed == null) return;
+      if (!claimSave('template', session.id)) return;
+      const saved = await saveSessionAsTemplate(session, typed);
+      if (!saved) {
+        releaseSave('template', session.id);
+        return;
+      }
+      await tell(root, { title: 'Template saved', text: saved.name });
+    } finally {
+      savingTemplate = false;
+      if (!hasClaim('template', session.id)) setBusy('.save-template', false);
+    }
   }
 
   if (settings.keepAwake !== false) {

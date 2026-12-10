@@ -1,10 +1,14 @@
 import { getDoc, listDocs, putDoc, setMeta } from './db.js';
 import { toPhalanxSessions } from './import-strong.js';
 import { collectSessions, fileKeyForSession, FILES, upsertSession } from './model.js';
+import { claimSave, importSaveKey, releaseSave } from './once.js';
 import { nowIso } from './time.js';
 import { scheduleSync } from './sync.js';
 
 export async function commitStrongImport({ parsedSessions, binding, exercises }) {
+  const saveKey = importSaveKey(parsedSessions);
+  if (!claimSave('import', saveKey)) return 0;
+  try {
   const docs = await listDocs();
   const existing = collectSessions(docs);
   const sessions = toPhalanxSessions({
@@ -57,6 +61,10 @@ export async function commitStrongImport({ parsedSessions, binding, exercises })
   await setMeta('pendingImport', null);
   scheduleSync();
   return sessions.length;
+  } catch (error) {
+    releaseSave('import', saveKey);
+    throw error;
+  }
 }
 
 /** Point a Strong name at a different exercise and move the sets that used that name. */
