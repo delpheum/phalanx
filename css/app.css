@@ -279,6 +279,21 @@ input::placeholder { color: var(--faint); }
 .set-num, .prev { font-variant-numeric: tabular-nums; }
 .prev { color: var(--muted); }
 .set-row input { min-height: 48px; text-align: center; padding-inline: 0.3rem; }
+.body-load { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.set-row.body-set, .set-head.body-head {
+  grid-template-columns: 1.6rem minmax(0, 1fr) minmax(0, 1fr) 2.8rem;
+}
+.set-row.body-set {
+  grid-template-areas:
+    "num body body check"
+    "num added reps check";
+}
+.set-row.body-set .set-num { grid-area: num; }
+.set-row.body-set .prev { display: none; }
+.set-row.body-set .body-load { grid-area: body; }
+.set-row.body-set input[data-field="added"] { grid-area: added; }
+.set-row.body-set input[data-field="reps"] { grid-area: reps; }
+.set-row.body-set .check { grid-area: check; }
 .set-row.skipped { opacity: 0.55; }
 .check {
   width: 3rem;

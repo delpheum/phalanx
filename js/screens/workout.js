@@ -20,7 +20,8 @@ import {
   templateDiffers,
   templateFromWorkoutEdits,
 } from '../templates.js';
-import { displayUnit } from '../units.js';
+import { isAssistedExercise, isBodyweightExercise, syncOpenBodyweight, totalWeightMoved } from '../load.js';
+import { convertWeight, displayUnit, trimNum } from '../units.js';
 import { acquireWake, releaseWake } from '../wake.js';
 import {
   addReplacementSets,
@@ -99,6 +100,14 @@ export async function render(root, { navigate, params }) {
     stampNames();
     await saveSession(session);
     scheduleSync();
+  }
+
+  if (session && !session.endedAt) {
+    const synced = syncOpenBodyweight(session.sets, settings, (id) => byId.get(id));
+    if (synced.changed) {
+      session.sets = synced.sets;
+      await persist();
+    }
   }
 
   const rest = h('div', { class: 'rest', 'data-rest': '1', hidden: true },
@@ -216,6 +225,7 @@ export async function render(root, { navigate, params }) {
 
   async function onCheck(set, row) {
     const weightText = row.querySelector('[data-field="weight"]')?.value ?? '';
+    const addedText = row.querySelector('[data-field="added"]')?.value ?? '';
     const repsText = row.querySelector('[data-field="reps"]')?.value ?? '';
     if (set.completedAt) {
       Object.assign(set, uncompleteSet(set));
@@ -223,7 +233,14 @@ export async function render(root, { navigate, params }) {
       draw();
       return;
     }
-    const result = resolveCheck({ set, weightText, repsText, displayUnit: unit });
+    const result = resolveCheck({
+      set,
+      weightText,
+      addedText,
+      repsText,
+      displayUnit: unit,
+      mode: isBodyweightExercise(byId.get(set.exerciseId)) ? 'body' : 'bar',
+    });
     if (!result.ok) {
       reportError(result.error, 'Check the set');
       return;
@@ -238,8 +255,10 @@ export async function render(root, { navigate, params }) {
     const result = applyDraft({
       set,
       weightText: row.querySelector('[data-field="weight"]')?.value ?? '',
+      addedText: row.querySelector('[data-field="added"]')?.value ?? '',
       repsText: row.querySelector('[data-field="reps"]')?.value ?? '',
       displayUnit: unit,
+      mode: isBodyweightExercise(byId.get(set.exerciseId)) ? 'body' : 'bar',
     });
     if (!result.changed) return;
     Object.assign(set, result.set);
@@ -292,7 +311,13 @@ export async function render(root, { navigate, params }) {
             await persist();
           },
         })),
-        h('div', { class: 'set-head' }, h('span', {}, 'Set'), h('span', {}, 'Previous'), h('span', {}, unit), h('span', {}, 'Reps'), h('span', {}, '')),
+        h('div', { class: isBodyweightExercise(exercise) ? 'set-head body-head' : 'set-head' },
+          h('span', {}, 'Set'),
+          h('span', {}, isBodyweightExercise(exercise) ? 'Body' : 'Previous'),
+          h('span', {}, isBodyweightExercise(exercise) ? 'Added' : unit),
+          h('span', {}, 'Reps'),
+          h('span', {}, ''),
+        ),
         group.sets.map((set) => rowFor(set, exercise)),
         h('button', {
           type: 'button',
@@ -352,9 +377,11 @@ export async function render(root, { navigate, params }) {
       planId: session.planId,
       routineName: session.name,
       excludeSessionId: session.id,
+      exerciseFor: (id) => byId.get(id),
     }), unit) || '—';
     const label = set.setKind === 'warmup' ? 'W' : set.setKind === 'drop' ? 'D' : set.setKind === 'failure' ? 'F' : String(set.setNumber || '');
-    const row = h('div', { class: set.skipped ? 'set-row skipped' : 'set-row' });
+    const bodySet = isBodyweightExercise(exercise);
+    const row = h('div', { class: set.skipped ? `set-row skipped${bodySet ? ' body-set' : ''}` : `set-row${bodySet ? ' body-set' : ''}` });
     const weight = h('input', {
       'data-field': 'weight',
       inputmode: 'decimal',
@@ -381,10 +408,24 @@ export async function render(root, { navigate, params }) {
     });
     weight.addEventListener('change', () => onBlur(set, row));
     reps.addEventListener('change', () => onBlur(set, row));
+    const added = h('input', {
+      'data-field': 'added',
+      inputmode: 'decimal',
+      autocomplete: 'off',
+      'aria-label': isAssistedExercise(exercise) ? 'Assistance weight' : 'Added weight',
+      placeholder: isAssistedExercise(exercise) ? 'Assist' : '+lb',
+      value: set.addedWeight == null ? '' : trimNum(convertWeight(set.addedWeight, set.addedWeightUnit || set.weightUnit || 'lb', unit)),
+      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
+    });
+    added.addEventListener('change', () => onBlur(set, row));
+    const bodyText = set.bodyweight == null
+      ? h('a', { href: '#/settings', class: 'body-load' }, 'Set body weight')
+      : h('span', { class: 'body-load' }, `${trimNum(convertWeight(set.bodyweight, set.bodyweightUnit || 'lb', unit))} ${unit}`);
     row.append(
       h('span', { class: 'set-num' }, label),
       h('span', { class: 'prev' }, set.skipped ? 'Skipped' : previous),
-      weight,
+      bodySet ? bodyText : weight,
+      bodySet ? added : null,
       reps,
       h('button', {
         type: 'button',
@@ -540,6 +581,9 @@ export async function render(root, { navigate, params }) {
     await clearScheduledRest();
     await persist();
     releaseWake();
+    const moved = totalWeightMoved(session.sets, { unit, exerciseFor: (id) => byId.get(id) });
+    const text = moved.note ? `${moved.label}. ${moved.note}` : moved.label;
+    await tell(root, { title: 'Weight moved', text });
     navigate(`#/summary?id=${session.id}`);
   }
 

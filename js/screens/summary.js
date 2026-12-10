@@ -5,6 +5,7 @@ import { getDoc } from '../db.js';
 import { askText, tell } from '../dialog.js';
 import { collectSessions, FILES } from '../model.js';
 import { saveSessionAsTemplate } from './templates.js';
+import { isBodyweightExercise } from '../load.js';
 import { estimate1RM } from '../onerm.js';
 import { formatDisplayDate, formatDisplayTime, formatDuration } from '../time.js';
 import { displayUnit } from '../units.js';
@@ -63,7 +64,7 @@ export async function render(root, { navigate, params }) {
     groups.map((group) => h('section', { class: 'card' },
       h('h2', {}, group.name),
       group.notes ? h('p', { class: 'hint' }, group.notes) : null,
-      h('ul', { class: 'plain' }, group.sets.map((set) => h('li', {}, setLine(set, settings)))),
+      h('ul', { class: 'plain' }, group.sets.map((set) => h('li', {}, setLine(set, settings, byId.get(group.id))))),
     )),
     h('nav', { class: 'nav' },
       h('a', { href: '#/' }, 'Workout'),
@@ -72,13 +73,13 @@ export async function render(root, { navigate, params }) {
   ));
 }
 
-function setLine(set, settings) {
+function setLine(set, settings, exercise) {
   const bits = [];
   const label = set.setKind === 'warmup' ? 'W' : set.setKind === 'drop' ? 'D' : set.setKind === 'failure' ? 'F' : set.setNumber;
   if (label) bits.push(String(label));
   if (set.weight != null) bits.push(`${set.weight} ${set.weightUnit || 'lb'}`);
   if (set.reps != null) bits.push(`${set.reps} reps`);
-  if (set.weight != null && set.reps > 0) {
+  if (!isBodyweightExercise(exercise) && set.weight != null && set.reps > 0) {
     const est = estimate1RM(set.weight, set.reps, settings?.oneRm || 'epley');
     if (est) bits.push(`1RM ${Math.round(est)} ${set.weightUnit || displayUnit(settings)}`);
   }

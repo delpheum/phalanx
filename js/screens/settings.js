@@ -28,7 +28,7 @@ import {
 } from '../sync.js';
 import { resetDriveCache } from '../drive.js';
 import { displayLocation, formatPlace, geocodeSearchUrl } from '../places.js';
-import { bodyWeightUnit, displayUnit, distancePreference } from '../units.js';
+import { bodyWeightUnit, convertWeight, displayUnit, distancePreference, trimNum } from '../units.js';
 import { nowIso, weekStartKey } from '../time.js';
 
 let current = null;
@@ -321,6 +321,16 @@ export async function render(root, { navigate }) {
 
   const nameInput = h('input', { value: profile.name || '', autocomplete: 'name', 'aria-label': 'Name' });
   const gymInput = h('input', { value: profile.gym || '', autocomplete: 'off', 'aria-label': 'Gym' });
+  const bodyUnitNow = bodyWeightUnit(current);
+  const bodyShown = current.bodyWeight == null
+    ? ''
+    : trimNum(convertWeight(current.bodyWeight, current.bodyWeightUnit || bodyUnitNow, bodyUnitNow));
+  const bodyInput = h('input', {
+    value: bodyShown,
+    inputmode: 'decimal',
+    autocomplete: 'off',
+    'aria-label': 'Body weight',
+  });
   const restStep = h('input', { value: String(current.restIncrement ?? 30), inputmode: 'numeric', 'aria-label': 'Rest timer step in seconds' });
   const restMain = h('input', { value: String(current.restMainSec ?? 150), inputmode: 'numeric', 'aria-label': 'Main lift rest in seconds' });
   const restAccessory = h('input', { value: String(current.restAccessorySec ?? 90), inputmode: 'numeric', 'aria-label': 'Accessory rest in seconds' });
@@ -336,10 +346,19 @@ export async function render(root, { navigate }) {
       h('h2', {}, 'Profile'),
       field('Name', nameInput),
       field('Gym', gymInput),
+      field(`Body weight (${bodyUnitNow})`, bodyInput),
       h('button', {
         type: 'button',
         class: 'btn ghost',
-        onclick: () => saveProfile({ name: nameInput.value.trim(), gym: gymInput.value.trim() }),
+        onclick: () => {
+          saveProfile({ name: nameInput.value.trim(), gym: gymInput.value.trim() });
+          const raw = bodyInput.value.trim();
+          const bodyWeight = raw === '' ? null : Number(raw.replace(',', '.'));
+          save({
+            bodyWeight: raw === '' || !Number.isFinite(bodyWeight) || bodyWeight < 0 ? null : bodyWeight,
+            bodyWeightUnit: bodyUnitNow,
+          });
+        },
       }, 'Save profile'),
     ),
     h('section', { class: 'card' },

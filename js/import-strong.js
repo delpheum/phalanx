@@ -1,3 +1,4 @@
+import { mapImportedBodyweight } from './load.js';
 import { etDate, nowIso } from './time.js';
 
 /**
@@ -22,6 +23,7 @@ export function toPhalanxSessions({ parsedSessions, binding, existingSessions = 
         throw error;
       }
       const prior = previousSets.get(set.sourceKey);
+      const bodyLoad = mapImportedBodyweight(set, bound, prior);
       return {
         id: prior?.id || uuid(),
         updatedAt: stamp,
@@ -36,6 +38,10 @@ export function toPhalanxSessions({ parsedSessions, binding, existingSessions = 
         targetWeight: prior?.targetWeight ?? null,
         targetReps: prior?.targetReps ?? null,
         weight: set.weight,
+        addedWeight: bodyLoad ? bodyLoad.addedWeight : (prior?.addedWeight ?? null),
+        addedWeightUnit: bodyLoad ? bodyLoad.addedWeightUnit : (prior?.addedWeightUnit ?? null),
+        bodyweight: bodyLoad ? bodyLoad.bodyweight : (prior?.bodyweight ?? null),
+        bodyweightUnit: bodyLoad ? bodyLoad.bodyweightUnit : (prior?.bodyweightUnit ?? null),
         reps: set.reps == null ? null : Math.round(set.reps),
         weightUnit: set.weightUnit || 'lb',
         distance: set.distance,

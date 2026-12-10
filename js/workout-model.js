@@ -1,3 +1,4 @@
+import { effectiveLoadLb, isAssistedExercise, isBodyweightExercise } from './load.js';
 import { convertWeight, trimNum } from './units.js';
 import { nowIso } from './time.js';
 
@@ -81,14 +82,31 @@ export function placeholderWeight(set, unit) {
  * Empty fields log the target. A typed number overrides that field.
  * If the visible text is only the converted stored value, the stored number and unit stay.
  */
-export function resolveCheck({ set, weightText, repsText, displayUnit, at = new Date() }) {
+export function resolveCheck({ set, weightText, repsText, addedText = '', displayUnit, mode = 'bar', at = new Date() }) {
   const next = { ...set, updatedAt: nowIso(at) };
   const weight = parseTyped(weightText);
+  const added = parseTyped(addedText);
   const reps = parseTyped(repsText);
-  if (weight.bad) return { ok: false, error: 'Enter weight as a number.' };
   if (reps.bad || (reps.value != null && !Number.isInteger(reps.value))) {
     return { ok: false, error: 'Enter reps as a whole number.' };
   }
+  if (mode === 'body') {
+    if (added.bad) return { ok: false, error: 'Enter added weight as a number.' };
+    next.addedWeight = added.empty ? null : added.value;
+    next.addedWeightUnit = added.empty ? (set.addedWeightUnit || null) : displayUnit;
+    if (reps.empty) {
+      if (set.targetReps != null) next.reps = set.targetReps;
+    } else {
+      next.reps = reps.value;
+    }
+    if (next.reps == null && next.addedWeight == null && next.bodyweight == null) {
+      return { ok: false, error: 'Enter reps first.' };
+    }
+    next.completedAt = nowIso(at);
+    next.skipped = false;
+    return { ok: true, set: next };
+  }
+  if (weight.bad) return { ok: false, error: 'Enter weight as a number.' };
   const shown = shownWeight(set, displayUnit);
   const placeholder = placeholderWeight(set, displayUnit);
   if (weight.empty) {
@@ -114,12 +132,23 @@ export function resolveCheck({ set, weightText, repsText, displayUnit, at = new 
   return { ok: true, set: next };
 }
 
-export function applyDraft({ set, weightText, repsText, displayUnit, at = new Date() }) {
+export function applyDraft({ set, weightText, repsText, addedText = '', displayUnit, mode = 'bar', at = new Date() }) {
   const next = { ...set };
   let changed = false;
-  const weight = parseTyped(weightText);
+  const weight = parseTyped(mode === 'body' ? addedText : weightText);
   const reps = parseTyped(repsText);
-  if (!weight.bad) {
+  if (mode === 'body' && !weight.bad) {
+    const shown = set.addedWeight == null ? '' : String(set.addedWeight);
+    if (weight.empty && set.addedWeight != null) {
+      next.addedWeight = null;
+      changed = true;
+    } else if (!weight.empty && addedText.trim().replace(',', '.') !== shown) {
+      next.addedWeight = weight.value;
+      next.addedWeightUnit = displayUnit;
+      changed = true;
+    }
+  }
+  if (mode !== 'body' && !weight.bad) {
     const shown = shownWeight(set, displayUnit);
     if (weight.empty && set.weight != null) {
       next.weight = null;
@@ -145,7 +174,11 @@ export function uncompleteSet(set, at = new Date()) {
   return { ...set, completedAt: null, updatedAt: nowIso(at) };
 }
 
-function loadLb(set) {
+function loadLb(set, exercise) {
+  if (isBodyweightExercise(exercise)) {
+    const load = effectiveLoadLb(set, { assisted: isAssistedExercise(exercise) });
+    if (load.pounds != null) return load.pounds;
+  }
   if (set.weight == null) return 0;
   return convertWeight(set.weight, set.weightUnit || 'lb', 'lb') || 0;
 }
@@ -160,6 +193,7 @@ export function previousSet({
   source = 'any',
   planId = null,
   routineName = '',
+  exerciseFor,
 }) {
   const past = [];
   for (const session of sessions || []) {
@@ -179,10 +213,12 @@ export function previousSet({
   if (!past.length) return null;
   if (mode === 'best') {
     past.sort((a, b) => {
-      const scoreA = loadLb(a.set) * Math.max(a.set.reps || 0, 1);
-      const scoreB = loadLb(b.set) * Math.max(b.set.reps || 0, 1);
+      const scoreA = loadLb(a.set, exerciseFor?.(a.set.exerciseId)) * Math.max(a.set.reps || 0, 1);
+      const scoreB = loadLb(b.set, exerciseFor?.(b.set.exerciseId)) * Math.max(b.set.reps || 0, 1);
       if (scoreA !== scoreB) return scoreB - scoreA;
-      if (loadLb(a.set) !== loadLb(b.set)) return loadLb(b.set) - loadLb(a.set);
+      if (loadLb(a.set, exerciseFor?.(a.set.exerciseId)) !== loadLb(b.set, exerciseFor?.(b.set.exerciseId))) {
+        return loadLb(b.set, exerciseFor?.(b.set.exerciseId)) - loadLb(a.set, exerciseFor?.(a.set.exerciseId));
+      }
       return String(b.session.startedAt).localeCompare(String(a.session.startedAt));
     });
     return past[0].set;

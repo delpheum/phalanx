@@ -57,6 +57,8 @@ export function defaultSettings(at = SEED_AT) {
     restMainSec: 150,
     restAccessorySec: 90,
     oneRm: 'epley',
+    bodyWeight: null,
+    bodyWeightUnit: null,
     timeFormat: '12',
     weekStart: 'monday',
     keepAwake: true,

@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.12
+
+Settings has an optional body weight. Bodyweight sets show that weight as read-only text and an Added field for a vest or pack. Assisted exercises subtract the entered weight. Finishing a workout shows the total weight moved. A profile change updates only the sets that are not checked yet.
+
 ## 0.1.11
 
 A Drive download no longer overwrites a template or set saved while that download was in progress. Home Workout is added again if it is missing, including when the 0.1.10 seed flag is already set. A deleted Home Workout stays deleted.
