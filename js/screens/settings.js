@@ -11,6 +11,7 @@ import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from 
 import { collectSessions, FILES } from '../model.js';
 import { ensureStarterTemplates } from '../template-store.js';
 import { applySettings, downloadBlob } from '../prefs.js';
+import { IMPORT_MAX_BYTES, importLimitMessage } from '../limits.js';
 import { parseStrongCsv } from '../strong-csv.js';
 import {
   backupNow,
@@ -537,6 +538,12 @@ export async function render(root, { navigate }) {
     h('section', { class: 'card' },
       h('h2', {}, 'About'),
       h('p', {}, h('a', { href: './privacy.html' }, 'Privacy policy')),
+      h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => { location.assign(new URL('./safe.html', location.href).href); },
+      }, 'Reload a fresh copy'),
+      h('p', { class: 'hint' }, 'Clears the saved app copy on this phone and loads Phalanx again. Workouts on this phone and on Drive stay.'),
     ),
     h('footer', { class: 'about-foot' },
       h('p', {}, `Phalanx ${APP_VERSION}`),
@@ -664,11 +671,16 @@ async function changePairing(box, rows, row) {
 
 async function importFile(file, note, navigate, review) {
   if (!file) return;
+  if (file.size > IMPORT_MAX_BYTES) {
+    setImportNote(note, importLimitMessage({ bytes: file.size }), 'bad');
+    return;
+  }
   setImportNote(note, 'Reading the file…', '');
   try {
-    const parsed = parseStrongCsv(await file.text(), {
+    const parsed = await parseStrongCsv(await file.text(), {
       weightUnit: displayUnit(current),
       distanceUnit: distancePreference(current),
+      pause: () => new Promise((resolve) => { setTimeout(resolve, 0); }),
     });
     if (!parsed.ok) {
       setImportNote(note, parsed.error, 'bad');

@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.19
+
+Strong imports larger than 10 MB or 100,000 rows are refused before they are parsed, and Drive downloads are capped. The page will not run inside a frame. Settings and `?safe=1` can drop the saved app copy and reload from the network without touching workouts.
+
 ## 0.1.18
 
 GitHub Actions runs the tests, the type check, and a small lint on every push and pull request. The app is still plain JavaScript with no runtime dependencies. TypeScript and ESLint are installed only for those checks.

@@ -5,6 +5,7 @@ import { runAliasMigration } from './migrate.js';
 import { ensureHomeWorkout, ensureStarterTemplates, reportHomeWorkoutFailure } from './template-store.js';
 import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
+import { applyFrameGuard, isFramed } from './frame.js';
 import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
 import { paintStatus, scheduleSync } from './sync.js';
 
@@ -129,6 +130,10 @@ window.addEventListener('beforeinstallprompt', (event) => {
 });
 
 async function start() {
+  if (isFramed(window)) {
+    applyFrameGuard(window, document);
+    return;
+  }
   try {
     await openDb();
     await seedIfEmpty({ sample: true });

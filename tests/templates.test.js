@@ -31,8 +31,8 @@ const uuid = (() => {
   return () => `tpl-${n += 1}`;
 })();
 
-function strongSessions(file = 'strong-current.csv') {
-  const parsed = parseStrongCsv(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8'));
+async function strongSessions(file = 'strong-current.csv') {
+  const parsed = await parseStrongCsv(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8'));
   assert.equal(parsed.ok, true, parsed.error);
   const binding = {};
   for (const session of parsed.sessions) {
@@ -143,8 +143,8 @@ test('a changed workout can update its template, and an unchanged one does not a
   assert.equal(templateDiffers({ ...template, exercises: [] }, warmupOnly), false);
 });
 
-test('starter templates come from the latest Strong session and skip an existing name', () => {
-  const sessions = strongSessions();
+test('starter templates come from the latest Strong session and skip an existing name', async () => {
+  const sessions = await strongSessions();
   const names = [...new Set(sessions.map((session) => session.name))].sort();
   assert.deepEqual(names, ['Easy Day', 'Holiday Pump', 'Offset Check']);
   const created = starterTemplates({ sessions, existing: [], uuid, at: new Date('2026-12-10T00:00:00Z') });

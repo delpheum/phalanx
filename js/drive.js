@@ -1,5 +1,6 @@
 import { DRIVE_FOLDER_NAME } from '../config.js';
 import { getMeta, setMeta } from './db.js';
+import { DRIVE_MAX_BYTES, driveLimitMessage } from './limits.js';
 import { normalizeDoc } from './normalize.js';
 import { mergeDocs } from './merge.js';
 import { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIELDS_PARAM, fileMarker } from './drive-fields.js';
@@ -140,6 +141,24 @@ async function fileMeta(token, id) {
   return driveJson(token, `https://www.googleapis.com/drive/v3/files/${id}?fields=${FILE_FIELDS_PARAM}`);
 }
 
+async function readCappedText(response, what) {
+  const declared = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > DRIVE_MAX_BYTES) {
+    const error = /** @type {Error & { status: number, reason: string }} */ (new Error(driveLimitMessage(what)));
+    error.status = 0;
+    error.reason = 'too-large';
+    throw error;
+  }
+  const text = await response.text();
+  if (byteLength(text) > DRIVE_MAX_BYTES) {
+    const error = /** @type {Error & { status: number, reason: string }} */ (new Error(driveLimitMessage(what)));
+    error.status = 0;
+    error.reason = 'too-large';
+    throw error;
+  }
+  return text;
+}
+
 export function parseDriveJson(text, what = 'A Drive file') {
   try {
     return JSON.parse(text);
@@ -153,13 +172,13 @@ export function parseDriveJson(text, what = 'A Drive file') {
 
 export async function downloadJson(token, id) {
   const response = await api(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`);
-  const text = await response.text();
+  const text = await readCappedText(response, 'That Drive file');
   return parseDriveJson(text, 'A Drive file');
 }
 
 export async function downloadText(token, id) {
   const response = await api(token, `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`);
-  return response.text();
+  return readCappedText(response, 'That Drive file');
 }
 
 function multipartBody(metadata, content, mime) {
@@ -454,7 +473,7 @@ export async function listRevisions(token, fileId) {
 
 export async function downloadRevision(token, fileId, revisionId) {
   const response = await api(token, `https://www.googleapis.com/drive/v3/files/${fileId}/revisions/${revisionId}?alt=media`);
-  return parseDriveJson(await response.text(), 'That Drive version');
+  return parseDriveJson(await readCappedText(response, 'That Drive version'), 'That Drive version');
 }
 
 export async function trashFile(token, fileId) {

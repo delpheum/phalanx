@@ -41,7 +41,7 @@ function comparable(sessions) {
   }));
 }
 
-test('export header is the Strong column list, in order', () => {
+test('export header is the Strong column list, in order', async () => {
   const csv = sessionsToStrongCsv([]);
   assert.equal(csv.split('\r\n')[0], STRONG_HEADER.join(','));
   assert.deepEqual(STRONG_HEADER, [
@@ -50,8 +50,8 @@ test('export header is the Strong column list, in order', () => {
   ]);
 });
 
-test('US comma file round-trips and keeps quoted commas', () => {
-  const parsed = parseStrongCsv(read('strong-us.csv'));
+test('US comma file round-trips and keeps quoted commas', async () => {
+  const parsed = await parseStrongCsv(read('strong-us.csv'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.sessions.length, 2);
   const bench = parsed.sessions[0];
@@ -69,13 +69,13 @@ test('US comma file round-trips and keeps quoted commas', () => {
   assert.equal(run.sets[0].seconds, 1800);
   assert.equal(run.durationSec, 45 * 60);
 
-  const again = parseStrongCsv(sessionsToStrongCsv(asLogged(parsed.sessions)));
+  const again = await parseStrongCsv(sessionsToStrongCsv(asLogged(parsed.sessions)));
   assert.equal(again.ok, true);
   assert.deepEqual(comparable(again.sessions), comparable(parsed.sessions));
 });
 
-test('metric semicolon export keeps kilograms, skips rest rows, and reads warm-ups', () => {
-  const parsed = parseStrongCsv(read('strong-metric.csv'));
+test('metric semicolon export keeps kilograms, skips rest rows, and reads warm-ups', async () => {
+  const parsed = await parseStrongCsv(read('strong-metric.csv'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.restRowsSkipped, 1);
   assert.equal(parsed.sessions.length, 1);
@@ -96,19 +96,19 @@ test('metric semicolon export keeps kilograms, skips rest rows, and reads warm-u
   const csv = sessionsToStrongCsv(asLogged(parsed.sessions));
   assert.equal(csv.split('\r\n')[0], STRONG_HEADER.join(','));
   assert.equal(csv.includes('Rest Timer'), false);
-  const again = parseStrongCsv(csv, { weightUnit: 'kg', distanceUnit: 'm' });
+  const again = await parseStrongCsv(csv, { weightUnit: 'kg', distanceUnit: 'm' });
   assert.deepEqual(comparable(again.sessions), comparable(parsed.sessions));
 });
 
-test('semicolon files with a decimal comma and a sep line', () => {
-  const parsed = parseStrongCsv(read('strong-semicolon.csv'));
+test('semicolon files with a decimal comma and a sep line', async () => {
+  const parsed = await parseStrongCsv(read('strong-semicolon.csv'));
   assert.equal(parsed.ok, true);
   assert.equal(parsed.sessions[0].sets[0].weight, 61.25);
   assert.equal(parsed.sessions[0].sets[0].notes, 'felt good, solid');
   assert.equal(parsed.sessions[0].durationSec, 45 * 60);
 });
 
-test('Phalanx-only fields stay out of the Strong file', () => {
+test('Phalanx-only fields stay out of the Strong file', async () => {
   const csv = sessionsToStrongCsv([{
     name: 'Full Body',
     startedAt: '2026-12-07T06:10:00-05:00',
@@ -143,12 +143,12 @@ test('Phalanx-only fields stay out of the Strong file', () => {
   assert.equal(csv.includes('999'), false);
   assert.equal(csv.includes('Skipped Lift'), false);
   assert.equal(csv.includes('soreness'), false);
-  const parsed = parseStrongCsv(csv);
+  const parsed = await parseStrongCsv(csv);
   assert.equal(parsed.sessions[0].sets.length, 1);
   assert.equal(parsed.sessions[0].sets[0].weight, 135);
 });
 
-test('exercise names match aliases and a second import reuses ids', () => {
+test('exercise names match aliases and a second import reuses ids', async () => {
   assert.equal(suggestStandardName('Bench Press (Barbell)'), 'Barbell Bench Press');
   assert.equal(matchExercise('Bench Press (Barbell)', EXERCISES).name, 'Barbell Bench Press');
   assert.equal(matchExercise('RDL', EXERCISES).name, 'Barbell Romanian Deadlift');
@@ -156,7 +156,7 @@ test('exercise names match aliases and a second import reuses ids', () => {
   const bench = EXERCISES.find((exercise) => exercise.name === 'Barbell Bench Press');
   assert.equal(toStrongExerciseName(bench), 'Bench Press (Barbell)');
 
-  const parsed = parseStrongCsv(read('strong-us.csv'));
+  const parsed = await parseStrongCsv(read('strong-us.csv'));
   const binding = {};
   for (const session of parsed.sessions) {
     for (const set of session.sets) {
@@ -191,10 +191,10 @@ test('exercise names match aliases and a second import reuses ids', () => {
   assert.equal(second[0].sets[0].strongName, 'Bench Press (Barbell)');
 });
 
-test('current Strong header keeps offsets, set order, and quoted notes', () => {
+test('current Strong header keeps offsets, set order, and quoted notes', async () => {
   const text = read('strong-current.csv');
   assert.equal(text.split('\n')[0], STRONG_CURRENT_HEADER.join(','));
-  const parsed = parseStrongCsv(text);
+  const parsed = await parseStrongCsv(text);
   assert.equal(parsed.ok, true, parsed.error);
   assert.equal(parsed.warnings.length, 0);
   assert.equal(parsed.sessions.length, 3);
@@ -243,20 +243,20 @@ test('current Strong header keeps offsets, set order, and quoted notes', () => {
   const exported = sessionsToStrongCsv(asLogged(parsed.sessions.filter((session) => session.name !== 'Offset Check')));
   assert.equal(exported.split('\r\n')[0], STRONG_HEADER.join(','));
   assert.equal(exported.includes('Timezone'), false);
-  const again = parseStrongCsv(exported);
+  const again = await parseStrongCsv(exported);
   assert.deepEqual(
     comparable(again.sessions),
     comparable(parsed.sessions.filter((session) => session.name !== 'Offset Check')),
   );
 });
 
-test('current layout reads kilograms and a skipped date', () => {
+test('current layout reads kilograms and a skipped date', async () => {
   const header = [
     'Date', 'Timezone', 'Workout', 'Workout Duration (s)', 'Group', 'Exercise', 'Set',
     'Weight (kg)', 'Reps', 'RPE', 'Distance (km)', 'Duration (s)', 'Rest Timer (s)',
     'Workout Notes', 'Exercise Notes',
   ];
-  const parsed = parseStrongCsv([
+  const parsed = await parseStrongCsv([
     header.join(','),
     '2024-01-02 08:00:00,Europe/Paris (+01:00),Morning,600,,Squat (Barbell),1,100,5,,2.5,30,60,,',
     'nope,Europe/Paris (+01:00),Morning,600,,Squat (Barbell),2,80,5,,,,,,',
@@ -272,7 +272,7 @@ test('current layout reads kilograms and a skipped date', () => {
   assert.equal(parsed.sessions[0].sets[0].seconds, 30);
   assert.equal(parsed.warnings.length, 1);
 
-  const rejected = parseStrongCsv('Foo,Bar\n1,2\n');
+  const rejected = await parseStrongCsv('Foo,Bar\n1,2\n');
   assert.equal(rejected.ok, false);
   assert.match(rejected.error, /Exercise Name/);
 });

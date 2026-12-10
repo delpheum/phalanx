@@ -1,3 +1,4 @@
+import { byteLength, countNewlines, importLimitMessage, PARSE_YIELD_ROWS } from './limits.js';
 import { addSeconds, formatDuration, formatStrongStamp, offsetFromZoneLabel, wallClockToIso } from './time.js';
 import { formatPlainNumber } from './units.js';
 
@@ -268,7 +269,12 @@ function externalKeyFor(rec, startedAt) {
  * drop, and failure. A number is a work set. Order follows the file, within each exercise.
  * Weight with no unit column uses options.weightUnit (pounds unless the caller says otherwise).
  */
-export function parseStrongCsv(text, options = {}) {
+export async function parseStrongCsv(text, options = {}) {
+  const source = String(text ?? '');
+  const blocked = importLimitMessage({ bytes: byteLength(source), rows: countNewlines(source) });
+  if (blocked) {
+    return { ok: false, error: blocked, sessions: [], restRowsSkipped: 0, warnings: [] };
+  }
   const assumedWeight = options.weightUnit === 'kg' ? 'kg' : 'lb';
   const assumedDistance = options.distanceUnit || 'mi';
   const { body, delimiter } = prepare(text);
@@ -310,7 +316,12 @@ export function parseStrongCsv(text, options = {}) {
   let restRowsSkipped = 0;
   const exerciseCounts = new Map();
 
-  rows.slice(1).forEach((cells) => {
+  const dataRows = rows.slice(1);
+  const pause = options.pause;
+  const yieldEvery = options.yieldEvery || PARSE_YIELD_ROWS;
+  for (let rowIndex = 0; rowIndex < dataRows.length; rowIndex += 1) {
+    if (pause && rowIndex > 0 && rowIndex % yieldEvery === 0) await pause();
+    const cells = dataRows[rowIndex];
     const rec = {};
     for (const header of headers) {
       if (!header.field || rec[header.field] != null) continue;
@@ -319,7 +330,7 @@ export function parseStrongCsv(text, options = {}) {
     const startedAt = wallClockToIso(rec.date, rec.timezone);
     if (!startedAt) {
       warnings.push(`Skipped a row with an unreadable date (${rec.date || 'blank'}).`);
-      return;
+      continue;
     }
     const label = (rec.setOrder || '').trim();
     const kind = kindFromLabel(label);
@@ -341,7 +352,7 @@ export function parseStrongCsv(text, options = {}) {
     if (duration != null) session.durationSec = duration;
     if (kind === 'rest') {
       restRowsSkipped += 1;
-      return;
+      continue;
     }
     const strongName = (rec.exerciseName || '').trim() || 'Exercise';
     const countKey = `${externalKey}::${strongName}`;
@@ -368,7 +379,7 @@ export function parseStrongCsv(text, options = {}) {
       restSec: parseNumber(rec.rest),
       group: (rec.group || '').trim(),
     });
-  });
+  }
 
   const sessions = [...groups.values()].map((session) => ({
     ...session,

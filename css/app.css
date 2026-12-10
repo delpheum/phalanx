@@ -1,3 +1,18 @@
+html.framed body {
+  pointer-events: none;
+  user-select: none;
+}
+
+html.framed .frame-notice,
+html.framed .frame-notice a {
+  pointer-events: auto;
+  user-select: text;
+}
+
+.frame-notice {
+  margin: 24px 16px;
+}
+
 :root {
   color-scheme: dark;
   --bg: #12130f;
