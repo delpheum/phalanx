@@ -5,7 +5,11 @@ export const SCREEN_FALLBACK = {
   hash: '#/',
 };
 
-/** Run a screen render. A throw becomes a fallback instead of a blank page. */
+/**
+ * Run a screen render. A throw becomes a fallback instead of a blank page.
+ * @param {() => Promise<void> | void} render
+ * @param {{ log?: (error: Error) => Promise<void> | void }} [hooks]
+ */
 export async function runScreen(render, { log } = {}) {
   try {
     await render();
@@ -20,15 +24,21 @@ export async function runScreen(render, { log } = {}) {
   }
 }
 
-/** Window error and unhandled rejection, beside each other. AbortError stays quiet. */
+/**
+ * Window error and unhandled rejection, beside each other. AbortError stays quiet.
+ * @param {{ addEventListener: (type: string, listener: (event: any) => void) => void }} target
+ * @param {{ onError?: (error: Error) => void, onRejection?: (reason: Error) => void }} [hooks]
+ */
 export function installErrorHandlers(target, { onError, onRejection } = {}) {
   target.addEventListener('error', (event) => {
-    const error = event?.error || event;
+    const info = /** @type {ErrorEvent} */ (event);
+    const error = info?.error || event;
     if (error?.name === 'AbortError') return;
     onError?.(error);
   });
   target.addEventListener('unhandledrejection', (event) => {
-    const reason = event?.reason;
+    const info = /** @type {PromiseRejectionEvent} */ (event);
+    const reason = info?.reason;
     if (reason?.name === 'AbortError') return;
     onRejection?.(reason);
   });

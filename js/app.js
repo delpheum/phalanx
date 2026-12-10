@@ -88,7 +88,7 @@ function seedHistory() {
 
 function offerUpdate() {
   const bar = document.querySelector('#update');
-  if (!bar) return;
+  if (!(bar instanceof HTMLElement)) return;
   const waiting = Boolean(registration?.waiting);
   bar.hidden = !(waiting && document.body.dataset.screen !== 'workout');
 }
@@ -125,7 +125,7 @@ async function registerSw() {
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
-  window.__phalanxInstall = event;
+  window.__phalanxInstall = /** @type {NonNullable<Window['__phalanxInstall']>} */ (/** @type {unknown} */ (event));
 });
 
 async function start() {

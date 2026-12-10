@@ -178,11 +178,12 @@ test('two same-named Drive files merge into the oldest and keep every record', a
     },
   };
   const trashed = [];
-  let pushed = null;
+  const pushed = { id: '', ids: /** @type {string[]} */ ([]) };
   const done = await collapseDuplicateFiles([older, newer], {
     download: async (file) => docs[file.id],
     push: async (file, doc) => {
-      pushed = { id: file.id, ids: doc.records.map((record) => record.id).sort() };
+      pushed.id = file.id;
+      pushed.ids = doc.records.map((record) => record.id).sort();
     },
     trash: async (file) => { trashed.push(file.id); },
   });

@@ -166,7 +166,8 @@ export async function render(root, { navigate, params }) {
   }
 
   const timeouts = [];
-  let interval = 0;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let interval = null;
 
   function checkClock() {
     const clock = root.querySelector('[data-rest-clock]');

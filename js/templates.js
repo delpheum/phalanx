@@ -15,6 +15,9 @@ export function sameTemplateName(left, right) {
   return templateName(left).toLowerCase() === templateName(right).toLowerCase();
 }
 
+/**
+ * @param {string | Date | undefined} at
+ */
 function stamp(at) {
   if (typeof at === 'string' && at) return at;
   return nowIso(at instanceof Date ? at : new Date());
@@ -27,6 +30,10 @@ function restFor(exerciseId, byId) {
   return 90;
 }
 
+/**
+ * @param {string | Date} [at]
+ * @returns {import('../types/phalanx.d.ts').Template}
+ */
 export function fullBodyTemplate(at = new Date()) {
   const byId = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
   return {
@@ -62,6 +69,10 @@ const HOME_MOVES = [
   { exerciseId: ID.deadBug, sets: 3, targetReps: 10, restSec: 60, notes: '10 reps per side' },
 ];
 
+/**
+ * @param {string | Date} [at]
+ * @returns {import('../types/phalanx.d.ts').Template}
+ */
 export function homeWorkoutTemplate(at = new Date()) {
   return {
     id: HOME_WORKOUT_TEMPLATE_ID,
@@ -86,7 +97,7 @@ export function homeWorkoutTemplate(at = new Date()) {
   };
 }
 
-export function planHomeWorkoutSeed(existing = []) {
+export function planHomeWorkoutSeed(existing = [], _options = {}) {
   const records = existing || [];
   const byId = records.find((template) => template && template.id === HOME_WORKOUT_TEMPLATE_ID);
   if (byId) return { records, added: null };
@@ -97,6 +108,10 @@ export function planHomeWorkoutSeed(existing = []) {
   return { records: [...records, template], added: template };
 }
 
+/**
+ * @param {{ name?: string, exercises?: import('../types/phalanx.d.ts').TemplateExercise[], uuid?: () => string, at?: string | Date, source?: string, sourceName?: string }} [options]
+ * @returns {import('../types/phalanx.d.ts').Template}
+ */
 export function createTemplate({ name = 'New template', exercises = [], uuid, at = new Date(), source = 'user', sourceName = '' } = {}) {
   return {
     id: uuid(),
@@ -178,6 +193,10 @@ export function groupsFromSession(session) {
   return groups;
 }
 
+/**
+ * @param {import('../types/phalanx.d.ts').Session} session
+ * @param {{ name?: string, uuid?: () => string, at?: string | Date, byId?: any }} [options]
+ */
 export function templateFromSession(session, { name, uuid, at = new Date(), byId } = {}) {
   const exercises = groupsFromSession(session).map((group) => {
     const last = group.sets[group.sets.length - 1];
@@ -205,6 +224,10 @@ function workSets(session) {
   return (session?.sets || []).filter((set) => set && !set.deleted && (set.setKind || 'work') === 'work');
 }
 
+/**
+ * @param {import('../types/phalanx.d.ts').Session} session
+ * @param {{ uuid?: () => string, at?: string | Date, byId?: any }} [options]
+ */
 export function templateFromLatestSession(session, { uuid, at = new Date(), byId } = {}) {
   const ordered = inSessionOrder(workSets(session));
   const groups = [];
@@ -239,6 +262,9 @@ export function templateFromLatestSession(session, { uuid, at = new Date(), byId
   };
 }
 
+/**
+ * @param {{ sessions?: any[], existing?: any[], uuid?: () => string, at?: string | Date, byId?: any }} [options]
+ */
 export function starterTemplates({ sessions = [], existing = [], uuid, at = new Date(), byId } = {}) {
   const taken = new Set(visibleTemplates(existing).map((template) => templateName(template.name).toLowerCase()));
   const latest = new Map();

@@ -26,6 +26,12 @@ export function sessionsKey(month) {
   return `exercise/sessions-${month}.json`;
 }
 
+/**
+ * @param {string} format
+ * @param {any[]} records
+ * @param {string} [at]
+ * @returns {import('../types/phalanx.d.ts').Envelope<any>}
+ */
 export function envelope(format, records, at = SEED_AT) {
   return {
     format,

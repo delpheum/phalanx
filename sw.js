@@ -1,8 +1,8 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.1.17). Activate deletes every other cache, including phalanx-0.1.16 and phalanx-1.0.x.
-// The name is compared for equality. "0.1.17" is not ordered against "0.1.16".
+// Cache key is phalanx-<APP_VERSION> (v0.1.18). Activate deletes every other cache, including phalanx-0.1.17 and phalanx-1.0.x.
+// The name is compared for equality. "0.1.18" is not ordered against "0.1.17".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.
@@ -59,46 +59,53 @@ const FILES = [
   './icons/icon-maskable-512.png',
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
+const scope = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self));
+
+scope.addEventListener('install', (event) => {
+  const install = /** @type {ExtendableEvent} */ (event);
+  install.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const urls = FILES.map((path) => new URL(path, self.location).href);
+    const urls = FILES.map((path) => new URL(path, scope.location.href).href);
     await precacheFiles(cache, urls);
   })());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
+scope.addEventListener('activate', (event) => {
+  const activate = /** @type {ExtendableEvent} */ (event);
+  activate.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((key) => !isCurrentAppCache(key)).map((key) => caches.delete(key)));
-    await self.clients.claim();
+    await scope.clients.claim();
   })());
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'skip-waiting') self.skipWaiting();
+scope.addEventListener('message', (event) => {
+  const message = /** @type {ExtendableMessageEvent} */ (event);
+  if (message.data === 'skip-waiting') scope.skipWaiting();
 });
 
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil((async () => {
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+scope.addEventListener('notificationclick', (event) => {
+  const click = /** @type {NotificationEvent} */ (event);
+  click.notification.close();
+  click.waitUntil((async () => {
+    const clients = await scope.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of clients) {
       if ('focus' in client) return client.focus();
     }
-    if (self.clients.openWindow) {
-      const openUrl = new URL('./', self.location);
+    if (scope.clients.openWindow) {
+      const openUrl = new URL('./', scope.location.href);
       openUrl.hash = '/workout';
-      return self.clients.openWindow(openUrl.href);
+      return scope.clients.openWindow(openUrl.href);
     }
     return undefined;
   })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  event.respondWith(fromCache(event.request));
+scope.addEventListener('fetch', (event) => {
+  const fetchEvent = /** @type {FetchEvent} */ (event);
+  const url = new URL(fetchEvent.request.url);
+  if (fetchEvent.request.method !== 'GET' || url.origin !== scope.location.origin) return;
+  fetchEvent.respondWith(fromCache(fetchEvent.request));
 });
 
 async function fromCache(request) {
@@ -113,7 +120,7 @@ async function fromCache(request) {
   const fresh = await fetching;
   if (fresh) return fresh;
   if (request.mode === 'navigate') {
-    const fallback = new URL('./index.html', self.location).href;
+    const fallback = new URL('./index.html', scope.location.href).href;
     return (await cache.match(fallback)) || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
   return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });

@@ -1,11 +1,12 @@
 import { DRIVE_SCOPE, GOOGLE_CLIENT_ID } from '../config.js';
-import { beginSync, clearSessionAccount, forgetOwner, presentMismatch } from './account.js';
+import { beginSync, clearSessionAccount, presentMismatch } from './account.js';
 import { getMeta, logFailure, setMeta } from './db.js';
 
 let token = '';
 let expiresAt = 0;
 let client = null;
-let renewTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let renewTimer = null;
 let foreignBlock = null;
 const listeners = new Set();
 

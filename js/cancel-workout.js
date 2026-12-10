@@ -38,7 +38,7 @@ export function planCancel(raw, session, at = nowIso()) {
   const key = fileKeyForSession(session);
   const cleanup = { clearRest: true, releaseWake: true, templates: 'unchanged' };
   if (!raw?.doc) {
-    return { ...cleanup, key, write: false, doc: null, dirty: false, enqueue: false, removeQueue: true, session: null };
+    return { ...cleanup, key, write: false, doc: null, dirty: false, enqueue: false, removeQueue: true, deletion: false, session: null };
   }
   if (raw.fileId) {
     const discarded = markDiscarded(session, at);
@@ -90,6 +90,7 @@ export async function cancelInProgressWorkout(session, io = {}) {
     releaseWake,
     scheduleSync,
     paintStatus,
+    stopTimer() {},
     ...io,
   };
   const raw = await storage.getRaw(fileKeyForSession(session));

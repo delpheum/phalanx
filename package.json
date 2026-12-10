@@ -1,9 +1,17 @@
 {
   "name": "phalanx",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json",
+    "lint": "eslint js sw.js config.js tests"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "typescript": "^5.9.3"
   }
 }

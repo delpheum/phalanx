@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.18
+
+GitHub Actions runs the tests, the type check, and a small lint on every push and pull request. The app is still plain JavaScript with no runtime dependencies. TypeScript and ESLint are installed only for those checks.
+
 ## 0.1.17
 
 Bad files from Drive or this phone are repaired when that is safe, and records that cannot be repaired are skipped and written to the error log. A file from a newer format version stays read-only. A screen that fails to open shows a way back home. Two Drive files with the same name are merged into the oldest one. Finish, Save as template, and import confirm save once per session.

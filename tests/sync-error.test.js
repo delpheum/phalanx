@@ -58,7 +58,7 @@ test('transient failures retry with backoff and auth failures do not', async () 
   const result = await retryTransient(async () => {
     calls += 1;
     if (calls < 3) {
-      const error = new Error('busy');
+      const error = /** @type {Error & { status: number }} */ (new Error('busy'));
       error.status = 503;
       throw error;
     }
@@ -72,7 +72,7 @@ test('transient failures retry with backoff and auth failures do not', async () 
   assert.equal(isTransientFailure({ status: 0, reason: 'timeout' }), true);
 
   await assert.rejects(() => retryTransient(async () => {
-    const error = new Error('denied');
+    const error = /** @type {Error & { status: number, reason: string }} */ (new Error('denied'));
     error.status = 401;
     error.reason = 'authError';
     throw error;

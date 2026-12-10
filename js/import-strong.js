@@ -18,7 +18,7 @@ export function toPhalanxSessions({ parsedSessions, binding, existingSessions = 
     const sets = parsed.sets.map((set, index) => {
       const bound = binding[set.strongName];
       if (!bound) {
-        const error = new Error(`No exercise is paired for ${set.strongName}.`);
+        const error = /** @type {Error & { code: string }} */ (new Error(`No exercise is paired for ${set.strongName}.`));
         error.code = 'unpaired';
         throw error;
       }

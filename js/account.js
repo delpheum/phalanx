@@ -61,6 +61,9 @@ export async function beginSync(token, io = defaultIo()) {
   return { upload: false, revoke: true, owner: decision.owner, adopted: false };
 }
 
+/**
+ * @param {{ session: { token: string, identity: any }, writeOwner: (owner: any) => Promise<void> }} [io]
+ */
 export async function forgetOwner(io = defaultIo()) {
   io.session.token = '';
   io.session.identity = null;

@@ -33,13 +33,6 @@ import { nowIso, weekStartKey } from '../time.js';
 
 let current = null;
 
-function choice(name, value, selected, label) {
-  return h('label', { class: 'choice' },
-    h('input', { type: 'radio', name, value, checked: selected === value }),
-    label,
-  );
-}
-
 function binarySwitch({ value, offValue, offLabel, onValue, onLabel, label, onChange }) {
   const off = h('button', {
     type: 'button',
@@ -289,14 +282,6 @@ export async function render(root, { navigate }) {
       applySettings(current);
       reportError(error?.message || 'Settings could not be saved on this phone.', 'Could not save');
     }
-  }
-
-  function radios(name, value, options) {
-    const box = h('div', { class: 'choices' }, options.map(([id, label]) => choice(name, id, value, label)));
-    box.addEventListener('change', (event) => {
-      if (event.target.name === name) save({ [name]: event.target.value });
-    });
-    return box;
   }
 
   const plates = h('input', { value: (current.platesLb || []).join(', '), inputmode: 'decimal', 'aria-label': 'Plates in pounds' });

@@ -91,7 +91,7 @@ export function rankExercises(exercises, { query = '', usage = new Map(), now = 
 }
 
 export function openExercisePicker({
-  root,
+  root = null,
   exercises,
   title = 'Choose exercise',
   hint = 'Search by name, equipment, or muscle.',

@@ -34,6 +34,10 @@ export function effectiveLoadLb(set, { assisted = false } = {}) {
   return { pounds, excluded: false };
 }
 
+/**
+ * @param {any[] | null | undefined} sets
+ * @param {{ unit?: string, exerciseFor?: (id: string) => any }} [options]
+ */
 export function totalWeightMoved(sets, { unit = 'lb', exerciseFor } = {}) {
   let total = 0;
   let excluded = 0;

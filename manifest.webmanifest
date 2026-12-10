@@ -2,7 +2,7 @@
   "name": "Phalanx",
   "short_name": "Phalanx",
   "description": "Personal workout log",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

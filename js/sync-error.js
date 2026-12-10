@@ -113,6 +113,10 @@ export function explainSyncFailure(error, { online = true } = {}) {
   };
 }
 
+/**
+ * @param {(attempt: number) => Promise<any>} task
+ * @param {{ attempts?: number, wait?: (ms: number, attempt: number) => void | Promise<void> }} [options]
+ */
 export async function retryTransient(task, { attempts = 4, wait = () => {} } = {}) {
   let last;
   for (let attempt = 0; attempt < attempts; attempt += 1) {

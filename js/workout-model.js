@@ -189,11 +189,11 @@ export function previousSet({
   setKind = 'work',
   sessions,
   mode = 'last',
-  excludeSessionId,
+  excludeSessionId = undefined,
   source = 'any',
   planId = null,
   routineName = '',
-  exerciseFor,
+  exerciseFor = undefined,
 }) {
   const past = [];
   for (const session of sessions || []) {
@@ -320,6 +320,10 @@ export function sessionHasExercise(sets, exerciseId) {
   return (sets || []).some((set) => set && !set.deleted && set.exerciseId === exerciseId);
 }
 
+/**
+ * @param {any[] | null | undefined} sets
+ * @param {{ exerciseId: string, unit?: string, count?: number, uuid: () => string, at?: Date, targets?: { targetWeight?: number | null, targetReps?: number | null } }} options
+ */
 export function appendExerciseSets(sets, { exerciseId, unit = 'lb', count = 3, uuid, at = new Date(), targets = {} }) {
   const stamp = nowIso(at);
   let order = (sets || []).reduce((max, set) => Math.max(max, set.order || 0), 0);

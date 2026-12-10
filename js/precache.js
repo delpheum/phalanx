@@ -3,6 +3,11 @@ export function reloadRequest(url) {
   return new Request(url, { cache: 'reload' });
 }
 
+/**
+ * @param {{ put: (url: string, response: any) => Promise<void> }} cache
+ * @param {string[]} urls
+ * @param {(request: any) => Promise<{ ok: boolean }>} [fetchImpl]
+ */
 export async function precacheFiles(cache, urls, fetchImpl = fetch) {
   await Promise.all(urls.map(async (url) => {
     const request = reloadRequest(url);

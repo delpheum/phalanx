@@ -45,7 +45,8 @@ export function isLiveKey(key) {
 }
 
 let flushing = null;
-let timer = 0;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let timer = null;
 let runToken = 0;
 
 function failureInfo(error) {
@@ -288,14 +289,14 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
   flushing = (async () => {
     let token = await tokenForSync();
     if (!token) {
-      const error = new Error('Google sign-in is missing.');
+      const error = /** @type {Error & { status: number, reason: string }} */ (new Error('Google sign-in is missing.'));
       error.status = 401;
       error.reason = 'authError';
       throw error;
     }
     const gate = await beginSync(token);
     if (!gate.upload) {
-      const error = new Error('This Google account cannot sync this phone.');
+      const error = /** @type {Error & { code: string, owner: unknown }} */ (new Error('This Google account cannot sync this phone.'));
       error.code = 'account-mismatch';
       error.owner = gate.owner;
       if (gate.revoke) await revokeToken();
@@ -314,7 +315,7 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
       }
       token = await tokenForSync();
       if (!token) {
-        const error = new Error('Google sign-in expired before the upload finished.');
+        const error = /** @type {Error & { status: number, reason: string }} */ (new Error('Google sign-in expired before the upload finished.'));
         error.status = 401;
         error.reason = 'authError';
         throw error;
@@ -363,7 +364,7 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
   }
   if (ok) {
     try {
-      const { ensureHomeWorkout, reportHomeWorkoutFailure } = await import('./template-store.js');
+      const { ensureHomeWorkout } = await import('./template-store.js');
       await ensureHomeWorkout();
     } catch (error) {
       const { reportHomeWorkoutFailure } = await import('./template-store.js');

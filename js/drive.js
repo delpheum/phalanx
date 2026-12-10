@@ -22,9 +22,17 @@ function scrub(text) {
   return String(text || '').replace(/ya29\.[0-9A-Za-z\-_]+/g, '[token]').slice(0, 300);
 }
 
+/**
+ * @param {number} status
+ * @param {string} raw
+ * @param {string} fallback
+ * @returns {Error & { status: number, detail: string, googleMessage: string, reason: string }}
+ */
 function driveFailure(status, raw, fallback) {
   const parsed = parseGoogleError(raw);
-  const error = new Error(parsed.message || fallback || 'Drive request failed');
+  const error = /** @type {Error & { status: number, detail: string, googleMessage: string, reason: string }} */ (
+    new Error(parsed.message || fallback || 'Drive request failed')
+  );
   error.status = status;
   error.detail = scrub(raw);
   error.googleMessage = parsed.message;
@@ -56,9 +64,9 @@ async function api(token, url, options = {}) {
   } catch (error) {
     if (error?.status) throw error;
     const aborted = error?.name === 'AbortError';
-    const wrapped = new Error(aborted
+    const wrapped = /** @type {Error & { status: number, reason: string, detail: string }} */ (new Error(aborted
       ? 'The Drive request timed out.'
-      : 'The network request to Google Drive failed.');
+      : 'The network request to Google Drive failed.'));
     wrapped.status = 0;
     wrapped.reason = aborted ? 'timeout' : 'network';
     wrapped.detail = error?.message || '';
@@ -136,7 +144,7 @@ export function parseDriveJson(text, what = 'A Drive file') {
   try {
     return JSON.parse(text);
   } catch {
-    const error = new Error(`${what} was not valid JSON.`);
+    const error = /** @type {Error & { status: number, reason: string }} */ (new Error(`${what} was not valid JSON.`));
     error.status = 0;
     error.reason = 'json';
     throw error;
@@ -189,7 +197,7 @@ async function startResumable(token, { method, url, metadata, mime, length }) {
   });
   const location = response.headers.get('Location');
   if (!location) {
-    const error = new Error('Drive did not start an upload.');
+    const error = /** @type {Error & { status: number, reason: string }} */ (new Error('Drive did not start an upload.'));
     error.status = response.status || 0;
     error.reason = 'uploadStart';
     throw error;
@@ -213,7 +221,8 @@ async function sendResumable(token, location, content, mime, offset = 0, resumes
       body: slice,
       timeoutMs: 90000,
     });
-  } catch (error) {
+  } catch (caught) {
+    const error = /** @type {Error & { status?: number, reason?: string }} */ (caught);
     if (resumes >= 4 || error.status === 401 || error.status === 403) throw error;
     const probe = await fetch(location, {
       method: 'PUT',
@@ -233,7 +242,7 @@ async function sendResumable(token, location, content, mime, offset = 0, resumes
   }
   if (response.status === 308) {
     if (resumes >= 4) {
-      const error = new Error('Drive did not accept the rest of the upload.');
+      const error = /** @type {Error & { status: number }} */ (new Error('Drive did not accept the rest of the upload.'));
       error.status = 308;
       throw error;
     }
