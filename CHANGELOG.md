@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.15
+
+The app no longer asks for or shows a gym. Profile keeps name and body weight. The home screen shows the lifting days and time only.
+
 ## 0.1.14
 
 The workout screen has Cancel at the top. Finish is at the bottom, after the exercises and Add exercise, with Save as template directly under it. Each appears once.

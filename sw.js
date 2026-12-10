@@ -1,8 +1,8 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.1.14). Activate deletes every other cache, including phalanx-0.1.13 and phalanx-1.0.x.
-// The name is compared for equality. "0.1.14" is not ordered against "0.1.13".
+// Cache key is phalanx-<APP_VERSION> (v0.1.15). Activate deletes every other cache, including phalanx-0.1.14 and phalanx-1.0.x.
+// The name is compared for equality. "0.1.15" is not ordered against "0.1.14".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.

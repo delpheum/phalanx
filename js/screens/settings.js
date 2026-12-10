@@ -268,6 +268,7 @@ export async function render(root, { navigate }) {
   const loggedCount = collectSessions(docs).filter((session) => session && !session.deleted && !session.sample && session.endedAt).length;
   async function saveProfile(partial) {
     profile = { ...profile, ...partial, updatedAt: nowIso(), deleted: false };
+    delete profile.gym;
     await saveRecordFile(FILES.profile, 'phalanx.core.profile', [profile]);
     scheduleSync();
     message.textContent = 'Saved on this phone.';
@@ -320,7 +321,6 @@ export async function render(root, { navigate }) {
   const dataBox = h('div', { class: 'stack' });
 
   const nameInput = h('input', { value: profile.name || '', autocomplete: 'name', 'aria-label': 'Name' });
-  const gymInput = h('input', { value: profile.gym || '', autocomplete: 'off', 'aria-label': 'Gym' });
   const bodyUnitNow = bodyWeightUnit(current);
   const bodyShown = current.bodyWeight == null
     ? ''
@@ -345,13 +345,12 @@ export async function render(root, { navigate }) {
     h('section', { class: 'card' },
       h('h2', {}, 'Profile'),
       field('Name', nameInput),
-      field('Gym', gymInput),
       field(`Body weight (${bodyUnitNow})`, bodyInput),
       h('button', {
         type: 'button',
         class: 'btn ghost',
         onclick: () => {
-          saveProfile({ name: nameInput.value.trim(), gym: gymInput.value.trim() });
+          saveProfile({ name: nameInput.value.trim() });
           const raw = bodyInput.value.trim();
           const bodyWeight = raw === '' ? null : Number(raw.replace(',', '.'));
           save({

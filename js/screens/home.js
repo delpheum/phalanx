@@ -8,6 +8,22 @@ import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workou
 import { ask, reportError } from '../dialog.js';
 import { paintStatus, scheduleSync } from '../sync.js';
 
+const SHORT_DAYS = {
+  monday: 'Mon',
+  tuesday: 'Tue',
+  wednesday: 'Wed',
+  thursday: 'Thu',
+  friday: 'Fri',
+  saturday: 'Sat',
+  sunday: 'Sun',
+};
+
+function scheduleLabel(program, mode) {
+  const days = (program?.days || []).map((day) => SHORT_DAYS[day] || day);
+  const when = `${clockLabel(program?.startTime || '06:00', mode)}–${clockLabel(program?.endTime || '07:00', mode)}`;
+  return days.length ? `${days.join(' · ')} · ${when}` : when;
+}
+
 function clockLabel(hm, mode) {
   const [hourText, minute] = hm.split(':');
   const hour = Number(hourText);
@@ -75,7 +91,7 @@ export async function render(root, { navigate }) {
       h('p', {}, planned
         ? `${dayName} is a full-body day.`
         : `${dayName} is not a planned lifting day. You can still start the workout.`),
-      h('p', { class: 'hint' }, `${program?.location || ''} · ${clockLabel(program?.startTime || '06:00', settings.timeFormat)}–${clockLabel(program?.endTime || '07:00', settings.timeFormat)}`),
+      h('p', { class: 'hint' }, scheduleLabel(program, settings.timeFormat)),
       h('button', {
         type: 'button',
         class: 'btn primary',
