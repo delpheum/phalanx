@@ -348,7 +348,7 @@ export async function render(root, { navigate, params }) {
       h('header', { class: 'top' },
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
         h('h1', {}, session.name || 'Workout'),
-        h('button', { type: 'button', class: 'btn primary small', onclick: () => finish() }, 'Finish'),
+        h('button', { type: 'button', class: 'btn primary finish-workout', onclick: () => finish() }, 'Finish'),
         h('button', { type: 'button', class: 'text-btn', onclick: () => saveAsTemplate() }, 'Save as template'),
         h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
       ),
@@ -360,6 +360,7 @@ export async function render(root, { navigate, params }) {
         class: 'btn danger cancel-workout',
         onclick: () => cancelWorkout(),
       }, 'Cancel workout'),
+      h('button', { type: 'button', class: 'btn primary finish-workout', onclick: () => finish() }, 'Finish'),
       rest,
     ));
     window.scrollTo(0, y);
@@ -535,7 +536,11 @@ export async function render(root, { navigate, params }) {
     draw();
   }
 
+  let finishing = false;
   async function finish() {
+    if (finishing) return;
+    finishing = true;
+    try {
     const open = session.sets.some((set) => set && !set.deleted && !set.skipped && !set.completedAt);
     const mode = settings.incompleteSets || 'ask';
     if (open && mode === 'ask') {
@@ -585,6 +590,9 @@ export async function render(root, { navigate, params }) {
     const text = moved.note ? `${moved.label}. ${moved.note}` : moved.label;
     await tell(root, { title: 'Weight moved', text });
     navigate(`#/summary?id=${session.id}`);
+    } finally {
+      finishing = false;
+    }
   }
 
   async function cancelWorkout() {
