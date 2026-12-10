@@ -92,7 +92,8 @@ test('both screens ask before cancelling, and Keep is the default', () => {
   assert.match(workout, /if \(!yes\) return/);
   const finishButton = workout.indexOf("}, 'Finish')");
   const cancelButton = workout.indexOf("class: 'btn danger cancel-workout'");
-  assert.ok(finishButton > 0 && cancelButton > finishButton);
+  assert.equal((workout.match(/'Cancel workout'/g) || []).length, 1);
+  assert.ok(cancelButton > 0 && finishButton > cancelButton);
   const cancelBody = workout.slice(workout.indexOf('async function cancelWorkout'), workout.indexOf('async function saveAsTemplate'));
   assert.match(cancelBody, /cancelInProgressWorkout/);
   assert.doesNotMatch(cancelBody, /templateDiffers|templateFromWorkoutEdits|saveTemplateRecords/);

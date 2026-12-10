@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.1.13 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.1.14 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 

@@ -348,19 +348,18 @@ export async function render(root, { navigate, params }) {
       h('header', { class: 'top' },
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
         h('h1', {}, session.name || 'Workout'),
-        h('button', { type: 'button', class: 'btn primary finish-workout', onclick: () => finish() }, 'Finish'),
-        h('button', { type: 'button', class: 'text-btn', onclick: () => saveAsTemplate() }, 'Save as template'),
+        h('button', {
+          type: 'button',
+          class: 'btn danger cancel-workout',
+          onclick: () => cancelWorkout(),
+        }, 'Cancel workout'),
         h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
       ),
       h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
       ...cards,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => addExercise() }, 'Add exercise'),
-      h('button', {
-        type: 'button',
-        class: 'btn danger cancel-workout',
-        onclick: () => cancelWorkout(),
-      }, 'Cancel workout'),
       h('button', { type: 'button', class: 'btn primary finish-workout', onclick: () => finish() }, 'Finish'),
+      h('button', { type: 'button', class: 'btn ghost save-template', onclick: () => saveAsTemplate() }, 'Save as template'),
       rest,
     ));
     window.scrollTo(0, y);
