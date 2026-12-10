@@ -86,15 +86,15 @@ export function homeWorkoutTemplate(at = new Date()) {
   };
 }
 
-export function planHomeWorkoutSeed(existing = [], { seeded = false } = {}) {
-  if (seeded) return { records: existing, added: null };
-  const blocked = (existing || []).some((template) => template && (
-    template.id === HOME_WORKOUT_TEMPLATE_ID
-    || (!template.deleted && sameTemplateName(template.name, HOME_WORKOUT_NAME))
-  ));
-  if (blocked) return { records: existing, added: null };
+export function planHomeWorkoutSeed(existing = []) {
+  const records = existing || [];
+  const byId = records.find((template) => template && template.id === HOME_WORKOUT_TEMPLATE_ID);
+  if (byId) return { records, added: null };
+  if (records.some((template) => template && !template.deleted && sameTemplateName(template.name, HOME_WORKOUT_NAME))) {
+    return { records, added: null };
+  }
   const template = homeWorkoutTemplate();
-  return { records: [...(existing || []), template], added: template };
+  return { records: [...records, template], added: template };
 }
 
 export function createTemplate({ name = 'New template', exercises = [], uuid, at = new Date(), source = 'user', sourceName = '' } = {}) {

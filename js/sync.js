@@ -107,6 +107,31 @@ export function scheduleSync() {
   }, 1200);
 }
 
+function docStamp(raw) {
+  return JSON.stringify(raw?.doc ?? null);
+}
+
+/** Re-read before a pull write. A local change made during the download is merged, not overwritten. */
+export function reconcilePulledDoc(before, fresh, remote) {
+  const docChanged = docStamp(before) !== docStamp(fresh);
+  const becameDirty = Boolean(fresh?.dirty) && !before?.dirty;
+  if (docChanged || becameDirty || before?.dirty) {
+    const base = (docChanged || becameDirty ? fresh : (fresh ?? before))?.doc;
+    return { doc: mergeDocs(base, remote).doc, dirty: true, enqueue: true };
+  }
+  return { doc: remote, dirty: false, enqueue: false };
+}
+
+/** Re-read before a push write. A local change made during the upload stays queued. */
+export function reconcilePushedDoc(before, fresh, uploaded) {
+  const docChanged = docStamp(before) !== docStamp(fresh);
+  const becameDirty = Boolean(fresh?.dirty) && !before?.dirty;
+  if (docChanged || becameDirty) {
+    return { doc: mergeDocs(fresh?.doc, uploaded).doc, dirty: true, enqueue: true, dropQueue: false };
+  }
+  return { doc: uploaded, dirty: false, enqueue: false, dropQueue: true };
+}
+
 async function pushKey(token, key) {
   const raw = await getRaw(key);
   if (!raw?.doc) {
@@ -117,45 +142,39 @@ async function pushKey(token, key) {
     fileId: raw.fileId,
     driveVersion: storedDriveMarker(raw),
   });
-  await putDoc(key, written.doc, {
-    dirty: false,
+  const fresh = await getRaw(key);
+  const next = reconcilePushedDoc(raw, fresh, written.doc);
+  await putDoc(key, next.doc, {
+    dirty: next.dirty,
     etag: null,
     driveVersion: written.driveVersion || null,
     fileId: written.fileId,
     md5: written.md5 || null,
+    enqueue: next.enqueue,
   });
-  await removeQueueFor(key);
+  if (next.dropQueue) await removeQueueFor(key);
 }
 
 async function pull(token) {
   const remoteFiles = await listDataFiles(token);
   for (const file of remoteFiles) {
     if (!isLiveKey(file.key)) continue;
-    const local = await getRaw(file.key);
+    const before = await getRaw(file.key);
     const remoteMarker = fileMarker(file);
-    const localMarker = storedDriveMarker(local);
-    if (local && !local.dirty && localMarker && remoteMarker && localMarker === remoteMarker) continue;
+    const localMarker = storedDriveMarker(before);
+    if (before && !before.dirty && localMarker && remoteMarker && localMarker === remoteMarker) continue;
     const remote = await writeSafeDownload(token, file.id);
     if (!remote) continue;
-    if (!local || !local.dirty) {
-      await putDoc(file.key, remote, {
-        dirty: false,
-        etag: null,
-        driveVersion: remoteMarker || null,
-        fileId: file.id,
-        md5: file.md5Checksum || null,
-      });
-    } else {
-      const merged = mergeDocs(local.doc, remote).doc;
-      await putDoc(file.key, merged, {
-        dirty: true,
-        etag: null,
-        driveVersion: remoteMarker || null,
-        fileId: file.id,
-        md5: file.md5Checksum || null,
-        enqueue: true,
-      });
-    }
+    const fresh = await getRaw(file.key);
+    const next = reconcilePulledDoc(before, fresh, remote);
+    await putDoc(file.key, next.doc, {
+      dirty: next.dirty,
+      etag: null,
+      driveVersion: remoteMarker || null,
+      fileId: file.id,
+      md5: file.md5Checksum || null,
+      enqueue: next.enqueue,
+    });
   }
 }
 
@@ -279,7 +298,16 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
       if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('phalanx-sync'));
     }
   }
-  if (ok) return true;
+  if (ok) {
+    try {
+      const { ensureHomeWorkout, reportHomeWorkoutFailure } = await import('./template-store.js');
+      await ensureHomeWorkout();
+    } catch (error) {
+      const { reportHomeWorkoutFailure } = await import('./template-store.js');
+      await reportHomeWorkoutFailure(error);
+    }
+    return true;
+  }
   if (failure && mine === runToken) {
     const choice = await showSyncFailure(failure);
     if (choice === 'sign-in') {

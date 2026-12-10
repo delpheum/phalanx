@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.11
+
+A Drive download no longer overwrites a template or set saved while that download was in progress. Home Workout is added again if it is missing, including when the 0.1.10 seed flag is already set. A deleted Home Workout stays deleted.
+
 ## 0.1.10
 
 Templates are managed on the Start workout screen. The bottom navigation is Workout and Settings. Opening `#/templates` returns to that picker. The first open adds a Home Workout template when that name is not already there, and does not add it again after it is deleted or renamed. Sign-in records the Google account that owns this phone. A different account is signed out of the app and cannot sync that data.
