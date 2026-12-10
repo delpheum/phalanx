@@ -1,6 +1,7 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
+import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.1.8). Activate deletes every other cache, including phalanx-0.1.7 and phalanx-1.0.x.
+// Cache key is phalanx-<APP_VERSION> (v0.1.9). Activate deletes every other cache, including phalanx-0.1.8 and phalanx-1.0.x.
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.
@@ -30,6 +31,7 @@ const FILES = [
   './js/workout-model.js',
   './js/templates.js',
   './js/cancel-workout.js',
+  './js/precache.js',
   './js/template-store.js',
   './js/db.js',
   './js/auth.js',
@@ -55,7 +57,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const urls = FILES.map((path) => new URL(path, self.location).href);
+    await precacheFiles(cache, urls);
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -95,7 +101,8 @@ self.addEventListener('fetch', (event) => {
 async function fromCache(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
-  const fetching = fetch(request).then((response) => {
+  // cache: 'reload' so a Pages max-age=600 copy cannot replace the file just stored for this version.
+  const fetching = fetch(reloadRequest(request.url)).then((response) => {
     if (response.ok) cache.put(request, response.clone());
     return response;
   }).catch(() => null);

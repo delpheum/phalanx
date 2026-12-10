@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.9
+
+The new service-worker cache is filled from the network, not from the browser HTTP cache. GitHub Pages keeps files for ten minutes, so 0.1.8 could store the previous home screen under the new cache name.
+
 ## 0.1.8
 
 The home screen shows Cancel workout once, on the Resume card. The in-progress row in Recent keeps its label and no longer has a second cancel button.
