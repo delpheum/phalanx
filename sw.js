@@ -1,6 +1,6 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.1.7). Activate deletes every other cache, including phalanx-0.1.6 and phalanx-1.0.x.
+// Cache key is phalanx-<APP_VERSION> (v0.1.8). Activate deletes every other cache, including phalanx-0.1.7 and phalanx-1.0.x.
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.

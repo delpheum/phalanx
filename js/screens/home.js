@@ -104,23 +104,14 @@ export async function render(root, { navigate }) {
       history.length ? h('ul', { class: 'list' }, history.slice(0, 8).map((session) => {
         const done = (session.sets || []).filter((set) => set.completedAt && !set.deleted && !set.skipped).length;
         const inProgress = active && session.id === active.id;
-        const open = h('button', {
+        return h('li', {}, h('button', {
           type: 'button',
           class: 'list-btn',
           onclick: () => navigate(session.endedAt ? `#/summary?id=${session.id}` : '#/workout'),
         },
           h('span', {}, `${formatDisplayDate(session.startedAt)} · ${session.name || 'Workout'}`),
           h('span', { class: 'hint' }, `${session.sample ? 'Sample · ' : ''}${inProgress ? 'In progress · ' : ''}${done} sets`),
-        );
-        if (!inProgress) return h('li', {}, open);
-        return h('li', { class: 'in-progress' },
-          open,
-          h('button', {
-            type: 'button',
-            class: 'btn danger cancel-workout',
-            onclick: () => cancelFromHome(session),
-          }, 'Cancel workout'),
-        );
+        ));
       })) : h('p', { class: 'hint' }, 'No workouts yet.'),
     ),
     h('section', { class: 'card' },

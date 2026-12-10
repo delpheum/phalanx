@@ -3,7 +3,7 @@
  * The Google OAuth client id is a browser client id: it is meant to ship in the page.
  * PICKER_API_KEY stays empty until a browser API key exists. v0.1 does not open the Google Picker.
  */
-export const APP_VERSION = '0.1.7';
+export const APP_VERSION = '0.1.8';
 
 /** Cache name for this build. Cleanup drops every other cache, including phalanx-1.0.x. It does not compare version numbers. */
 export const CACHE_NAME = `phalanx-${APP_VERSION}`;

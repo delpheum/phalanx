@@ -83,9 +83,10 @@ test('both screens ask before cancelling, and Keep is the default', () => {
   const home = readFileSync(new URL('../js/screens/home.js', import.meta.url), 'utf8');
   const workout = readFileSync(new URL('../js/screens/workout.js', import.meta.url), 'utf8');
   const dialog = readFileSync(new URL('../js/dialog.js', import.meta.url), 'utf8');
-  assert.match(home, /Cancel workout/);
-  assert.match(home, /cancel-workout/);
-  assert.match(home, /in-progress/);
+  assert.equal((home.match(/'Cancel workout'/g) || []).length, 1);
+  assert.match(home, /active \? h\('button'[\s\S]*?'Cancel workout'/);
+  assert.match(home, /In progress/);
+  assert.doesNotMatch(home, /class: 'in-progress'/);
   assert.match(home, /if \(!yes\) return/);
   assert.match(workout, /class: 'btn danger cancel-workout'/);
   assert.match(workout, /if \(!yes\) return/);

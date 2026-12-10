@@ -120,8 +120,7 @@ h2 { font-size: 1.05rem; }
 .btn.ghost { background: var(--elev-2); border-color: var(--line); }
 .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 .cancel-workout { width: 100%; margin-top: 1.5rem; }
-.hero .cancel-workout, .in-progress .cancel-workout { margin-top: 0.35rem; }
-.in-progress { display: flex; flex-direction: column; gap: 0.45rem; }
+.hero .cancel-workout { margin-top: 0.35rem; }
 .btn.small { min-height: 40px; padding: 0.35rem 0.7rem; }
 .text-btn { background: transparent; color: var(--accent); min-height: 44px; padding: 0.35rem 0.2rem; }
 .btn:disabled, .check:disabled { opacity: 0.45; }

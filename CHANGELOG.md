@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.8
+
+The home screen shows Cancel workout once, on the Resume card. The in-progress row in Recent keeps its label and no longer has a second cancel button.
+
 ## 0.1.7
 
 An in-progress workout can be cancelled from the home screen and from the workout screen. The confirmation dialog discards its sets, clears the rest timer and wake lock, and removes it from the Drive queue. A workout already copied to Drive is marked deleted so it does not come back. Templates are left as they are.
