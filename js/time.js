@@ -1,4 +1,5 @@
 import { TIME_ZONE } from '../config.js';
+import { clockNow } from './clock.js';
 
 export { TIME_ZONE };
 
@@ -32,7 +33,7 @@ export function formatOffset(minutes) {
   return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
 
-export function nowIso(date = new Date()) {
+export function nowIso(date = clockNow()) {
   const offset = tzOffsetMinutes(date);
   const shifted = new Date(date.getTime() + offset * 60000);
   return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}T${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}${formatOffset(offset)}`;

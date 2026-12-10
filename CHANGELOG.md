@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.20
+
+The phone is asked to keep local storage, and Settings says whether that succeeded. Each week, every Phalanx file is copied into a dated backups folder, with the newest eight kept. A restore previews that copy, then merges it, so a newer record on the phone stays. Timestamps more than a day ahead are pulled back to now.
+
 ## 0.1.19
 
 Strong imports larger than 10 MB or 100,000 rows are refused before they are parsed, and Drive downloads are capped. The page will not run inside a frame. Settings and `?safe=1` can drop the saved app copy and reload from the network without touching workouts.

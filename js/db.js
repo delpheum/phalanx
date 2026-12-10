@@ -1,6 +1,7 @@
 import { SETTINGS_ID } from './catalog.js';
 import { reportError } from './dialog.js';
 import { defaultSettings, fileKeyForSession, FILES, normalizeSettings, sampleSessions, seedDocuments, upsertSession } from './model.js';
+import { clampStoredDoc } from './clock.js';
 import { FUTURE_VERSION_MESSAGE, isFutureVersion, normalizeDoc } from './normalize.js';
 import { nowIso } from './time.js';
 
@@ -62,6 +63,9 @@ function noteFutureFile(key) {
 
 async function observeNormalize(key, result) {
   if (result.future) noteFutureFile(key);
+  for (const note of result.clamped || []) {
+    await appendError('clock', `Clamped ${note.id || 'a record'} updatedAt from ${note.from} to ${note.to}.`);
+  }
   if (result.changed && result.ok && !result.readonly && !result.future) {
     await putDoc(key, result.doc, { dirty: true, enqueue: key !== FILES.errors });
   }
@@ -111,6 +115,13 @@ export async function putDoc(key, doc, opts = {}) {
   if (prev?.doc && isFutureVersion(prev.doc) && !isFutureVersion(doc)) {
     noteFutureFile(key);
     return prev;
+  }
+  const clocked = clampStoredDoc(doc);
+  if (clocked.notes.length) {
+    doc = clocked.doc;
+    for (const note of clocked.notes) {
+      await appendError('clock', `Clamped ${note.id || 'a record'} updatedAt from ${note.from} to ${note.to}.`);
+    }
   }
   const record = {
     key,
