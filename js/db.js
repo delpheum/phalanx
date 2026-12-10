@@ -67,6 +67,7 @@ export async function putDoc(key, doc, opts = {}) {
     doc,
     dirty: opts.dirty ?? prev?.dirty ?? false,
     etag: opts.etag === undefined ? (prev?.etag ?? null) : opts.etag,
+    driveVersion: opts.driveVersion === undefined ? (prev?.driveVersion ?? null) : opts.driveVersion,
     fileId: opts.fileId === undefined ? (prev?.fileId ?? null) : opts.fileId,
     md5: opts.md5 === undefined ? (prev?.md5 ?? null) : opts.md5,
   };

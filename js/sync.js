@@ -1,6 +1,7 @@
 import { exerciseById } from './catalog.js';
 import { chooseAction } from './dialog.js';
 import { getToken, signIn, silentRenew } from './auth.js';
+import { fileMarker, storedDriveMarker } from './drive-fields.js';
 import { explainSyncFailure, retryTransient } from './sync-error.js';
 import { formatDisplayDate, formatDisplayTime, nowIso, stampCompact, weekStartKey } from './time.js';
 import {
@@ -111,10 +112,14 @@ async function pushKey(token, key) {
     await removeQueueFor(key);
     return;
   }
-  const written = await writeMergedJson(token, key, raw.doc, { fileId: raw.fileId, etag: raw.etag });
+  const written = await writeMergedJson(token, key, raw.doc, {
+    fileId: raw.fileId,
+    driveVersion: storedDriveMarker(raw),
+  });
   await putDoc(key, written.doc, {
     dirty: false,
-    etag: written.etag || null,
+    etag: null,
+    driveVersion: written.driveVersion || null,
     fileId: written.fileId,
     md5: written.md5 || null,
   });
@@ -126,14 +131,29 @@ async function pull(token) {
   for (const file of remoteFiles) {
     if (!isLiveKey(file.key)) continue;
     const local = await getRaw(file.key);
-    if (local && !local.dirty && local.etag === file.etag) continue;
+    const remoteMarker = fileMarker(file);
+    const localMarker = storedDriveMarker(local);
+    if (local && !local.dirty && localMarker && remoteMarker && localMarker === remoteMarker) continue;
     const remote = await writeSafeDownload(token, file.id);
     if (!remote) continue;
     if (!local || !local.dirty) {
-      await putDoc(file.key, remote, { dirty: false, etag: file.etag, fileId: file.id, md5: file.md5Checksum || null });
+      await putDoc(file.key, remote, {
+        dirty: false,
+        etag: null,
+        driveVersion: remoteMarker || null,
+        fileId: file.id,
+        md5: file.md5Checksum || null,
+      });
     } else {
       const merged = mergeDocs(local.doc, remote).doc;
-      await putDoc(file.key, merged, { dirty: true, etag: file.etag, fileId: file.id, md5: file.md5Checksum || null, enqueue: true });
+      await putDoc(file.key, merged, {
+        dirty: true,
+        etag: null,
+        driveVersion: remoteMarker || null,
+        fileId: file.id,
+        md5: file.md5Checksum || null,
+        enqueue: true,
+      });
     }
   }
 }

@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.1.4 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.1.5 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ An empty `.nojekyll` file is in the root so Pages does not run Jekyll. Open the 
 
 ## Data files
 
-Everything that syncs is versioned JSON (`version: 1`) with `format`, `timezone` (`America/New_York`), `updatedAt`, and `records`. Record ids are UUIDs. Before a write, Phalanx checks the Drive file’s etag and merges by id when the file changed. Nested sets merge by id too. A newer `updatedAt` wins a single record; an equal timestamp keeps the phone copy. Aliases are unioned.
+Everything that syncs is versioned JSON (`version: 1`) with `format`, `timezone` (`America/New_York`), `updatedAt`, and `records`. Record ids are UUIDs. Before a write, Phalanx reads the Drive file’s `version` and merges by id when it changed since the last sync. Nested sets merge by id too. A newer `updatedAt` wins a single record; an equal timestamp keeps the phone copy. Aliases are unioned.
 
 ```
 Phalanx/
@@ -94,7 +94,7 @@ Strong’s own help center says a CSV export cannot be imported back into Strong
 | Each checked set saves on the phone and queues for Drive | Done on the phone copy. A checked set was in IndexedDB and the month file was in the upload queue. The Drive upload itself needs a real Google sign-in. |
 | IndexedDB copy loads the screen without waiting on Drive | Done. Sample data is seeded on first open. With the network forced off, the cached app still opened. |
 | Versioned JSON in a Phalanx folder; monthly session files; nutrition folder reserved | Done in the sync client. Creating the real Drive folder is untested without sign-in. |
-| Check for change, then merge by id, before a write | Done. Merge logic is unit-tested. The Drive etag check is untested against a live file. |
+| Check for change, then merge by id, before a write | Done. Merge logic is unit-tested. The Drive check uses the file `version`, not an etag. |
 | UUIDs on records | Done. The built-in catalog uses stable UUID v5 ids. Logged sets use `crypto.randomUUID`. |
 | Installable: manifest, service worker, offline cache | Done in code. Install on the Galaxy is untested. |
 | Start-workout shortcut | Done in the manifest (`./#/workout`) and `?start=1`. Untested on the launcher. |

@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.5
+
+Drive file requests no longer ask for `etag`. API v3 rejected that field with HTTP 400, so the first sync after an import never uploaded. Sync now stores each file's `version` and merges by id when that version changed. A saved etag from an older build is ignored.
+
 ## 0.1.4
 
 Drive uploads of larger files use a resumable session. Transient Drive errors retry with backoff, and opening the app again continues anything still queued. The sync dialog includes the HTTP status and Google's message, with Retry and Sign in when they apply. Settings shows the last sync time.

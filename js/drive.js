@@ -1,7 +1,10 @@
 import { DRIVE_FOLDER_NAME } from '../config.js';
 import { getMeta, setMeta } from './db.js';
 import { mergeDocs } from './merge.js';
+import { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIELDS_PARAM, fileMarker } from './drive-fields.js';
 import { nextOffsetFromRange, parseGoogleError } from './sync-error.js';
+
+export { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIELDS_PARAM } from './drive-fields.js';
 
 const RESUMABLE_AT = 64 * 1024;
 
@@ -70,7 +73,7 @@ async function driveJson(token, url, options) {
 function listUrl(query) {
   const params = new URLSearchParams({
     q: query,
-    fields: 'nextPageToken,files(id,name,mimeType,etag,md5Checksum,modifiedTime,trashed)',
+    fields: LIST_FIELDS_PARAM,
     pageSize: '100',
   });
   return `https://www.googleapis.com/drive/v3/files?${params}`;
@@ -114,7 +117,7 @@ async function findNamed(token, name, parentId, { folder = false } = {}) {
 }
 
 async function fileMeta(token, id) {
-  return driveJson(token, `https://www.googleapis.com/drive/v3/files/${id}?fields=id,name,mimeType,etag,md5Checksum,modifiedTime,trashed`);
+  return driveJson(token, `https://www.googleapis.com/drive/v3/files/${id}?fields=${FILE_FIELDS_PARAM}`);
 }
 
 export async function downloadJson(token, id) {
@@ -155,13 +158,12 @@ export function byteLength(text) {
   return new TextEncoder().encode(String(text ?? '')).length;
 }
 
-async function startResumable(token, { method, url, metadata, mime, length, etag }) {
+async function startResumable(token, { method, url, metadata, mime, length }) {
   const headers = {
     'Content-Type': 'application/json; charset=UTF-8',
     'X-Upload-Content-Type': mime,
     'X-Upload-Content-Length': String(length),
   };
-  if (etag) headers['If-Match'] = etag;
   const response = await api(token, url, {
     method,
     headers,
@@ -223,7 +225,7 @@ async function sendResumable(token, location, content, mime, offset = 0, resumes
 async function resumableCreate(token, parentId, name, content, mime) {
   const location = await startResumable(token, {
     method: 'POST',
-    url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,etag,md5Checksum',
+    url: `https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=${WRITE_FIELDS_PARAM}`,
     metadata: { name, parents: [parentId], mimeType: mime },
     mime,
     length: byteLength(content),
@@ -231,14 +233,13 @@ async function resumableCreate(token, parentId, name, content, mime) {
   return sendResumable(token, location, content, mime);
 }
 
-async function resumableUpdate(token, id, content, mime, etag) {
+async function resumableUpdate(token, id, content, mime) {
   const location = await startResumable(token, {
     method: 'PATCH',
-    url: `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=resumable&fields=id,etag,md5Checksum`,
+    url: `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=resumable&fields=${WRITE_FIELDS_PARAM}`,
     metadata: null,
     mime,
     length: byteLength(content),
-    etag,
   });
   return sendResumable(token, location, content, mime);
 }
@@ -246,7 +247,7 @@ async function resumableUpdate(token, id, content, mime, etag) {
 async function createFile(token, parentId, name, content, mime) {
   if (byteLength(content) >= RESUMABLE_AT) return resumableCreate(token, parentId, name, content, mime);
   const packed = multipartBody({ name, parents: [parentId], mimeType: mime }, content, mime);
-  return driveJson(token, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,etag,md5Checksum', {
+  return driveJson(token, `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=${WRITE_FIELDS_PARAM}`, {
     method: 'POST',
     headers: { 'Content-Type': packed.contentType },
     body: packed.body,
@@ -254,11 +255,10 @@ async function createFile(token, parentId, name, content, mime) {
   });
 }
 
-async function updateFile(token, id, content, mime, etag) {
-  if (byteLength(content) >= RESUMABLE_AT) return resumableUpdate(token, id, content, mime, etag);
+async function updateFile(token, id, content, mime) {
+  if (byteLength(content) >= RESUMABLE_AT) return resumableUpdate(token, id, content, mime);
   const headers = { 'Content-Type': mime };
-  if (etag) headers['If-Match'] = etag;
-  return driveJson(token, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,etag,md5Checksum`, {
+  return driveJson(token, `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=${WRITE_FIELDS_PARAM}`, {
     method: 'PATCH',
     headers,
     body: content,
@@ -332,33 +332,33 @@ async function writeContent(token, parentId, name, content, mime, knownId) {
   }
   if (!existing) existing = await findNamed(token, name, parentId);
   if (!existing) return createFile(token, parentId, name, content, mime);
-  try {
-    return await updateFile(token, existing.id, content, mime, existing.etag);
-  } catch (error) {
-    if (error.status !== 412) throw error;
-    const again = await fileMeta(token, existing.id);
-    return updateFile(token, existing.id, content, mime, again.etag);
-  }
+  return updateFile(token, existing.id, content, mime);
 }
 
-async function putMerged(token, fileId, localDoc, etag) {
-  try {
-    const updated = await updateFile(token, fileId, JSON.stringify(localDoc, null, 2), 'application/json', etag);
-    return { doc: localDoc, fileId, etag: updated.etag, md5: updated.md5Checksum };
-  } catch (error) {
-    if (error.status !== 412) throw error;
-    const latest = await downloadJson(token, fileId);
-    const merged = mergeDocs(localDoc, latest).doc;
-    const meta = await fileMeta(token, fileId);
-    const updated = await updateFile(token, fileId, JSON.stringify(merged, null, 2), 'application/json', meta.etag);
-    return { doc: merged, fileId, etag: updated.etag, md5: updated.md5Checksum };
-  }
+function savedMarker(file, fallback = '') {
+  return {
+    driveVersion: fileMarker(file) || fallback,
+    md5: file?.md5Checksum || null,
+  };
 }
 
 /**
- * Check the Drive file, merge by id when it changed, then write.
- * An unchanged etag means the phone copy already includes the last remote version.
+ * Fetch the remote version. If it differs from the marker stored at the last
+ * sync, download and merge by id, then write. Drive v3 has no file etag.
  */
+async function commitUpdate(token, fileId, doc, seenMarker) {
+  const meta = await fileMeta(token, fileId);
+  const marker = fileMarker(meta);
+  let body = doc;
+  if (!seenMarker || !marker || marker !== seenMarker) {
+    const remote = await downloadJson(token, fileId);
+    body = mergeDocs(doc, remote).doc;
+  }
+  const updated = await updateFile(token, fileId, JSON.stringify(body, null, 2), 'application/json');
+  const saved = savedMarker(updated, marker);
+  return { doc: body, fileId, driveVersion: saved.driveVersion, md5: saved.md5 || meta.md5Checksum || null };
+}
+
 export async function writeMergedJson(token, key, localDoc, known = {}) {
   const layout = await ensureLayout(token);
   const [folder, name] = splitKey(key);
@@ -376,19 +376,23 @@ export async function writeMergedJson(token, key, localDoc, known = {}) {
   if (!current) current = await findNamed(token, name, parentId);
   if (!current) {
     const created = await createFile(token, parentId, name, JSON.stringify(localDoc, null, 2), 'application/json');
-    return { doc: localDoc, fileId: created.id, etag: created.etag, md5: created.md5Checksum };
+    const saved = savedMarker(created);
+    return { doc: localDoc, fileId: created.id, driveVersion: saved.driveVersion, md5: saved.md5 };
   }
-  if (known.etag && current.etag === known.etag) return putMerged(token, current.id, localDoc, current.etag);
+  const seen = fileMarker(current);
+  const stored = known.driveVersion || '';
+  if (stored && stored === seen) return commitUpdate(token, current.id, localDoc, seen);
   const remote = await downloadJson(token, current.id);
   const merged = mergeDocs(localDoc, remote).doc;
-  const meta = await fileMeta(token, current.id);
-  return putMerged(token, current.id, merged, meta.etag || current.etag);
+  const again = await fileMeta(token, current.id);
+  return commitUpdate(token, current.id, merged, fileMarker(again));
 }
 
 export async function uploadToFolder(token, folder, filename, content, mime) {
   const layout = await ensureLayout(token);
   const saved = await writeContent(token, layout.folders[folder], filename, content, mime);
-  return { fileId: saved.id, etag: saved.etag, md5: saved.md5Checksum };
+  const marker = savedMarker(saved);
+  return { fileId: saved.id, driveVersion: marker.driveVersion, md5: marker.md5 };
 }
 
 export async function listFolder(token, folder) {
@@ -397,7 +401,7 @@ export async function listFolder(token, folder) {
 }
 
 export async function listRevisions(token, fileId) {
-  const body = await driveJson(token, `https://www.googleapis.com/drive/v3/files/${fileId}/revisions?fields=revisions(id,modifiedTime)&pageSize=20`);
+  const body = await driveJson(token, `https://www.googleapis.com/drive/v3/files/${fileId}/revisions?fields=${REVISION_FIELDS_PARAM}&pageSize=20`);
   return body.revisions || [];
 }
 
