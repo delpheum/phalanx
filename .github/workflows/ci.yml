@@ -47,9 +47,15 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
+  # Publishes only after test, typecheck, and lint pass.
+  # This job cannot upload until Pages → Build and deployment → Source is
+  # "GitHub Actions" (API: PUT /repos/delpheum/phalanx/pages {"build_type":"workflow"}).
+  # Until that setting changes, the branch deploy from main keeps the site up,
+  # and a failed Actions publish does not fail the workflow.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, typecheck, lint]
+    continue-on-error: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
