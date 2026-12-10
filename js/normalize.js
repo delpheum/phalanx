@@ -1,4 +1,5 @@
 import { TIME_ZONE } from '../config.js';
+import { clampStoredDoc } from './clock.js';
 import { FILES } from './model.js';
 
 /** Storage format written by this app. A higher number is from a newer app. */
@@ -92,15 +93,15 @@ export function normalizeDoc(key, raw) {
   const skipped = [];
   const expected = formatForKey(key);
   if (isFutureVersion(raw)) {
-    return { doc: clone(raw), changed: false, readonly: true, future: true, ok: true, skipped };
+    return { doc: clone(raw), changed: false, readonly: true, future: true, ok: true, skipped, clamped: [] };
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     skipped.push({ id: '', reason: 'file was not a document' });
-    return { doc: raw ?? null, changed: false, readonly: true, future: false, ok: false, skipped };
+    return { doc: raw ?? null, changed: false, readonly: true, future: false, ok: false, skipped, clamped: [] };
   }
   if (raw.format && expected && raw.format !== expected) {
     skipped.push({ id: '', reason: 'format does not match this file' });
-    return { doc: clone(raw), changed: false, readonly: true, future: false, ok: false, skipped };
+    return { doc: clone(raw), changed: false, readonly: true, future: false, ok: false, skipped, clamped: [] };
   }
   const version = readVersion(raw.version);
   const doc = {
@@ -118,8 +119,10 @@ export function normalizeDoc(key, raw) {
     const next = normalizer(record, skipped, doc.updatedAt);
     if (next) doc.records.push(next);
   }
-  const changed = JSON.stringify(doc) !== JSON.stringify(clone(raw));
-  return { doc, changed, readonly: false, future: false, ok: true, skipped };
+  const clocked = clampStoredDoc(doc);
+  const stored = clocked.doc;
+  const changed = JSON.stringify(stored) !== JSON.stringify(clone(raw));
+  return { doc: stored, changed, readonly: false, future: false, ok: true, skipped, clamped: clocked.notes };
 }
 
 const RECORD_NORMALIZERS = {

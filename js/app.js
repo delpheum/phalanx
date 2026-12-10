@@ -6,6 +6,7 @@ import { ensureHomeWorkout, ensureStarterTemplates, reportHomeWorkoutFailure } f
 import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
 import { applyFrameGuard, isFramed } from './frame.js';
+import { ensurePersistentStorage } from './persist-storage.js';
 import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
 import { paintStatus, scheduleSync } from './sync.js';
 
@@ -152,6 +153,7 @@ async function start() {
     if (homeWorkout?.name) names.push(homeWorkout.name);
     if (names.length) await setMeta('flash', `Templates added: ${names.join(', ')}`);
     applySettings(await readSettings());
+    ensurePersistentStorage(undefined, (error) => logFailure('storage', error));
   } catch {
     const title = document.createElement('h1');
     title.textContent = 'Phalanx';
@@ -174,6 +176,7 @@ async function start() {
     else paintStatus();
   });
   onAuth(() => {
+    ensurePersistentStorage(undefined, (error) => logFailure('storage', error));
     scheduleSync();
     const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
     if (!typing && (document.body.dataset.screen === 'home' || document.body.dataset.screen === 'settings')) show();

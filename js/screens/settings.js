@@ -12,6 +12,7 @@ import { collectSessions, FILES } from '../model.js';
 import { ensureStarterTemplates } from '../template-store.js';
 import { applySettings, downloadBlob } from '../prefs.js';
 import { IMPORT_MAX_BYTES, importLimitMessage } from '../limits.js';
+import { requestPersistentStorage, storageLabel } from '../persist-storage.js';
 import { parseStrongCsv } from '../strong-csv.js';
 import {
   backupNow,
@@ -20,9 +21,12 @@ import {
   deleteAllData,
   flush,
   listBackups,
+  listWeeklyBackups,
+  loadWeeklyBackup,
   paintStatus,
   queueLength,
   restoreBackup,
+  restoreWeeklyBackup,
   restoreRevision,
   revisionsFor,
   scheduleSync,
@@ -537,6 +541,7 @@ export async function render(root, { navigate }) {
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'About'),
+      h('p', { id: 'storage-status' }, storageLabel(await requestPersistentStorage().catch(() => ({ kept: false })))),
       h('p', {}, h('a', { href: './privacy.html' }, 'Privacy policy')),
       h('button', {
         type: 'button',
@@ -769,12 +774,20 @@ async function runBackup(message) {
 async function showBackups(box, message) {
   clear(box);
   try {
+    const weekly = await listWeeklyBackups().catch(() => []);
     const files = await listBackups();
-    if (!files.length) {
-      box.append(h('p', { class: 'hint' }, 'No backups in the exports folder yet.'));
+    if (!weekly.length && !files.length) {
+      box.append(h('p', { class: 'hint' }, 'No backups yet.'));
       return;
     }
     box.append(h('p', { class: 'hint' }, 'Restore merges the backup into this phone by id, so a newer set already here stays.'));
+    for (const folder of weekly) {
+      box.append(h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => previewWeekly(box, message, folder),
+      }, `Weekly copy ${folder.name}`));
+    }
     for (const file of files) {
       box.append(h('button', {
         type: 'button',
@@ -791,6 +804,34 @@ async function showBackups(box, message) {
     }
   } catch (error) {
     reportError(error?.message || 'Backups could not be listed.', 'Backups unavailable');
+  }
+}
+
+async function previewWeekly(box, message, folder) {
+  clear(box);
+  try {
+    const loaded = await loadWeeklyBackup(folder.id);
+    const lines = loaded.preview.length
+      ? loaded.preview.map((file) => `${file.key}: ${file.records} records, ${file.tombstones} deleted`)
+      : ['That copy has no files.'];
+    box.append(
+      h('p', { class: 'hint' }, lines.join(' · ')),
+      h('button', {
+        type: 'button',
+        class: 'btn primary',
+        onclick: async () => {
+          try {
+            await restoreWeeklyBackup(loaded.files);
+            message.textContent = `Merged the ${folder.name} copy. Newer records on this phone stayed.`;
+          } catch (error) {
+            reportError(error?.message || 'That copy could not be restored.', 'Restore did not finish');
+          }
+        },
+      }, 'Merge this backup'),
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => showBackups(box, message) }, 'Back'),
+    );
+  } catch (error) {
+    reportError(error?.message || 'That copy could not be previewed.', 'Backup unavailable');
   }
 }
 

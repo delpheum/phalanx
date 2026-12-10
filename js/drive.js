@@ -1,5 +1,6 @@
 import { DRIVE_FOLDER_NAME } from '../config.js';
 import { getMeta, setMeta } from './db.js';
+import { rememberDriveDate } from './clock.js';
 import { DRIVE_MAX_BYTES, driveLimitMessage } from './limits.js';
 import { normalizeDoc } from './normalize.js';
 import { mergeDocs } from './merge.js';
@@ -11,7 +12,7 @@ export { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIEL
 const RESUMABLE_AT = 64 * 1024;
 
 const FOLDER = 'application/vnd.google-apps.folder';
-const SUBFOLDERS = ['core', 'exercise', 'nutrition', 'exports', 'errors'];
+const SUBFOLDERS = ['core', 'exercise', 'nutrition', 'exports', 'errors', 'backups'];
 
 let layoutTask = null;
 
@@ -55,6 +56,7 @@ async function api(token, url, options = {}) {
         ...(headers || {}),
       },
     });
+    rememberDriveDate(response.headers.get('Date'));
     if (!response.ok && response.status !== 308) {
       throw driveFailure(response.status, await response.text().catch((error) => {
         console.error('Drive error body could not be read', error);
@@ -454,11 +456,31 @@ export async function writeMergedJson(token, key, localDoc, known = {}) {
   return commitUpdate(token, key, current.id, merged.doc, fileMarker(again));
 }
 
+export async function ensureChildFolder(token, parentId, name) {
+  const found = await findNamed(token, name, parentId, { folder: true });
+  if (found) return found.id;
+  const created = await createFolder(token, name, parentId);
+  return created.id;
+}
+
+export async function uploadInto(token, parentId, name, content, mime) {
+  return writeContent(token, parentId, name, content, mime);
+}
+
+export async function listChildren(token, parentId) {
+  return listQuery(token, `'${parentId}' in parents and trashed = false`);
+}
+
 export async function uploadToFolder(token, folder, filename, content, mime) {
   const layout = await ensureLayout(token);
   const saved = await writeContent(token, layout.folders[folder], filename, content, mime);
   const marker = savedMarker(saved);
   return { fileId: saved.id, driveVersion: marker.driveVersion, md5: marker.md5 };
+}
+
+export async function folderId(token, name) {
+  const layout = await ensureLayout(token);
+  return layout.folders[name];
 }
 
 export async function listFolder(token, folder) {

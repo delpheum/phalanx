@@ -4,7 +4,7 @@ import { beginSync, forgetOwner, presentMismatch } from './account.js';
 import { getToken, revokeToken, signIn, silentRenew, takeForeignBlock } from './auth.js';
 import { fileMarker, storedDriveMarker } from './drive-fields.js';
 import { explainSyncFailure, retryTransient } from './sync-error.js';
-import { formatDisplayDate, formatDisplayTime, nowIso, stampCompact, weekStartKey } from './time.js';
+import { etDate, formatDisplayDate, formatDisplayTime, nowIso, stampCompact, weekStartKey } from './time.js';
 import {
   appendError,
   clearAll,
@@ -22,15 +22,20 @@ import {
   setMeta,
 } from './db.js';
 import { collapseDuplicateFiles } from './drive-dupes.js';
+import { mergeRestoredFiles, previewBackupFiles, publishWeeklySnapshot } from './weekly-backup.js';
 import { isFutureVersion, normalizeDoc } from './normalize.js';
 import {
   downloadJson,
+  ensureChildFolder,
+  folderId,
+  listChildren,
   listDataFiles,
   listFolder,
   listRevisions,
   downloadRevision,
   resetDriveCache,
   trashFile,
+  uploadInto,
   uploadToFolder,
   writeMergedJson,
 } from './drive.js';
@@ -408,9 +413,17 @@ async function maybeWeeklyExport(token) {
   const week = weekStartKey(new Date(), settings.weekStart || 'monday');
   if (settings.weeklyExportWeek === week) return;
   const sessions = finishedSessions(await listDocs());
-  if (!sessions.length) return;
-  const csv = await csvFor(sessions);
-  await uploadToFolder(token, 'exports', `strong-backup-${week}.csv`, csv, 'text/csv');
+  if (sessions.length) {
+    const csv = await csvFor(sessions);
+    await retryTransient(() => uploadToFolder(token, 'exports', `strong-backup-${week}.csv`, csv, 'text/csv'));
+  }
+  const live = (await listDocs()).filter((entry) => entry && isLiveKey(entry.key) && entry.doc);
+  if (live.length) {
+    await retryTransient(() => saveWeeklySnapshot(token, etDate(new Date()), live.map((entry) => ({
+      key: entry.key,
+      doc: entry.doc,
+    }))));
+  } else if (!sessions.length) return;
   const next = { ...settings, weeklyExportWeek: week, updatedAt: nowIso() };
   await saveRecordFile(FILES.settings, 'phalanx.core.settings', [next]);
   await pushKey(token, FILES.settings);
@@ -441,6 +454,82 @@ export async function backupNow() {
   const name = `backup-${stampCompact()}.json`;
   const saved = await uploadToFolder(token, 'exports', name, JSON.stringify(bundle, null, 2), 'application/json');
   return { name, ...saved };
+}
+
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+
+async function saveWeeklySnapshot(token, dateName, entries) {
+  const backupsId = await folderId(token, 'backups');
+  const existing = (await listChildren(token, backupsId)).filter((file) => file.mimeType === FOLDER_MIME);
+  await publishWeeklySnapshot({
+    name: dateName,
+    files: entries,
+    existing,
+    upload: async (name, files) => {
+      const datedId = await ensureChildFolder(token, backupsId, name);
+      const made = new Map();
+      for (const file of files) {
+        const slash = String(file.key).indexOf('/');
+        const folderName = slash === -1 ? '' : file.key.slice(0, slash);
+        const fileName = slash === -1 ? file.key : file.key.slice(slash + 1);
+        let parent = datedId;
+        if (folderName) {
+          parent = made.get(folderName) || await ensureChildFolder(token, datedId, folderName);
+          made.set(folderName, parent);
+        }
+        await uploadInto(token, parent, fileName, JSON.stringify(file.doc, null, 2), 'application/json');
+      }
+    },
+    trash: async (folder) => {
+      if (folder.id && folder.id !== folder.name) await trashFile(token, folder.id);
+    },
+  });
+}
+
+async function readBackupTree(token, folderId, prefix = '') {
+  const children = await listChildren(token, folderId);
+  const files = [];
+  for (const child of children) {
+    const key = prefix ? `${prefix}/${child.name}` : child.name;
+    if (child.mimeType === FOLDER_MIME) {
+      files.push(...await readBackupTree(token, child.id, key));
+    } else if (String(child.name).endsWith('.json')) {
+      files.push({ key, doc: await downloadJson(token, child.id) });
+    }
+  }
+  return files;
+}
+
+export async function listWeeklyBackups() {
+  const token = getToken();
+  if (!token) return [];
+  const backupsId = await folderId(token, 'backups');
+  const children = await listChildren(token, backupsId);
+  return children
+    .filter((file) => file.mimeType === FOLDER_MIME && /^\d{4}-\d{2}-\d{2}$/.test(file.name))
+    .sort((a, b) => String(b.name).localeCompare(String(a.name)));
+}
+
+export async function loadWeeklyBackup(folderId) {
+  const token = getToken();
+  if (!token) throw new Error('Sign in to see a weekly backup.');
+  const files = await readBackupTree(token, folderId);
+  return { files, preview: previewBackupFiles(files) };
+}
+
+export async function restoreWeeklyBackup(files) {
+  const local = {};
+  for (const file of files || []) {
+    if (!isLiveKey(file.key)) continue;
+    local[file.key] = await getDoc(file.key);
+  }
+  const merged = mergeRestoredFiles(local, (files || []).filter((file) => isLiveKey(file.key)));
+  for (const [key, doc] of Object.entries(merged)) {
+    const norm = normalizeDoc(key, doc);
+    if (norm.future || !norm.ok) throw new Error('That backup could not be restored.');
+    await putDoc(key, norm.doc, { dirty: true, enqueue: true });
+  }
+  await flush();
 }
 
 export async function listBackups() {
