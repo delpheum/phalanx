@@ -1,5 +1,6 @@
 import { getDoc, getMeta, listDocs, saveRecordFile, saveSession } from '../db.js';
 import { h } from '../dom.js';
+import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
 import { ask, askText, reportError, tell } from '../dialog.js';
 import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
 import { exerciseById, withCatalog } from '../catalog.js';
@@ -321,6 +322,11 @@ export async function render(root, { navigate, params }) {
       h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
       ...cards,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => addExercise() }, 'Add exercise'),
+      h('button', {
+        type: 'button',
+        class: 'btn danger cancel-workout',
+        onclick: () => cancelWorkout(),
+      }, 'Cancel workout'),
       rest,
     ));
     window.scrollTo(0, y);
@@ -527,6 +533,20 @@ export async function render(root, { navigate, params }) {
     await persist();
     releaseWake();
     navigate(`#/summary?id=${session.id}`);
+  }
+
+  async function cancelWorkout() {
+    const yes = await ask(root, CANCEL_WORKOUT_PROMPT);
+    if (!yes) return;
+    session.restEndsAt = null;
+    session.restAlerted = true;
+    try {
+      await cancelInProgressWorkout(session, { stopTimer: stop });
+    } catch (error) {
+      reportError(error?.message || 'This workout could not be cancelled.', 'Could not cancel');
+      return;
+    }
+    navigate('#/');
   }
 
   async function saveAsTemplate() {

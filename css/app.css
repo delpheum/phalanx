@@ -119,6 +119,9 @@ h2 { font-size: 1.05rem; }
 .btn.primary, .btn.small.primary { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 .btn.ghost { background: var(--elev-2); border-color: var(--line); }
 .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.cancel-workout { width: 100%; margin-top: 1.5rem; }
+.hero .cancel-workout, .in-progress .cancel-workout { margin-top: 0.35rem; }
+.in-progress { display: flex; flex-direction: column; gap: 0.45rem; }
 .btn.small { min-height: 40px; padding: 0.35rem 0.7rem; }
 .text-btn { background: transparent; color: var(--accent); min-height: 44px; padding: 0.35rem 0.2rem; }
 .btn:disabled, .check:disabled { opacity: 0.45; }
@@ -378,7 +381,11 @@ dialog.sheet.picker {
   height: min(40rem, calc(100dvh - 0.75rem));
   max-height: calc(100dvh - 0.75rem);
 }
-dialog.sheet .actions .btn { flex: 1 1 auto; }
+dialog.sheet .actions .btn { flex: 1 1 12rem; }
+@media (max-width: 380px) {
+  dialog.sheet .actions { flex-direction: column; }
+  dialog.sheet .actions .btn { width: 100%; }
+}
 
 dialog.sheet {
   width: min(34rem, calc(100vw - 1.25rem));

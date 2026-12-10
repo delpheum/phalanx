@@ -4,7 +4,8 @@ import { activePlan, activeProgram, collectSessions, FILES } from '../model.js';
 import { etWeekday, formatDisplayDate } from '../time.js';
 import { findActive } from '../workout-model.js';
 import { getToken, signIn } from '../auth.js';
-import { reportError } from '../dialog.js';
+import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
+import { ask, reportError } from '../dialog.js';
 import { paintStatus, scheduleSync } from '../sync.js';
 
 function clockLabel(hm, mode) {
@@ -37,6 +38,18 @@ export async function render(root, { navigate }) {
   const planned = (program?.days || []).includes(weekday);
   const dayName = weekday.charAt(0).toUpperCase() + weekday.slice(1);
 
+  async function cancelFromHome(session) {
+    const yes = await ask(root, CANCEL_WORKOUT_PROMPT);
+    if (!yes) return;
+    try {
+      await cancelInProgressWorkout(session);
+    } catch (error) {
+      reportError(error?.message || 'This workout could not be cancelled.', 'Could not cancel');
+      return;
+    }
+    navigate('#/');
+  }
+
   const install = window.__phalanxInstall
     ? h('button', {
       type: 'button',
@@ -68,6 +81,11 @@ export async function render(root, { navigate }) {
         class: 'btn primary',
         onclick: () => navigate('#/workout'),
       }, active ? 'Resume workout' : 'Start workout'),
+      active ? h('button', {
+        type: 'button',
+        class: 'btn danger cancel-workout',
+        onclick: () => cancelFromHome(active),
+      }, 'Cancel workout') : null,
     ),
     (samples || []).length ? h('section', { class: 'card' },
       h('h2', {}, 'Sample workouts'),
@@ -85,14 +103,24 @@ export async function render(root, { navigate }) {
       h('h2', { class: 'section-title' }, 'Recent'),
       history.length ? h('ul', { class: 'list' }, history.slice(0, 8).map((session) => {
         const done = (session.sets || []).filter((set) => set.completedAt && !set.deleted && !set.skipped).length;
-        return h('li', {}, h('button', {
+        const inProgress = active && session.id === active.id;
+        const open = h('button', {
           type: 'button',
           class: 'list-btn',
           onclick: () => navigate(session.endedAt ? `#/summary?id=${session.id}` : '#/workout'),
         },
           h('span', {}, `${formatDisplayDate(session.startedAt)} · ${session.name || 'Workout'}`),
-          h('span', { class: 'hint' }, `${session.sample ? 'Sample · ' : ''}${done} sets`),
-        ));
+          h('span', { class: 'hint' }, `${session.sample ? 'Sample · ' : ''}${inProgress ? 'In progress · ' : ''}${done} sets`),
+        );
+        if (!inProgress) return h('li', {}, open);
+        return h('li', { class: 'in-progress' },
+          open,
+          h('button', {
+            type: 'button',
+            class: 'btn danger cancel-workout',
+            onclick: () => cancelFromHome(session),
+          }, 'Cancel workout'),
+        );
       })) : h('p', { class: 'hint' }, 'No workouts yet.'),
     ),
     h('section', { class: 'card' },

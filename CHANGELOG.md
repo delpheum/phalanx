@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.7
+
+An in-progress workout can be cancelled from the home screen and from the workout screen. The confirmation dialog discards its sets, clears the rest timer and wake lock, and removes it from the Drive queue. A workout already copied to Drive is marked deleted so it does not come back. Templates are left as they are.
+
 ## 0.1.6
 
 Starting a workout opens a template picker, including Empty workout. Templates can be created, renamed, edited, duplicated, and deleted. A finished workout that drifted from its template can update that template. Strong imports add a template for each workout name from the latest session, without replacing one that already exists. Templates sync in `exercise/templates.json`.

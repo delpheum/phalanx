@@ -1,6 +1,17 @@
 import { h } from './dom.js';
 
-export function ask(root, { title, text, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, phrase = '' }) {
+export function confirmedAsk(returnValue) {
+  return returnValue === 'ok';
+}
+
+function closeOnBack(dialog) {
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    dialog.close('');
+  });
+}
+
+export function ask(root, { title, text, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, phrase = '', focusCancel = false }) {
   return new Promise((resolve) => {
     const input = phrase
       ? h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': `Type ${phrase}` })
@@ -11,6 +22,7 @@ export function ask(root, { title, text, confirmLabel = 'Confirm', cancelLabel =
       class: danger ? 'btn danger' : 'btn primary',
       disabled: Boolean(phrase),
     }, confirmLabel);
+    const keep = h('button', { type: 'submit', value: 'cancel', class: 'btn ghost' }, cancelLabel);
     if (input) {
       input.addEventListener('input', () => {
         ok.disabled = input.value.trim().toLowerCase() !== phrase;
@@ -20,19 +32,17 @@ export function ask(root, { title, text, confirmLabel = 'Confirm', cancelLabel =
       h('h2', {}, title),
       h('p', {}, text),
       input ? h('label', { class: 'field' }, `Type “${phrase}” to confirm`, input) : null,
-      h('div', { class: 'actions' },
-        h('button', { type: 'submit', value: 'cancel', class: 'btn ghost' }, cancelLabel),
-        ok,
-      ),
+      h('div', { class: 'actions' }, keep, ok),
     ));
     root.append(dialog);
+    closeOnBack(dialog);
     dialog.addEventListener('close', () => {
-      const yes = dialog.returnValue === 'ok';
+      const yes = confirmedAsk(dialog.returnValue);
       dialog.remove();
       resolve(yes);
     }, { once: true });
     dialog.showModal();
-    (input || ok).focus();
+    (input || (focusCancel ? keep : ok)).focus();
   });
 }
 
@@ -65,10 +75,7 @@ export function tell(host, { title, text, dismissLabel = 'Dismiss' }) {
       resolve();
     };
     dialog.addEventListener('close', done, { once: true });
-    dialog.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      dialog.close();
-    });
+    closeOnBack(dialog);
     dialog.showModal();
     dialog.querySelector('button')?.focus();
   });
@@ -93,6 +100,7 @@ export function askText(root, { title, text = '', value = '', confirmLabel = 'Sa
       ),
     ));
     (root || document.body).append(dialog);
+    closeOnBack(dialog);
     dialog.addEventListener('close', () => {
       const saved = dialog.returnValue === 'ok' ? input.value : null;
       dialog.remove();
@@ -125,6 +133,7 @@ export function chooseAction(host, { title, text, actions }) {
       h('form', { method: 'dialog' }, h('div', { class: 'actions' }, buttons)),
     );
     parent.append(dialog);
+    closeOnBack(dialog);
     dialog.addEventListener('close', () => {
       const value = dialog.returnValue || 'dismiss';
       dialog.remove();
