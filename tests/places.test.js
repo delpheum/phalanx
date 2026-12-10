@@ -33,6 +33,7 @@ test('a saved town and state display as one location', () => {
   assert.equal(displayLocation({ weatherTown: 'Springfield', weatherRegion: 'IL' }), 'Springfield, IL');
   assert.equal(displayLocation({ weatherTown: 'Springfield, IL', weatherRegion: 'IL' }), 'Springfield, IL');
   assert.equal(displayLocation({ weatherTown: 'Paris, Île-de-France, France', weatherRegion: 'FR' }), 'Paris, Île-de-France, France');
+  assert.equal(displayLocation({ weatherTown: '', weatherRegion: '' }), '');
 });
 
 test('geocoding URL is the keyless Open-Meteo search', () => {

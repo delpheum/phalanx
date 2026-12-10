@@ -127,12 +127,18 @@ export async function clearAll() {
 export async function seedIfEmpty({ sample = true } = {}) {
   if (await getMeta('seeded')) return false;
   const docs = seedDocuments();
+  let wrote = false;
   for (const [key, doc] of Object.entries(docs)) {
+    const existing = await getRaw(key);
+    if (existing?.doc) continue;
     await putDoc(key, doc, { dirty: false });
+    wrote = true;
   }
-  if (sample) await setMeta('sampleSessions', sampleSessions());
+  if (sample && wrote && (await getMeta('sampleSessions')) == null) {
+    await setMeta('sampleSessions', sampleSessions());
+  }
   await setMeta('seeded', true);
-  return true;
+  return wrote;
 }
 
 export async function readSettings() {

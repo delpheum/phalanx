@@ -6,6 +6,7 @@ import { findActive } from '../workout-model.js';
 import { getToken, signIn } from '../auth.js';
 import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
 import { ask, reportError } from '../dialog.js';
+import { displayLocation } from '../places.js';
 import { paintStatus, scheduleSync } from '../sync.js';
 
 const SHORT_DAYS = {
@@ -20,8 +21,18 @@ const SHORT_DAYS = {
 
 function scheduleLabel(program, mode) {
   const days = (program?.days || []).map((day) => SHORT_DAYS[day] || day);
-  const when = `${clockLabel(program?.startTime || '06:00', mode)}–${clockLabel(program?.endTime || '07:00', mode)}`;
-  return days.length ? `${days.join(' · ')} · ${when}` : when;
+  const start = program?.startTime;
+  const end = program?.endTime;
+  const when = start && end ? `${clockLabel(start, mode)}–${clockLabel(end, mode)}` : '';
+  if (days.length && when) return `${days.join(' · ')} · ${when}`;
+  if (days.length) return days.join(' · ');
+  return when;
+}
+
+function setupCopy(missing) {
+  if (missing.length === 1) return `Set your ${missing[0]} in Settings.`;
+  if (missing.length === 2) return `Set your ${missing[0]} and ${missing[1]} in Settings.`;
+  return `Set your ${missing.slice(0, -1).join(', ')}, and ${missing[missing.length - 1]} in Settings.`;
 }
 
 function clockLabel(hm, mode) {
@@ -34,18 +45,25 @@ function clockLabel(hm, mode) {
 }
 
 export async function render(root, { navigate }) {
-  const [programDoc, planDoc, docs, samples, settingsDoc, flash] = await Promise.all([
+  const [programDoc, planDoc, docs, samples, settingsDoc, profileDoc, flash] = await Promise.all([
     getDoc(FILES.programs),
     getDoc(FILES.plan),
     listDocs(),
     getMeta('sampleSessions'),
     getDoc(FILES.settings),
+    getDoc(FILES.profile),
     getMeta('flash'),
   ]);
   if (flash) await setMeta('flash', '');
   const program = activeProgram(programDoc);
   const plan = activePlan(planDoc);
   const settings = settingsDoc?.records?.[0] || {};
+  const profile = profileDoc?.records?.find((record) => record && !record.deleted) || {};
+  const schedule = scheduleLabel(program, settings.timeFormat);
+  const missing = [];
+  if (!String(profile.name || '').trim()) missing.push('name');
+  if (!schedule) missing.push('schedule');
+  if (!displayLocation(settings)) missing.push('location');
   const sessions = collectSessions(docs).filter((session) => session && !session.deleted);
   const history = [...sessions, ...((samples || []).filter((session) => !session.deleted))];
   history.sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
@@ -91,7 +109,8 @@ export async function render(root, { navigate }) {
       h('p', {}, planned
         ? `${dayName} is a full-body day.`
         : `${dayName} is not a planned lifting day. You can still start the workout.`),
-      h('p', { class: 'hint' }, scheduleLabel(program, settings.timeFormat)),
+      schedule ? h('p', { class: 'hint' }, schedule) : null,
+      missing.length ? h('p', { class: 'hint' }, h('a', { href: '#/settings' }, setupCopy(missing))) : null,
       h('button', {
         type: 'button',
         class: 'btn primary',

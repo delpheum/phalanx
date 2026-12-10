@@ -3,7 +3,10 @@ import { EXERCISES, PLAN_EXERCISES, PLAN_ID, PROFILE_ID, PROGRAM_ID, SETTINGS_ID
 import { fullBodyTemplate } from './templates.js';
 import { addSeconds, nowIso } from './time.js';
 
-export const SEED_AT = '2026-12-09T12:00:00-05:00';
+/** Stamp written by installs through 0.1.15. A later edit is newer than this. */
+export const PREVIOUS_SEED_AT = '2026-12-09T12:00:00-05:00';
+/** Blank defaults are strictly older, so they lose a merge against that seed or any edit. */
+export const SEED_AT = '2026-12-08T00:00:00-05:00';
 
 export const FILES = {
   profile: 'core/profile.json',
@@ -176,9 +179,9 @@ export function seedDocuments(at = SEED_AT) {
       updatedAt: at,
       name: 'Full Body',
       active: true,
-      days: ['monday', 'wednesday', 'friday'],
-      startTime: '06:00',
-      endTime: '07:00',
+      days: [],
+      startTime: '',
+      endTime: '',
       planId: PLAN_ID,
       deleted: false,
     }], at),

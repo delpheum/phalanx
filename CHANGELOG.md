@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.16
+
+A new install has no name, no weather location, and no preset lifting days or times. Those fields stay empty until they are set in Settings. A record saved by an earlier install keeps its name, schedule, and location: the blank seed is older than that data, so a merge does not replace it.
+
 ## 0.1.15
 
 The app no longer asks for or shows a gym. Profile keeps name and body weight. The home screen shows the lifting days and time only.
