@@ -1,6 +1,6 @@
 import { getDoc, getMeta, listDocs, saveRecordFile, saveSession } from '../db.js';
 import { h } from '../dom.js';
-import { ask, reportError } from '../dialog.js';
+import { ask, askText, reportError, tell } from '../dialog.js';
 import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
 import { exerciseById, withCatalog } from '../catalog.js';
 import { collectSessions, FILES } from '../model.js';
@@ -10,13 +10,22 @@ import { toStrongExerciseName } from '../names.js';
 import { readSettings } from '../db.js';
 import { scheduleSync } from '../sync.js';
 import { addSeconds, nowIso } from '../time.js';
+import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
+import { saveSessionAsTemplate } from './templates.js';
+import {
+  buildEmptySession,
+  buildSessionFromTemplate,
+  markTemplateUsed,
+  startPickerItems,
+  templateDiffers,
+  templateFromWorkoutEdits,
+} from '../templates.js';
 import { displayUnit } from '../units.js';
 import { acquireWake, releaseWake } from '../wake.js';
 import {
   addReplacementSets,
   appendExerciseSets,
   applyDraft,
-  buildSession,
   findActive,
   formatPrevious,
   painMessage,
@@ -40,7 +49,7 @@ export function destroy() {
   document.body.dataset.screen = '';
 }
 
-export async function render(root, { navigate }) {
+export async function render(root, { navigate, params }) {
   destroy();
   document.body.dataset.screen = 'workout';
   const [planDoc, exerciseDoc, docs, samples, settings, painDoc] = await Promise.all([
@@ -59,7 +68,25 @@ export async function render(root, { navigate }) {
   const logged = collectSessions(docs).filter((session) => session && !session.deleted);
   let session = findActive(logged);
   if (!session) {
-    session = buildSession({ plan, uuid: () => crypto.randomUUID() });
+    const templateId = params?.get('template') || '';
+    const empty = params?.get('empty') === '1';
+    if (!templateId && !empty) {
+      await renderStartPicker(root, { navigate });
+      return;
+    }
+    const templates = await readTemplateRecords();
+    const template = templates.find((item) => item.id === templateId && !item.deleted);
+    if (templateId && !template) {
+      await renderStartPicker(root, { navigate });
+      return;
+    }
+    session = template
+      ? buildSessionFromTemplate({ template, uuid: () => crypto.randomUUID() })
+      : buildEmptySession({ uuid: () => crypto.randomUUID() });
+    if (template) {
+      const used = markTemplateUsed(template);
+      await saveTemplateRecords(templates.map((item) => (item.id === used.id ? used : item)));
+    }
     stampNames();
     await saveSession(session);
     scheduleSync();
@@ -140,14 +167,20 @@ export async function render(root, { navigate }) {
     }
   }
 
-  function restSeconds(exercise) {
+  function formatRest(seconds) {
+    const value = Number(seconds) || 0;
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+  }
+
+  function restSeconds(exercise, set) {
+    if (set?.restSec > 0) return Number(set.restSec);
     if (exercise?.role === 'main') return Number(settings.restMainSec) || 150;
     return Number(settings.restAccessorySec) || 90;
   }
 
-  async function startRest(exercise) {
+  async function startRest(exercise, set) {
     if (settings.restAutoStart === false) return;
-    const seconds = restSeconds(exercise);
+    const seconds = restSeconds(exercise, set);
     session.restEndsAt = addSeconds(nowIso(), seconds);
     session.restAlerted = false;
     await persist();
@@ -188,7 +221,7 @@ export async function render(root, { navigate }) {
     }
     Object.assign(set, result.set);
     enableRestAlerts();
-    await startRest(byId.get(set.exerciseId));
+    await startRest(byId.get(set.exerciseId), set);
     draw();
   }
 
@@ -218,7 +251,7 @@ export async function render(root, { navigate }) {
         h('header', { class: 'card-head' },
           h('div', {},
             h('h2', {}, name),
-            h('p', { class: 'hint' }, `${exercise?.role === 'main' ? 'Main lift' : 'Accessory'} · rest ${exercise?.role === 'main' ? '2:30' : '1:30'}`),
+            h('p', { class: 'hint' }, `${exercise?.role === 'main' ? 'Main lift' : 'Accessory'} · rest ${formatRest(restSeconds(exercise, group.sets[0]))}`),
           ),
           h('div', { class: 'row-actions' },
             h('button', { type: 'button', class: 'text-btn', onclick: () => swapGroup(group) }, 'Swap'),
@@ -282,6 +315,7 @@ export async function render(root, { navigate }) {
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
         h('h1', {}, session.name || 'Workout'),
         h('button', { type: 'button', class: 'btn primary small', onclick: () => finish() }, 'Finish'),
+        h('button', { type: 'button', class: 'text-btn', onclick: () => saveAsTemplate() }, 'Save as template'),
         h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
       ),
       h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
@@ -469,6 +503,22 @@ export async function render(root, { navigate }) {
       });
       if (!yes) return;
     }
+    if (session.templateId && settings.askUpdateTemplate !== false) {
+      const templates = await readTemplateRecords();
+      const template = templates.find((item) => item.id === session.templateId && !item.deleted);
+      if (template && templateDiffers(template, session)) {
+        const update = await ask(root, {
+          title: 'Update template?',
+          text: 'This workout does not match its template. Update the template, or keep the template as it is?',
+          confirmLabel: 'Update template',
+          cancelLabel: 'Keep template as is',
+        });
+        if (update) {
+          const next = templateFromWorkoutEdits(template, session);
+          await saveTemplateRecords(templates.map((item) => (item.id === next.id ? next : item)));
+        }
+      }
+    }
     session.endedAt = nowIso();
     session.durationSec = Math.max(0, Math.round((Date.parse(session.endedAt) - Date.parse(session.startedAt)) / 1000));
     session.restEndsAt = null;
@@ -477,6 +527,17 @@ export async function render(root, { navigate }) {
     await persist();
     releaseWake();
     navigate(`#/summary?id=${session.id}`);
+  }
+
+  async function saveAsTemplate() {
+    const typed = await askText(root, {
+      title: 'Save as template',
+      value: session.name || 'New template',
+      label: 'Template name',
+    });
+    if (typed == null) return;
+    const saved = await saveSessionAsTemplate(session, typed);
+    if (saved) await tell(root, { title: 'Template saved', text: saved.name });
   }
 
   if (settings.keepAwake !== false) {
@@ -499,4 +560,21 @@ export async function render(root, { navigate }) {
 
   draw();
   document.body.dataset.screen = 'workout';
+}
+
+async function renderStartPicker(root, { navigate }) {
+  const items = startPickerItems(await readTemplateRecords());
+  root.replaceChildren(h('main', { class: 'screen' },
+    h('header', { class: 'top' },
+      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
+      h('h1', {}, 'Start workout'),
+    ),
+    h('p', { class: 'hint' }, 'Choose a template or start with no exercises.'),
+    items.map((item) => h('button', {
+      type: 'button',
+      class: item.kind === 'empty' ? 'btn primary pick-hit' : 'btn ghost pick-hit',
+      onclick: () => navigate(item.kind === 'empty' ? '#/workout?empty=1' : `#/workout?template=${item.id}`),
+    }, h('span', {}, item.label), item.kind === 'template' ? h('small', {}, `${item.exercises} exercises`) : null)),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/templates') }, 'Manage templates'),
+  ));
 }

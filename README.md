@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.1.5 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.1.6 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -56,6 +56,7 @@ Phalanx/
   exercise/exercises.json
   exercise/programs.json
   exercise/plan.json
+  exercise/templates.json
   exercise/sessions-YYYY-MM.json
   exercise/pain.json
   nutrition/reserved.json     (v0.6 slot, no food logs)
@@ -65,7 +66,7 @@ Phalanx/
 
 Sessions live in the monthly file. Each session has `startedAt`, `endedAt`, `notes`, and `sets`. Each set has `exerciseId`, `setNumber`, `weight`, `weightUnit`, `reps`, targets, and `completedAt`. Extra fields such as `checkIn`, `cycleWeek`, and `projectIds` are reserved and are never written into the Strong CSV. Weight is stored in the unit it was logged in. Dumbbell weight is the total of both dumbbells.
 
-The active program is full body, in pounds, with no preset days or times. You set a schedule yourself. Targets are starting points, not a claim about anyone’s current lifts.
+The active program is full body, in pounds, with no preset days or times. You set a schedule yourself. Targets are starting points, not a claim about anyone’s current lifts. Starting a workout picks a template, or an empty workout. The old full-body list is the Full Body template. Templates are records in `exercise/templates.json`, keyed by id, and each exercise is a catalog id.
 
 ## Strong CSV
 

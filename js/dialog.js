@@ -75,6 +75,34 @@ export function tell(host, { title, text, dismissLabel = 'Dismiss' }) {
 }
 
 /** Returns the chosen action id, or "dismiss" if the dialog is closed. */
+export function askText(root, { title, text = '', value = '', confirmLabel = 'Save', cancelLabel = 'Cancel', label = 'Name' }) {
+  return new Promise((resolve) => {
+    const input = h('input', {
+      type: 'text',
+      value,
+      autocomplete: 'off',
+      'aria-label': label,
+    });
+    const dialog = h('dialog', { class: 'sheet' }, h('form', { method: 'dialog' },
+      h('h2', {}, title),
+      text ? h('p', {}, text) : null,
+      h('label', { class: 'field' }, label, input),
+      h('div', { class: 'actions' },
+        h('button', { type: 'submit', value: 'cancel', class: 'btn ghost' }, cancelLabel),
+        h('button', { type: 'submit', value: 'ok', class: 'btn primary' }, confirmLabel),
+      ),
+    ));
+    (root || document.body).append(dialog);
+    dialog.addEventListener('close', () => {
+      const saved = dialog.returnValue === 'ok' ? input.value : null;
+      dialog.remove();
+      resolve(saved);
+    }, { once: true });
+    dialog.showModal();
+    input.focus();
+  });
+}
+
 export function chooseAction(host, { title, text, actions }) {
   const parent = host || (typeof document !== 'undefined' ? document.body : null);
   if (!parent) return Promise.resolve('dismiss');

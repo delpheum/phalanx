@@ -3,6 +3,7 @@ import { reportError } from '../dialog.js';
 import { h } from '../dom.js';
 import { openExercisePicker } from '../exercise-pick.js';
 import { commitStrongImport } from '../import-run.js';
+import { ensureStarterTemplates } from '../template-store.js';
 import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
 import { withCatalog } from '../catalog.js';
 import { FILES } from '../model.js';
@@ -156,7 +157,9 @@ export async function render(root, { navigate }) {
       await setMeta('importPairings', saved);
       const created = decisions.filter((decision) => decision.created).length;
       const matched = decisions.length - created;
-      await setMeta('flash', `Imported ${count} workout${count === 1 ? '' : 's'}. Auto-paired ${matched} and added ${created} custom exercise${created === 1 ? '' : 's'}.`);
+      const templateNames = await ensureStarterTemplates();
+      const templateLine = templateNames.length ? ` Templates added: ${templateNames.join(', ')}.` : '';
+      await setMeta('flash', `Imported ${count} workout${count === 1 ? '' : 's'}. Auto-paired ${matched} and added ${created} custom exercise${created === 1 ? '' : 's'}.${templateLine}`);
       navigate('#/');
     } catch (error) {
       reportError(error?.message || 'The import did not finish.', 'Import did not finish');

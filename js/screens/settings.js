@@ -9,6 +9,7 @@ import { commitStrongImport, rebindStrongName } from '../import-run.js';
 import { withCatalog } from '../catalog.js';
 import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
 import { collectSessions, FILES } from '../model.js';
+import { ensureStarterTemplates } from '../template-store.js';
 import { applySettings, downloadBlob } from '../prefs.js';
 import { parseStrongCsv } from '../strong-csv.js';
 import {
@@ -370,6 +371,12 @@ export async function render(root, { navigate }) {
         ['target', 'Log as target'],
         ['discard', 'Discard'],
       ], (incompleteSets) => save({ incompleteSets })),
+      toggleSwitch({
+        label: 'Ask to update template',
+        checked: current.askUpdateTemplate !== false,
+        onChange: (askUpdateTemplate) => save({ askUpdateTemplate }),
+      }),
+      h('a', { class: 'btn ghost', href: '#/templates' }, 'Workout templates'),
       field('Bar weight (lb)', bar),
       field('Plates on hand (lb)', plates),
       field('Smallest jump (lb)', jump),
@@ -684,10 +691,13 @@ async function importFile(file, note, navigate, review) {
     }
     const binding = bindingFromDecisions(decisions);
     const count = await commitStrongImport({ parsedSessions: parsed.sessions, binding, exercises: all });
+    const templateNames = await ensureStarterTemplates();
     const saved = mergePairings(await getMeta('importPairings'), decisions.map(pairingRecord));
     await setMeta('importPairings', saved);
     paintReview(review, saved);
-    setImportNote(note, importNoteText(count, decisions.map(pairingRecord), parsed), parsed.warnings?.length ? '' : 'ok');
+    const imported = importNoteText(count, decisions.map(pairingRecord), parsed);
+    const templateLine = templateNames.length ? ` Templates added: ${templateNames.join(', ')}.` : '';
+    setImportNote(note, `${imported}${templateLine}`, parsed.warnings?.length ? '' : 'ok');
   } catch (error) {
     setImportNote(note, error.message || 'The import did not finish.', 'bad');
   }

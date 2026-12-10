@@ -310,6 +310,8 @@ input::placeholder { color: var(--faint); }
 .nav { bottom: 0; }
 .nav a {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: center;
   text-decoration: none;
   color: var(--muted);
@@ -390,6 +392,26 @@ dialog.sheet {
 }
 dialog.sheet form, dialog.sheet { display: flex; flex-direction: column; gap: 0.75rem; }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+.template-card, .template-card h2, .template-meta, .pick-hit, .pick-hit span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.template-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.template-actions .btn, .pick-hit, .card > a.btn { width: 100%; box-sizing: border-box; }
+.pick-hit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 3rem;
+}
+html, body { overflow-x: hidden; max-width: 100%; }
+.screen { max-width: 100%; }
 
 @media (max-width: 380px) {
   html[data-big="1"] { font-size: 17px; }

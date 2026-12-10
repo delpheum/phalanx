@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.6
+
+Starting a workout opens a template picker, including Empty workout. Templates can be created, renamed, edited, duplicated, and deleted. A finished workout that drifted from its template can update that template. Strong imports add a template for each workout name from the latest session, without replacing one that already exists. Templates sync in `exercise/templates.json`.
+
 ## 0.1.5
 
 Drive file requests no longer ask for `etag`. API v3 rejected that field with HTTP 400, so the first sync after an import never uploaded. Sync now stores each file's `version` and merges by id when that version changed. A saved etag from an older build is ignored.

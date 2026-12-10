@@ -1,5 +1,6 @@
 import { TIME_ZONE } from '../config.js';
 import { EXERCISES, PLAN_EXERCISES, PLAN_ID, PROFILE_ID, PROGRAM_ID, SETTINGS_ID } from './catalog.js';
+import { fullBodyTemplate } from './templates.js';
 import { addSeconds, nowIso } from './time.js';
 
 export const SEED_AT = '2026-12-09T12:00:00-05:00';
@@ -12,6 +13,7 @@ export const FILES = {
   exercises: 'exercise/exercises.json',
   programs: 'exercise/programs.json',
   plan: 'exercise/plan.json',
+  templates: 'exercise/templates.json',
   pain: 'exercise/pain.json',
   errors: 'errors/log.json',
   nutrition: 'nutrition/reserved.json',
@@ -47,6 +49,7 @@ export function defaultSettings(at = SEED_AT) {
     incompleteSets: 'ask',
     lockCompleted: false,
     confirmDeleteSet: true,
+    askUpdateTemplate: true,
     restIncrement: 30,
     restAutoStart: true,
     restVibrate: true,
@@ -179,6 +182,7 @@ export function seedDocuments(at = SEED_AT) {
       planId: PLAN_ID,
       deleted: false,
     }], at),
+    [FILES.templates]: envelope('phalanx.exercise.templates', [fullBodyTemplate(at)], at),
     [FILES.plan]: envelope('phalanx.exercise.plan', [{
       id: PLAN_ID,
       updatedAt: at,

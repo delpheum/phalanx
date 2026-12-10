@@ -2,7 +2,9 @@ import { getMeta, listDocs } from '../db.js';
 import { h } from '../dom.js';
 import { exerciseById } from '../catalog.js';
 import { getDoc } from '../db.js';
+import { askText, tell } from '../dialog.js';
 import { collectSessions, FILES } from '../model.js';
+import { saveSessionAsTemplate } from './templates.js';
 import { estimate1RM } from '../onerm.js';
 import { formatDisplayDate, formatDisplayTime, formatDuration } from '../time.js';
 import { displayUnit } from '../units.js';
@@ -44,6 +46,20 @@ export async function render(root, { navigate, params }) {
     ),
     session.sample ? h('p', { class: 'banner' }, 'Sample workout. It stays on this phone and is not copied to Google Drive.') : null,
     h('p', {}, `${done.length} sets checked.`),
+    h('button', {
+      type: 'button',
+      class: 'btn ghost',
+      onclick: async () => {
+        const typed = await askText(root, {
+          title: 'Save as template',
+          value: session.name || 'New template',
+          label: 'Template name',
+        });
+        if (typed == null) return;
+        const saved = await saveSessionAsTemplate(session, typed);
+        if (saved) await tell(root, { title: 'Template saved', text: saved.name });
+      },
+    }, 'Save as template'),
     groups.map((group) => h('section', { class: 'card' },
       h('h2', {}, group.name),
       group.notes ? h('p', { class: 'hint' }, group.notes) : null,

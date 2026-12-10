@@ -117,6 +117,7 @@ export async function render(root, { navigate }) {
     ),
     h('nav', { class: 'nav' },
       h('a', { href: '#/', 'aria-current': 'page' }, 'Workout'),
+      h('a', { href: '#/templates' }, 'Templates'),
       h('a', { href: '#/settings' }, 'Settings'),
     ),
   ));
