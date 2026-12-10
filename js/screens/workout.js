@@ -12,12 +12,11 @@ import { readSettings } from '../db.js';
 import { scheduleSync } from '../sync.js';
 import { addSeconds, nowIso } from '../time.js';
 import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
-import { saveSessionAsTemplate } from './templates.js';
+import { renderTemplatePicker, saveSessionAsTemplate } from './templates.js';
 import {
   buildEmptySession,
   buildSessionFromTemplate,
   markTemplateUsed,
-  startPickerItems,
   templateDiffers,
   templateFromWorkoutEdits,
 } from '../templates.js';
@@ -68,17 +67,26 @@ export async function render(root, { navigate, params }) {
   let pain = painDoc?.records || [];
   const logged = collectSessions(docs).filter((session) => session && !session.deleted);
   let session = findActive(logged);
+  const templateId = params?.get('template') || '';
+  const empty = params?.get('empty') === '1';
+  const pick = params?.get('pick') === '1';
+  if (pick || (!session && !templateId && !empty)) {
+    await renderTemplatePicker(root, { navigate, inProgress: Boolean(session) });
+    return;
+  }
+  if (session && (templateId || empty)) {
+    await tell(root, {
+      title: 'A workout is in progress',
+      text: 'Finish or cancel it before starting another.',
+    });
+    navigate('#/workout');
+    return;
+  }
   if (!session) {
-    const templateId = params?.get('template') || '';
-    const empty = params?.get('empty') === '1';
-    if (!templateId && !empty) {
-      await renderStartPicker(root, { navigate });
-      return;
-    }
     const templates = await readTemplateRecords();
     const template = templates.find((item) => item.id === templateId && !item.deleted);
     if (templateId && !template) {
-      await renderStartPicker(root, { navigate });
+      await renderTemplatePicker(root, { navigate });
       return;
     }
     session = template
@@ -580,21 +588,4 @@ export async function render(root, { navigate, params }) {
 
   draw();
   document.body.dataset.screen = 'workout';
-}
-
-async function renderStartPicker(root, { navigate }) {
-  const items = startPickerItems(await readTemplateRecords());
-  root.replaceChildren(h('main', { class: 'screen' },
-    h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
-      h('h1', {}, 'Start workout'),
-    ),
-    h('p', { class: 'hint' }, 'Choose a template or start with no exercises.'),
-    items.map((item) => h('button', {
-      type: 'button',
-      class: item.kind === 'empty' ? 'btn primary pick-hit' : 'btn ghost pick-hit',
-      onclick: () => navigate(item.kind === 'empty' ? '#/workout?empty=1' : `#/workout?template=${item.id}`),
-    }, h('span', {}, item.label), item.kind === 'template' ? h('small', {}, `${item.exercises} exercises`) : null)),
-    h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/templates') }, 'Manage templates'),
-  ));
 }

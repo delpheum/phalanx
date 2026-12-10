@@ -1,6 +1,6 @@
 import { exerciseById, withCatalog } from '../catalog.js';
 import { getDoc } from '../db.js';
-import { ask, reportError } from '../dialog.js';
+import { ask, askText, chooseAction, reportError, tell } from '../dialog.js';
 import { field, h } from '../dom.js';
 import { openExercisePicker } from '../exercise-pick.js';
 import { FILES } from '../model.js';
@@ -23,67 +23,152 @@ function restLabel(seconds) {
   return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
 }
 
+export const PICKER_HASH = '#/workout?pick=1';
+
+export function templatesRedirect(params) {
+  return params?.get('id') ? '' : PICKER_HASH;
+}
+
 export async function render(root, { navigate, params }) {
-  const id = params?.get('id') || '';
+  const redirect = templatesRedirect(params);
+  if (redirect) {
+    navigate(redirect);
+    return;
+  }
+  const id = params.get('id');
   const records = await readTemplateRecords();
   const exerciseDoc = await getDoc(FILES.exercises);
   const exercises = withCatalog(exerciseDoc?.records || []);
   const names = exerciseById(exercises);
-  if (id) {
-    const template = records.find((item) => item.id === id && !item.deleted);
-    if (!template) {
-      navigate('#/templates');
-      return;
-    }
-    renderEditor(root, { navigate, records, template, exercises, names });
+  const template = records.find((item) => item.id === id && !item.deleted);
+  if (!template) {
+    navigate(PICKER_HASH);
     return;
   }
-  const cards = sortedTemplates(records);
+  renderEditor(root, { navigate, records, template, exercises, names });
+}
+
+export async function renderTemplatePicker(root, { navigate, inProgress = false }) {
+  const records = await readTemplateRecords();
+  const exerciseDoc = await getDoc(FILES.exercises);
+  const names = exerciseById(withCatalog(exerciseDoc?.records || []));
+  const templates = sortedTemplates(records);
+
+  async function refresh() {
+    await renderTemplatePicker(root, { navigate, inProgress });
+  }
+
+  async function blocked() {
+    await tell(root, {
+      title: 'A workout is in progress',
+      text: 'Finish or cancel it before starting another.',
+    });
+  }
+
+  async function openMenu(template) {
+    const action = await chooseAction(root, {
+      title: template.name,
+      text: 'Edit, rename, duplicate, or delete this template.',
+      actions: [
+        { id: 'edit', label: 'Edit', primary: true },
+        { id: 'rename', label: 'Rename' },
+        { id: 'duplicate', label: 'Duplicate' },
+        { id: 'delete', label: 'Delete' },
+      ],
+    });
+    if (action === 'edit') {
+      navigate(`#/templates?id=${template.id}`);
+      return;
+    }
+    if (action === 'rename') {
+      const typed = await askText(root, {
+        title: 'Rename template',
+        value: template.name,
+        label: 'Name',
+        confirmLabel: 'Rename',
+      });
+      if (typed == null) return;
+      const next = renameTemplate(template, typed);
+      await saveTemplateRecords(records.map((item) => (item.id === next.id ? next : item)));
+      await refresh();
+      return;
+    }
+    if (action === 'duplicate') {
+      const copy = duplicateTemplate(template, () => crypto.randomUUID());
+      await saveTemplateRecords(records.concat(copy));
+      await refresh();
+      return;
+    }
+    if (action === 'delete') {
+      const yes = await ask(root, {
+        title: `Delete ${template.name}?`,
+        text: 'The template is removed. Workouts you already logged stay.',
+        confirmLabel: 'Delete template',
+        danger: true,
+      });
+      if (!yes) return;
+      const next = deleteTemplate(template);
+      await saveTemplateRecords(records.map((item) => (item.id === next.id ? next : item)));
+      await refresh();
+    }
+  }
+
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
-      h('h1', {}, 'Templates'),
+      h('h1', {}, 'Start workout'),
     ),
+    h('p', { class: 'hint' }, 'Choose a template or start with no exercises.'),
     h('button', {
       type: 'button',
       class: 'btn primary',
+      onclick: async () => {
+        if (inProgress) {
+          await blocked();
+          return;
+        }
+        navigate('#/workout?empty=1');
+      },
+    }, 'Empty workout'),
+    h('button', {
+      type: 'button',
+      class: 'btn ghost',
       onclick: async () => {
         const template = createTemplate({ uuid: () => crypto.randomUUID() });
         await saveTemplateRecords(records.concat(template));
         navigate(`#/templates?id=${template.id}`);
       },
     }, 'New template'),
-    cards.length ? cards.map((template) => card(template, names, navigate, records)) : h('p', { class: 'hint' }, 'No templates yet.'),
-    h('nav', { class: 'nav' },
-      h('a', { href: '#/' }, 'Workout'),
-      h('a', { href: '#/templates', 'aria-current': 'page' }, 'Templates'),
-      h('a', { href: '#/settings' }, 'Settings'),
-    ),
+    templates.map((template) => {
+      const list = exerciseSummary(template, (exerciseId) => names.get(exerciseId)?.name).slice(0, 4);
+      const extra = (template.exercises || []).length - list.length;
+      return h('section', { class: 'card template-card' },
+        h('h2', {}, template.name),
+        h('p', { class: 'hint' }, `${(template.exercises || []).length} exercises`),
+        h('p', { class: 'template-meta' }, list.join(' · ') + (extra > 0 ? ` · +${extra}` : '')),
+        h('p', { class: 'hint' }, template.lastUsedAt ? `Last used ${formatDisplayDate(template.lastUsedAt)}` : 'Not used yet'),
+        h('div', { class: 'template-row-actions' },
+          h('button', {
+            type: 'button',
+            class: 'btn primary start',
+            onclick: async () => {
+              if (inProgress) {
+                await blocked();
+                return;
+              }
+              navigate(`#/workout?template=${template.id}`);
+            },
+          }, 'Start'),
+          h('button', {
+            type: 'button',
+            class: 'btn ghost template-menu',
+            'aria-label': `Actions for ${template.name}`,
+            onclick: () => openMenu(template),
+          }, 'More'),
+        ),
+      );
+    }),
   ));
-}
-
-function card(template, names, navigate, records) {
-  const list = exerciseSummary(template, (exerciseId) => names.get(exerciseId)?.name).slice(0, 4);
-  const extra = (template.exercises || []).length - list.length;
-  return h('section', { class: 'card template-card' },
-    h('h2', {}, template.name),
-    h('p', { class: 'hint' }, `${(template.exercises || []).length} exercises`),
-    h('p', { class: 'template-meta' }, list.join(' · ') + (extra > 0 ? ` · +${extra}` : '')),
-    h('p', { class: 'hint' }, template.lastUsedAt ? `Last used ${formatDisplayDate(template.lastUsedAt)}` : 'Not used yet'),
-    h('div', { class: 'template-actions' },
-      h('button', { type: 'button', class: 'btn primary', onclick: () => navigate(`#/workout?template=${template.id}`) }, 'Start'),
-      h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate(`#/templates?id=${template.id}`) }, 'Edit'),
-      h('button', {
-        type: 'button',
-        class: 'btn ghost',
-        onclick: async () => {
-          const copy = duplicateTemplate(template, () => crypto.randomUUID());
-          await saveTemplateRecords(records.concat(copy));
-          navigate(`#/templates?id=${copy.id}`);
-        },
-      }, 'Duplicate'),
-    ),
-  );
 }
 
 function renderEditor(root, { navigate, records, template, exercises, names }) {
@@ -199,7 +284,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
   drawRows();
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/templates') }, 'Back'),
+      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate(PICKER_HASH) }, 'Back'),
       h('h1', {}, 'Edit template'),
     ),
     field('Name', nameInput),
@@ -211,6 +296,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
         nameInput.value = current.name;
       },
     }, 'Rename'),
+    h('button', { type: 'button', class: 'btn primary', onclick: () => navigate(PICKER_HASH) }, 'Done'),
     list,
     h('button', {
       type: 'button',
@@ -247,7 +333,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
         });
         if (!yes) return;
         await persist(deleteTemplate(current));
-        navigate('#/templates');
+        navigate(PICKER_HASH);
       },
     }, 'Delete template'),
     h('p', { class: 'hint' }, templateName(current.name)),

@@ -14,6 +14,7 @@ import { applySettings, downloadBlob } from '../prefs.js';
 import { parseStrongCsv } from '../strong-csv.js';
 import {
   backupNow,
+  clearOwnerOnSignOut,
   buildExportCsv,
   deleteAllData,
   flush,
@@ -258,7 +259,11 @@ function setImportNote(note, text, tone) {
 
 export async function render(root, { navigate }) {
   current = await readSettings();
-  const [profileDoc, docs] = await Promise.all([getDoc(FILES.profile), listDocs()]);
+  const [profileDoc, docs, owner] = await Promise.all([
+    getDoc(FILES.profile),
+    listDocs(),
+    getMeta('dataOwner'),
+  ]);
   let profile = profileDoc?.records?.find((record) => record && !record.deleted) || {};
   const loggedCount = collectSessions(docs).filter((session) => session && !session.deleted && !session.sample && session.endedAt).length;
   async function saveProfile(partial) {
@@ -376,7 +381,6 @@ export async function render(root, { navigate }) {
         checked: current.askUpdateTemplate !== false,
         onChange: (askUpdateTemplate) => save({ askUpdateTemplate }),
       }),
-      h('a', { class: 'btn ghost', href: '#/templates' }, 'Workout templates'),
       field('Bar weight (lb)', bar),
       field('Plates on hand (lb)', plates),
       field('Smallest jump (lb)', jump),
@@ -512,7 +516,9 @@ export async function render(root, { navigate }) {
       h('button', { type: 'button', class: 'btn ghost', onclick: () => showBackups(dataBox, message) }, 'Restore a backup'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => showRevisions(dataBox, message) }, 'Earlier Drive version'),
       dataBox,
-      h('p', {}, getToken() ? 'Signed in to Google.' : 'Not signed in. Workouts stay on this phone until you sign in.'),
+      h('p', {}, getToken()
+        ? `Signed in as ${owner?.email || 'your Google account'}.`
+        : 'Not signed in. Workouts stay on this phone until you sign in.'),
       getToken()
         ? h('button', { type: 'button', class: 'btn danger', onclick: () => signOut(root, navigate) }, 'Sign out')
         : h('button', { type: 'button', class: 'btn ghost', onclick: () => doSignIn(message, root, navigate) }, 'Sign in with Google'),
@@ -841,6 +847,7 @@ async function signOut(root, navigate) {
   });
   if (!yes) return;
   try {
+    await clearOwnerOnSignOut();
     await revokeToken();
     await clearAll();
     resetDriveCache();

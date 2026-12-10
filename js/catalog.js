@@ -29,6 +29,12 @@ export const ID = {
   legExt: '07272baf-1f71-5428-8d59-d7889221a867',
   crunch: '344b6ffd-500a-5dfa-a8dd-e53dc1eb10dd',
   pushup: 'b6f7f750-6c16-503c-9777-bad1281fd356',
+  bwSquat: '49e5db1e-5840-5079-8bc9-6f24dcdfdb20',
+  reverseLunge: '6d3d9d4a-05b8-50ab-a13d-6b2c029cc897',
+  pikePushup: '9223b1f6-bfc1-5d7d-a377-f2b80fdad04c',
+  gluteBridge: 'ac71f40d-6866-5283-97e8-e4d5dd74b98d',
+  superman: 'b6186eb2-7724-552c-87e0-da93ec862f65',
+  deadBug: 'e72c0a32-4a38-5f18-b54e-84507ffd2dea',
   treadmill: '5f998cec-630f-57a4-ae85-dfcd8d6f8db0',
   run: '73dcf66f-4a62-579d-a370-fd04131af72c',
   bike: '36e20522-9b54-59fb-8011-94dedaed18b0',
@@ -52,6 +58,7 @@ function ex(id, name, aliases, fields) {
     type: fields.type || 'weights',
     muscles: fields.muscles,
     swapGroup: fields.swapGroup,
+    category: fields.category || '',
     deleted: false,
   };
 }
@@ -88,6 +95,10 @@ const BASE_EXERCISES = [
   ex(ID.bike, 'Stationary Bike', ['Bike', 'Cycling (Indoor)', 'Exercise Bike'], { equipment: 'machine', type: 'cardio', muscles: ['legs'], swapGroup: 'bike' }),
   ex(ID.rower, 'Rowing Machine', ['Rowing', 'Rower', 'Indoor Row'], { equipment: 'machine', type: 'cardio', muscles: ['back', 'legs'], swapGroup: 'row-cardio' }),
   ex(ID.stairs, 'Stair Climber', ['Stair Climber (Machine)', 'Stairmaster'], { equipment: 'machine', type: 'cardio', muscles: ['legs'], swapGroup: 'stairs' }),
+  ex(ID.reverseLunge, 'Reverse Lunge', ['Reverse Lunge (Bodyweight)'], { equipment: 'bodyweight', type: 'bodyweight', muscles: ['quads', 'glutes'], swapGroup: 'lunge', category: 'Legs' }),
+  ex(ID.pikePushup, 'Pike Push-Up', ['Pike Push Up', 'Pike Push Up (Bodyweight)'], { equipment: 'bodyweight', type: 'bodyweight', muscles: ['shoulders'], swapGroup: 'v-press', category: 'Shoulders' }),
+  ex(ID.gluteBridge, 'Glute Bridge', ['Glute Bridge (Bodyweight)'], { equipment: 'bodyweight', type: 'bodyweight', muscles: ['glutes'], swapGroup: 'bridge', category: 'Legs' }),
+  ex(ID.deadBug, 'Dead Bug', ['Dead Bug (Bodyweight)'], { equipment: 'bodyweight', type: 'bodyweight', muscles: ['abs'], swapGroup: 'core', category: 'Core' }),
 ];
 
 /** Strong, Hevy, and other spellings live in data/aliases.json so a rename is one line. */

@@ -1,7 +1,7 @@
 import { bootAuth, onAuth } from './auth.js';
 import { openDb, readSettings, seedIfEmpty, setMeta } from './db.js';
 import { runAliasMigration } from './migrate.js';
-import { ensureStarterTemplates } from './template-store.js';
+import { ensureHomeWorkout, ensureStarterTemplates } from './template-store.js';
 import { reportError } from './dialog.js';
 import { applySettings } from './prefs.js';
 import { paintStatus, scheduleSync } from './sync.js';
@@ -116,7 +116,10 @@ async function start() {
     await seedIfEmpty({ sample: true });
     await runAliasMigration().catch(() => {});
     const added = await ensureStarterTemplates({ once: true }).catch(() => []);
-    if (added?.length) await setMeta('flash', `Templates added: ${added.join(', ')}`);
+    const homeWorkout = await ensureHomeWorkout().catch(() => null);
+    const names = [...(added || [])];
+    if (homeWorkout?.name) names.push(homeWorkout.name);
+    if (names.length) await setMeta('flash', `Templates added: ${names.join(', ')}`);
     applySettings(await readSettings());
   } catch {
     const title = document.createElement('h1');

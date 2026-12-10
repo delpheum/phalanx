@@ -1,7 +1,9 @@
-import { EXERCISES, PLAN_EXERCISES } from './catalog.js';
+import { EXERCISES, ID, PLAN_EXERCISES } from './catalog.js';
 import { nowIso } from './time.js';
 
 export const FULL_BODY_TEMPLATE_ID = 'c0ffee00-0000-4000-8000-0000000000fb';
+export const HOME_WORKOUT_TEMPLATE_ID = 'f7125297-f32a-5af3-8779-5710a3c6bd82';
+export const HOME_WORKOUT_NAME = 'Home Workout';
 export const TEMPLATES_FORMAT = 'phalanx.exercise.templates';
 
 export function templateName(value) {
@@ -48,6 +50,51 @@ export function fullBodyTemplate(at = new Date()) {
       notes: '',
     })),
   };
+}
+
+const HOME_MOVES = [
+  { exerciseId: ID.bwSquat, sets: 3, targetReps: 15, restSec: 90, notes: '15-20 reps' },
+  { exerciseId: ID.pushup, sets: 3, targetReps: 8, restSec: 90, notes: '8-12 reps. Incline on a counter if needed' },
+  { exerciseId: ID.reverseLunge, sets: 3, targetReps: 10, restSec: 90, notes: '10 reps per leg' },
+  { exerciseId: ID.pikePushup, sets: 3, targetReps: 6, restSec: 90, notes: '6-10 reps' },
+  { exerciseId: ID.gluteBridge, sets: 3, targetReps: 15, restSec: 60, notes: 'Progress to single-leg' },
+  { exerciseId: ID.superman, sets: 3, targetReps: 12, restSec: 60, notes: '' },
+  { exerciseId: ID.deadBug, sets: 3, targetReps: 10, restSec: 60, notes: '10 reps per side' },
+];
+
+export function homeWorkoutTemplate(at = new Date()) {
+  return {
+    id: HOME_WORKOUT_TEMPLATE_ID,
+    updatedAt: stamp(at),
+    name: HOME_WORKOUT_NAME,
+    notes: '',
+    source: 'seed',
+    sourceName: HOME_WORKOUT_NAME,
+    edited: false,
+    generated: true,
+    lastUsedAt: null,
+    deleted: false,
+    exercises: HOME_MOVES.map((item) => ({
+      exerciseId: item.exerciseId,
+      sets: item.sets,
+      targetWeight: null,
+      targetReps: item.targetReps,
+      unit: 'lb',
+      restSec: item.restSec,
+      notes: item.notes,
+    })),
+  };
+}
+
+export function planHomeWorkoutSeed(existing = [], { seeded = false } = {}) {
+  if (seeded) return { records: existing, added: null };
+  const blocked = (existing || []).some((template) => template && (
+    template.id === HOME_WORKOUT_TEMPLATE_ID
+    || (!template.deleted && sameTemplateName(template.name, HOME_WORKOUT_NAME))
+  ));
+  if (blocked) return { records: existing, added: null };
+  const template = homeWorkoutTemplate();
+  return { records: [...(existing || []), template], added: template };
 }
 
 export function createTemplate({ name = 'New template', exercises = [], uuid, at = new Date(), source = 'user', sourceName = '' } = {}) {

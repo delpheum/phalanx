@@ -41,6 +41,26 @@ test('an empty row logs the target and a typed weight overrides it', () => {
   assert.equal(metric.set.reps, 6);
 });
 
+test('a bodyweight set can be logged with a blank weight or zero', () => {
+  const set = {
+    id: 'bw',
+    targetWeight: null,
+    targetReps: 15,
+    weight: null,
+    reps: null,
+    weightUnit: 'lb',
+    completedAt: null,
+  };
+  const blank = resolveCheck({ set, weightText: '', repsText: '', displayUnit: 'lb', at: new Date('2026-12-09T12:00:00Z') });
+  assert.equal(blank.ok, true);
+  assert.equal(blank.set.weight, null);
+  assert.equal(blank.set.reps, 15);
+  const zero = resolveCheck({ set, weightText: '0', repsText: '15', displayUnit: 'lb', at: new Date('2026-12-09T12:00:00Z') });
+  assert.equal(zero.ok, true);
+  assert.equal(zero.set.weight, 0);
+  assert.equal(zero.set.reps, 15);
+});
+
 test('checking a converted display does not rewrite the stored pounds', () => {
   const set = { targetWeight: 95, targetReps: 5, weight: 95, reps: 5, weightUnit: 'lb' };
   const shown = formatPrevious(set, 'kg').split('×')[0];

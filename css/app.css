@@ -403,10 +403,17 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.55); }
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.template-actions {
+.template-actions, .template-row-actions {
   display: flex;
-  flex-direction: column;
   gap: 0.45rem;
+}
+.template-actions { flex-direction: column; }
+.template-row-actions { align-items: stretch; }
+.template-row-actions .start { flex: 1 1 auto; min-width: 0; }
+.template-menu {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
 }
 .template-actions .btn, .pick-hit, .card > a.btn { width: 100%; box-sizing: border-box; }
 .pick-hit {

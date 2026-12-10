@@ -1569,7 +1569,9 @@
       "Squat (Bodyweight)"
     ],
     "hevy": [],
-    "other": []
+    "other": [
+      "Bodyweight Squat"
+    ]
   },
   "06e73326-73b8-5302-bf02-e3f13d9b9902": {
     "strong": [
@@ -1857,5 +1859,41 @@
     ],
     "hevy": [],
     "other": []
+  },
+  "6d3d9d4a-05b8-50ab-a13d-6b2c029cc897": {
+    "strong": [],
+    "hevy": [],
+    "other": [
+      "Reverse Lunge",
+      "Reverse Lunge (Bodyweight)"
+    ]
+  },
+  "9223b1f6-bfc1-5d7d-a377-f2b80fdad04c": {
+    "strong": [
+      "Pike Push Up"
+    ],
+    "hevy": [],
+    "other": [
+      "Pike Push-Up",
+      "Pike Push Up (Bodyweight)"
+    ]
+  },
+  "ac71f40d-6866-5283-97e8-e4d5dd74b98d": {
+    "strong": [
+      "Glute Bridge"
+    ],
+    "hevy": [],
+    "other": [
+      "Glute Bridge (Bodyweight)"
+    ]
+  },
+  "e72c0a32-4a38-5f18-b54e-84507ffd2dea": {
+    "strong": [
+      "Dead Bug"
+    ],
+    "hevy": [],
+    "other": [
+      "Dead Bug (Bodyweight)"
+    ]
   }
 }

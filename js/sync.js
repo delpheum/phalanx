@@ -1,6 +1,7 @@
 import { exerciseById } from './catalog.js';
 import { chooseAction } from './dialog.js';
-import { getToken, signIn, silentRenew } from './auth.js';
+import { beginSync, forgetOwner, presentMismatch } from './account.js';
+import { getToken, revokeToken, signIn, silentRenew, takeForeignBlock } from './auth.js';
 import { fileMarker, storedDriveMarker } from './drive-fields.js';
 import { explainSyncFailure, retryTransient } from './sync-error.js';
 import { formatDisplayDate, formatDisplayTime, nowIso, stampCompact, weekStartKey } from './time.js';
@@ -192,6 +193,7 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
     if (!(await pendingSync())) return false;
     const renewed = await silentRenew().catch(() => false);
     if (!renewed || !getToken()) {
+      if (takeForeignBlock()) return false;
       if (promptSignIn || !offeredSignIn) {
         offeredSignIn = true;
         return askToSignIn();
@@ -207,6 +209,14 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
       const error = new Error('Google sign-in is missing.');
       error.status = 401;
       error.reason = 'authError';
+      throw error;
+    }
+    const gate = await beginSync(token);
+    if (!gate.upload) {
+      const error = new Error('This Google account cannot sync this phone.');
+      error.code = 'account-mismatch';
+      error.owner = gate.owner;
+      if (gate.revoke) await revokeToken();
       throw error;
     }
     await pull(token);
@@ -240,6 +250,17 @@ export async function flush({ renew = true, promptSignIn = false } = {}) {
     ok = true;
   } catch (error) {
     if (mine !== runToken) return false;
+    if (error?.code === 'account-mismatch') {
+      const choice = await presentMismatch(error.owner);
+      if (choice === 'sign-in') {
+        const signedIn = await signIn().catch(() => false);
+        if (signedIn) {
+          flushing = null;
+          return flush({ renew: false, promptSignIn });
+        }
+      }
+      return false;
+    }
     if (error?.status === 401 && renew) {
       const renewed = await silentRenew().catch(() => false);
       if (renewed) {
@@ -371,6 +392,10 @@ export async function restoreRevision(key, revisionId) {
   const merged = local ? mergeDocs(local, remote).doc : remote;
   await putDoc(key, merged, { dirty: true, enqueue: true });
   await flush();
+}
+
+export async function clearOwnerOnSignOut() {
+  await forgetOwner();
 }
 
 export async function deleteAllData() {

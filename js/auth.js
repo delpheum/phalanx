@@ -1,10 +1,12 @@
 import { DRIVE_SCOPE, GOOGLE_CLIENT_ID } from '../config.js';
+import { beginSync, clearSessionAccount, forgetOwner, presentMismatch } from './account.js';
 import { getMeta, setMeta } from './db.js';
 
 let token = '';
 let expiresAt = 0;
 let client = null;
 let renewTimer = 0;
+let foreignBlock = null;
 const listeners = new Set();
 
 function emit() {
@@ -57,7 +59,6 @@ function requestToken(prompt) {
       token = response.access_token;
       expiresAt = Date.now() + (Number(response.expires_in) || 3600) * 1000;
       armRenew();
-      emit();
       resolve(true);
     };
     current.error_callback = () => resolve(false);
@@ -75,11 +76,37 @@ function armRenew() {
   }, wait);
 }
 
+export function takeForeignBlock() {
+  const owner = foreignBlock;
+  foreignBlock = null;
+  return owner;
+}
+
+async function acceptToken() {
+  const current = getToken();
+  if (!current) return false;
+  const gate = await beginSync(current);
+  if (!gate.upload) {
+    await revokeToken();
+    if (gate.revoke) {
+      foreignBlock = gate.owner;
+      const choice = await presentMismatch(gate.owner);
+      foreignBlock = null;
+      if (choice === 'sign-in') return signIn();
+    }
+    return false;
+  }
+  emit();
+  return true;
+}
+
 export async function signIn() {
   await loadScript();
   const ok = await requestToken('select_account');
-  if (ok) await setMeta('googleSeen', true);
-  return ok;
+  if (!ok) return false;
+  const accepted = await acceptToken();
+  if (accepted) await setMeta('googleSeen', true);
+  return accepted;
 }
 
 export async function silentRenew() {
@@ -89,7 +116,9 @@ export async function silentRenew() {
   } catch {
     return false;
   }
-  return requestToken('');
+  const ok = await requestToken('');
+  if (!ok) return false;
+  return acceptToken();
 }
 
 export async function bootAuth() {
@@ -104,6 +133,7 @@ export async function revokeToken() {
   expiresAt = 0;
   clearTimeout(renewTimer);
   client = null;
+  clearSessionAccount();
   if (current && window.google?.accounts?.oauth2?.revoke) {
     await new Promise((resolve) => {
       try {

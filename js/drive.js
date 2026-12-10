@@ -64,6 +64,14 @@ async function api(token, url, options = {}) {
   }
 }
 
+export const ABOUT_USER_FIELDS = 'user(permissionId,emailAddress)';
+
+export async function driveUser(token) {
+  const params = new URLSearchParams({ fields: ABOUT_USER_FIELDS });
+  const body = await driveJson(token, `https://www.googleapis.com/drive/v3/about?${params}`);
+  return body?.user || {};
+}
+
 async function driveJson(token, url, options) {
   const response = await api(token, url, options);
   if (response.status === 204) return null;

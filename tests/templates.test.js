@@ -9,6 +9,7 @@ import { envelope, FILES, seedDocuments, defaultSettings } from '../js/model.js'
 import { matchExercise } from '../js/names.js';
 import { parseStrongCsv } from '../js/strong-csv.js';
 import { isLiveKey } from '../js/sync.js';
+import { templatesRedirect } from '../js/screens/templates.js';
 import {
   EMPTY_WORKOUT_LABEL,
   buildSessionFromTemplate,
@@ -62,7 +63,25 @@ test('the start picker lists templates and an empty workout', () => {
   assert.equal(visibleTemplates([hidden]).length, 0);
   const workout = readFileSync(new URL('../js/screens/workout.js', import.meta.url), 'utf8');
   const settings = readFileSync(new URL('../js/screens/settings.js', import.meta.url), 'utf8');
-  assert.match(workout, /startPickerItems/);
+  const home = readFileSync(new URL('../js/screens/home.js', import.meta.url), 'utf8');
+  const picker = readFileSync(new URL('../js/screens/templates.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  assert.match(workout, /renderTemplatePicker/);
+  assert.match(picker, /Empty workout/);
+  assert.match(picker, /New template/);
+  assert.match(picker, /'Edit'/);
+  assert.match(picker, /'Rename'/);
+  assert.match(picker, /'Duplicate'/);
+  assert.match(picker, /'Delete'/);
+  assert.match(picker, /template-menu/);
+  assert.match(css, /\.template-menu\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.template-menu\s*\{[^}]*min-width:\s*44px/);
+  assert.equal(templatesRedirect(new URLSearchParams('')), '#/workout?pick=1');
+  assert.equal(templatesRedirect(new URLSearchParams('id=abc')), '');
+  assert.doesNotMatch(home, /#\/templates|'Templates'/);
+  assert.doesNotMatch(settings, /#\/templates/);
+  assert.match(home, /'Workout'/);
+  assert.match(home, /'Settings'/);
   assert.match(workout, /Save as template/);
   assert.match(workout, /Update template/);
   assert.match(workout, /Keep template as is/);

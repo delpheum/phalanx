@@ -6,11 +6,13 @@ import {
   FULL_BODY_TEMPLATE_ID,
   TEMPLATES_FORMAT,
   fullBodyTemplate,
+  planHomeWorkoutSeed,
   sameTemplateName,
   starterTemplates,
 } from './templates.js';
 
 export const TEMPLATE_STARTERS = '0.1.6';
+export const HOME_WORKOUT_SEED = '0.1.10';
 
 export async function readTemplateRecords() {
   const doc = await getDoc(FILES.templates);
@@ -44,4 +46,13 @@ export async function ensureStarterTemplates({ once = false } = {}) {
   if (added.length) await saveTemplateRecords(records);
   if (once) await setMeta('templateStarters', TEMPLATE_STARTERS);
   return added.map((template) => template.name);
+}
+
+export async function ensureHomeWorkout() {
+  const seeded = (await getMeta('homeWorkoutSeed')) === HOME_WORKOUT_SEED;
+  const existing = seeded ? [] : await readTemplateRecords();
+  const plan = planHomeWorkoutSeed(existing, { seeded });
+  if (plan.added) await saveTemplateRecords(plan.records);
+  if (!seeded) await setMeta('homeWorkoutSeed', HOME_WORKOUT_SEED);
+  return plan.added;
 }
