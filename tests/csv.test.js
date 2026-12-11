@@ -41,6 +41,53 @@ function comparable(sessions) {
   }));
 }
 
+test('text fields that look like formulas are quoted with a leading apostrophe, and a negative weight stays numeric', () => {
+  const startedAt = '2026-12-07T06:10:00-05:00';
+  const set = (extra) => ({
+    setKind: 'work',
+    setNumber: 1,
+    weight: 100,
+    reps: 5,
+    completedAt: startedAt,
+    strongName: 'Bench Press',
+    notes: '',
+    ...extra,
+  });
+  const session = (name, notes, sets) => ({
+    name,
+    notes,
+    startedAt,
+    endedAt: '2026-12-07T07:00:00-05:00',
+    sample: false,
+    sets,
+  });
+  const csv = sessionsToStrongCsv([
+    session('=Squat day', 'normal note', [set({ weight: -45, reps: 8 })]),
+    session('Push', '', [set({ strongName: '+Pull-up' })]),
+    session('Push', '', [set({ strongName: '-Assisted dip' })]),
+    session('Push', '', [set({ strongName: '@Curl' })]),
+    session('Push', '', [set({ notes: '\tform cue' })]),
+    session('Push', '', [set({ notes: '\rnext line' })]),
+    session('Normal day', 'easy', [set({ strongName: 'Bench Press', notes: 'smooth' })]),
+  ]);
+  const rows = csv.trim().split('\r\n').slice(1).map((row) => row.split(','));
+  assert.equal(rows[0][1], "'=Squat day");
+  assert.equal(rows[0][3], 'Bench Press');
+  assert.equal(rows[0][5], '-45');
+  assert.equal(rows[0][6], '8');
+  assert.equal(rows[0][10], 'normal note');
+  assert.equal(rows[1][3], "'+Pull-up");
+  assert.equal(rows[2][3], "'-Assisted dip");
+  assert.equal(rows[3][3], "'@Curl");
+  assert.equal(rows[4][9], "'\tform cue");
+  assert.equal(rows[5][9], `"'\rnext line"`);
+  assert.equal(rows[6][1], 'Normal day');
+  assert.equal(rows[6][3], 'Bench Press');
+  assert.equal(rows[6][9], 'smooth');
+  assert.equal(rows[6][10], 'easy');
+  assert.equal(rows[6][5], '100');
+});
+
 test('export header is the Strong column list, in order', async () => {
   const csv = sessionsToStrongCsv([]);
   assert.equal(csv.split('\r\n')[0], STRONG_HEADER.join(','));

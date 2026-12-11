@@ -219,6 +219,14 @@ function kindFromLabel(label) {
   return 'work';
 }
 
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/** Stop a spreadsheet from treating a text cell as a formula. Numbers are not passed here. */
+export function guardCsvText(value) {
+  const text = value == null ? '' : String(value);
+  return FORMULA_START.test(text) ? `'${text}` : text;
+}
+
 function escapeField(value, delimiter) {
   const text = value == null ? '' : String(value);
   if (text.includes('"') || text.includes('\n') || text.includes('\r') || text.includes(delimiter)) {
@@ -416,16 +424,16 @@ export function sessionsToStrongCsv(sessions, options = {}) {
     for (const set of sets) {
       const cells = [
         formatStrongStamp(started),
-        session.name || 'Workout',
+        guardCsvText(session.name || 'Workout'),
         formatDuration(durationSec),
-        nameForSet(set, session),
+        guardCsvText(nameForSet(set, session)),
         setOrderForExport(set),
         formatPlainNumber(set.weight),
         formatPlainNumber(set.reps),
         formatPlainNumber(set.distance),
         formatPlainNumber(set.seconds),
-        set.notes || '',
-        session.notes || '',
+        guardCsvText(set.notes || ''),
+        guardCsvText(session.notes || ''),
         formatPlainNumber(set.rpe),
       ];
       lines.push(cells.map((cell) => escapeField(cell, ',')).join(','));
