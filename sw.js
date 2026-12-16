@@ -5,7 +5,7 @@ import { precacheFiles, reloadRequest } from './js/precache.js';
 // The name is compared for equality. "0.1.21" is not ordered against "0.1.20".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
-// Paths are relative to this file. On Pages that directory is /phalanx/, not the domain root.
+// Paths are relative to this file. That directory is /phalanx/ on GitHub Pages and / on delpheum-phalanx.pages.dev.
 const FILES = [
   './',
   './index.html',
