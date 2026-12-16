@@ -37,11 +37,21 @@ Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come 
 
 The public site is https://delpheum.github.io/phalanx/ from `main` at the repository root. The source has no tokens, no API secret, and no personal workout data. There is no license file; do not add one.
 
-Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/phalanx/` on Pages, `/` on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
+Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/phalanx/` on GitHub Pages, `/` on phalanx.pages.dev and on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
 
 Google sign-in uses the token client. Set the OAuth client’s authorized JavaScript origin to `https://delpheum.github.io`. Do not put `/phalanx` on that origin. The flow does not redirect; if the console still requires a redirect URI, use `https://delpheum.github.io` as well. For local runs, add `http://127.0.0.1:8080` and `http://localhost:8080` next to that origin.
 
 An empty `.nojekyll` file is in the root so Pages does not run Jekyll. Open the Pages URL once while online so the service worker can store the app. After that it opens offline.
+
+## Deploy to Cloudflare Pages
+
+GitHub Pages stays the live site. The same workflow uploads this directory to the Cloudflare Pages project `phalanx` when both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets. If either secret is missing, that job is skipped. The GitHub Pages job is unchanged.
+
+A pull request deploys a preview with `--branch` set to the head branch. A push to `main` deploys production with `--branch=main`. Production is https://phalanx.pages.dev. Each preview branch also has a stable alias, `https://<branch>.phalanx.pages.dev`, with the branch lowercased and every other character turned into a hyphen. The per-deployment `https://<hash>.phalanx.pages.dev` address changes on every upload.
+
+Relative URLs are unchanged, so the app is at `/` on `phalanx.pages.dev` and at `/phalanx/` on GitHub Pages. `BASE_PATH` stays empty.
+
+Sign-in on the new host needs extra authorized JavaScript origins on the existing OAuth client. Add `https://phalanx.pages.dev` for production. A preview can sign in only after that branch’s alias origin is added too. Origins cannot include a path or a wildcard, and the hash host is not stable. Leave `https://delpheum.github.io` in place. The client id and the sign-in code are unchanged. If the console still requires a redirect URI, use the same origin.
 
 ## Data files
 
