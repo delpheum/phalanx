@@ -128,16 +128,20 @@ jobs:
               process.exit(1);
             }
             const projects = JSON.parse(raw.slice(start, end + 1));
-            const names = projects.map((project) => project["Project Name"] || project.name).filter(Boolean);
-            console.log(`Pages projects: ${names.join(", ") || "(none)"}`);
-            if (!names.includes("phalanx")) process.exit(42);
+            const rows = projects.map((project) => ({
+              name: project["Project Name"] || project.name,
+              domains: project["Project Domains"] || "",
+            })).filter((project) => project.name);
+            for (const project of rows) console.log(`Pages project ${project.name}: ${project.domains}`);
+            if (!rows.length) console.log("Pages projects: (none)");
+            if (!rows.some((project) => project.name === "delpheum-phalanx")) process.exit(42);
           '
           status=$?
           set -e
           if [ "$status" -eq 0 ]; then
-            echo "Pages project phalanx already exists."
+            echo "Pages project delpheum-phalanx already exists."
           elif [ "$status" -eq 42 ]; then
-            npx wrangler pages project create phalanx --production-branch=main
+            npx wrangler pages project create delpheum-phalanx --production-branch=main
           else
             exit "$status"
           fi
@@ -148,11 +152,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_BRANCH: ${{ github.head_ref }}
           PAGES_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx wrangler pages deploy . --project-name=phalanx --branch="$PAGES_BRANCH" --commit-hash="$PAGES_SHA"
+        run: npx wrangler pages deploy . --project-name=delpheum-phalanx --branch="$PAGES_BRANCH" --commit-hash="$PAGES_SHA"
       - name: Deploy production
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_SHA: ${{ github.sha }}
-        run: npx wrangler pages deploy . --project-name=phalanx --branch=main --commit-hash="$PAGES_SHA"
+        run: npx wrangler pages deploy . --project-name=delpheum-phalanx --branch=main --commit-hash="$PAGES_SHA"

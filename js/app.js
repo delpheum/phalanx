@@ -71,7 +71,7 @@ async function show() {
   paintStatus();
 }
 
-/** Keep the current directory (/phalanx/ on GitHub Pages, / on phalanx.pages.dev and locally). A leading slash would jump to the domain root. */
+/** Keep the current directory (/phalanx/ on GitHub Pages, / on delpheum-phalanx.pages.dev and locally). A leading slash would jump to the domain root. */
 function atHash(hash) {
   const url = new URL(location.href);
   url.hash = hash.startsWith('#') ? hash : `#${hash}`;

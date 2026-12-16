@@ -15,7 +15,7 @@ export function isCurrentAppCache(key) {
 /**
  * Leave this empty. Asset URLs are relative, so the same files work at
  * http://127.0.0.1:8080/, at https://delpheum.github.io/phalanx/, and at
- * https://phalanx.pages.dev/.
+ * https://delpheum-phalanx.pages.dev/.
  * Do not set this to "/phalanx": nothing prefixes it, and a prefix would break a root host.
  */
 export const BASE_PATH = '';
