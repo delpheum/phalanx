@@ -8,7 +8,7 @@ import { applySettings } from './prefs.js';
 import { applyFrameGuard, isFramed } from './frame.js';
 import { ensurePersistentStorage } from './persist-storage.js';
 import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
-import { paintStatus, scheduleSync } from './sync.js';
+import { paintStatus, scheduleSync, shouldRepaintHome } from './sync.js';
 
 const root = document.querySelector('#app');
 const screens = {
@@ -180,6 +180,10 @@ async function start() {
     scheduleSync();
     const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
     if (!typing && (document.body.dataset.screen === 'home' || document.body.dataset.screen === 'settings')) show();
+  });
+  document.addEventListener('phalanx-sync', () => {
+    const tag = document.activeElement?.tagName || '';
+    if (shouldRepaintHome(document.body.dataset.screen, tag)) show();
   });
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', async () => {
     applySettings(await readSettings());
