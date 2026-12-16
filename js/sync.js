@@ -117,6 +117,12 @@ export async function paintStatus() {
   for (const node of document.querySelectorAll('[data-last-sync]')) node.textContent = last;
 }
 
+/** Home lists the workouts a sync just pulled. Leave Settings and a workout alone, and do not steal a field. */
+export function shouldRepaintHome(screen, activeTag) {
+  if (screen !== 'home') return false;
+  return activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT';
+}
+
 export function scheduleSync() {
   paintStatus();
   clearTimeout(timer);
