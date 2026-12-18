@@ -16,6 +16,9 @@ test('the menu is Workout, Nutrition, and Settings, with no bottom text bar', ()
   assert.match(shell, /\['settings', 'Settings', '#\/settings'\]/);
   assert.equal((shell.match(/'#\/(?:nutrition|settings|)'/g) || []).length, 3);
   assert.doesNotMatch(shell, /gear|Gear/);
+  assert.match(home, /'Lift'/);
+  assert.doesNotMatch(home, /formatDisplayDate\(new Date\(\)\)/);
+  assert.match(home, /formatDisplayDate\(session\.startedAt\)/);
   assert.doesNotMatch(home, /class: 'nav'/);
   assert.doesNotMatch(settings, /class: 'nav'/);
   assert.doesNotMatch(summary, /class: 'nav'/);

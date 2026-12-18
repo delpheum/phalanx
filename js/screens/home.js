@@ -100,7 +100,7 @@ export async function render(root, { navigate }) {
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
-      h('h1', {}, formatDisplayDate(new Date())),
+      h('h1', {}, 'Lift'),
       h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
     ),
     flash ? h('p', { class: 'banner' }, flash) : null,
