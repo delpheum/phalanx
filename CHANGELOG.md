@@ -4,7 +4,7 @@ App versions follow v0.x until the first full release, which will be 1.0. These 
 
 ## 0.1.22
 
-Screens use a black background and separate charcoal cards, with pill controls, green for the main actions, and blue for links. Each recent workout is its own card. Light mode keeps the same layout on a light background.
+Screens use a black background and separate charcoal cards, with pill controls, green for the main actions, and blue for links. Each recent workout is its own card. Light mode keeps the same layout on a light background. A menu in the top left opens Workout, Nutrition, and Settings. The workout home screen shows Lift, Run, and Bike along the bottom. Run, Bike, and Nutrition say they are coming later.
 
 ## 0.1.21
 
