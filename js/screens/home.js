@@ -100,7 +100,7 @@ export async function render(root, { navigate }) {
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
-      h('h1', {}, formatDisplayDate(new Date())),
+      h('h1', {}, 'Lift'),
       h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
     ),
     flash ? h('p', { class: 'banner' }, flash) : null,
@@ -168,10 +168,6 @@ export async function render(root, { navigate }) {
         }, 'Sign in with Google'),
       install,
       h('p', { class: 'hint' }, 'Phalanx asks Google only for files it creates. ', h('a', { href: './privacy.html' }, 'Privacy policy')),
-    ),
-    h('nav', { class: 'nav' },
-      h('a', { href: '#/', 'aria-current': 'page' }, 'Workout'),
-      h('a', { href: '#/settings' }, 'Settings'),
     ),
   ));
   paintStatus();

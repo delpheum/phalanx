@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.23
+
+The screen uses a black background and separate charcoal cards, with softer green actions and blue links. A menu in the top left opens Workout, Nutrition, and Settings. The workout home screen is titled Lift and shows smaller Lift, Run, and Bike circles along the bottom. Run, Bike, and Nutrition say they are coming later. Home still repaints when a Drive sync finishes.
+
 ## 0.1.22
 
 Home repaints when a Drive sync finishes, so workouts that just arrived show up without leaving the screen.

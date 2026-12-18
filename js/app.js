@@ -8,6 +8,7 @@ import { applySettings } from './prefs.js';
 import { applyFrameGuard, isFramed } from './frame.js';
 import { ensurePersistentStorage } from './persist-storage.js';
 import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
+import { mountShell } from './shell.js';
 import { paintStatus, scheduleSync, shouldRepaintHome } from './sync.js';
 
 const root = document.querySelector('#app');
@@ -18,6 +19,7 @@ const screens = {
   pair: () => import('./screens/pair.js'),
   summary: () => import('./screens/summary.js'),
   templates: () => import('./screens/templates.js'),
+  nutrition: () => import('./screens/nutrition.js'),
 };
 
 let destroy = () => {};
@@ -65,8 +67,10 @@ async function show() {
         onclick: () => navigate(copy.hash),
       }, copy.action),
     ));
+    mountShell(root, { navigate, screen: route.screen });
     return;
   }
+  mountShell(root, { navigate, screen: route.screen });
   offerUpdate();
   paintStatus();
 }
