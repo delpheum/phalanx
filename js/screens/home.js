@@ -169,10 +169,6 @@ export async function render(root, { navigate }) {
       install,
       h('p', { class: 'hint' }, 'Phalanx asks Google only for files it creates. ', h('a', { href: './privacy.html' }, 'Privacy policy')),
     ),
-    h('nav', { class: 'nav' },
-      h('a', { href: '#/', 'aria-current': 'page' }, 'Workout'),
-      h('a', { href: '#/settings' }, 'Settings'),
-    ),
   ));
   paintStatus();
 }

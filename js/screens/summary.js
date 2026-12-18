@@ -69,10 +69,6 @@ export async function render(root, { navigate, params }) {
       group.notes ? h('p', { class: 'hint' }, group.notes) : null,
       h('ul', { class: 'plain' }, group.sets.map((set) => h('li', {}, setLine(set, settings, byId.get(group.id))))),
     )),
-    h('nav', { class: 'nav' },
-      h('a', { href: '#/' }, 'Workout'),
-      h('a', { href: '#/settings' }, 'Settings'),
-    ),
   ));
 }
 

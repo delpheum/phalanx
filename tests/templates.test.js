@@ -78,10 +78,15 @@ test('the start picker lists templates and an empty workout', () => {
   assert.match(css, /\.template-menu\s*\{[^}]*min-width:\s*44px/);
   assert.equal(templatesRedirect(new URLSearchParams('')), '#/workout?pick=1');
   assert.equal(templatesRedirect(new URLSearchParams('id=abc')), '');
+  const shell = readFileSync(new URL('../js/shell.js', import.meta.url), 'utf8');
   assert.doesNotMatch(home, /#\/templates|'Templates'/);
   assert.doesNotMatch(settings, /#\/templates/);
   assert.match(home, /'Workout'/);
-  assert.match(home, /'Settings'/);
+  assert.doesNotMatch(home, /class: 'nav'/);
+  assert.doesNotMatch(settings, /class: 'nav'/);
+  assert.match(shell, /'Workout'/);
+  assert.match(shell, /'Nutrition'/);
+  assert.match(shell, /'Settings'/);
   assert.match(workout, /Save as template/);
   assert.match(workout, /Update template/);
   assert.match(workout, /Keep template as is/);

@@ -67,6 +67,8 @@ const FILES = [
   './js/screens/pair.js',
   './js/screens/summary.js',
   './js/screens/templates.js',
+  './js/screens/nutrition.js',
+  './js/shell.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
