@@ -18,8 +18,8 @@ test('dark theme is true black with a green action color and a blue link', () =>
   assert.match(root, /--bg:\s*#000000/);
   assert.match(root, /--elev:\s*#141418/);
   assert.match(root, /--elev-2:\s*#383838/);
-  assert.match(root, /--accent:\s*#44cc10/);
-  assert.match(root, /--link:\s*#049cfc/);
+  assert.match(root, /--accent:\s*#6eae68/);
+  assert.match(root, /--link:\s*#7eb6e0/);
   assert.match(prefs, /#000000/);
 });
 
@@ -28,7 +28,7 @@ test('light theme stays a light page with white cards', () => {
   assert.match(light, /--bg:\s*#f2f2f4/);
   assert.match(light, /--elev:\s*#ffffff/);
   assert.match(light, /--text:\s*#121214/);
-  assert.match(light, /--accent-text:\s*#0e6a08/);
+  assert.match(light, /--accent-text:\s*#246038/);
   assert.match(css, /@media \(prefers-color-scheme: light\)[\s\S]*:root\[data-theme="system"\][\s\S]*--bg:\s*#f2f2f4/);
   assert.match(prefs, /#f2f2f4/);
 });

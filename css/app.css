@@ -22,12 +22,12 @@ html.framed .frame-notice a {
   --text: #ffffff;
   --muted: #b0b0b5;
   --faint: #8e8e93;
-  --accent: #44cc10;
-  --accent-ink: #071400;
-  --accent-text: #44cc10;
-  --link: #049cfc;
-  --ok: #44cc10;
-  --danger: #ff6d64;
+  --accent: #6eae68;
+  --accent-ink: #10210c;
+  --accent-text: #86c07e;
+  --link: #7eb6e0;
+  --ok: #86c07e;
+  --danger: #e08a84;
   --radius: 1.5rem;
   --stack: 0.8rem;
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
@@ -52,12 +52,12 @@ html[data-big="0"] { font-size: 16px; }
   --text: #121214;
   --muted: #5c5c66;
   --faint: #6a6a72;
-  --accent: #44cc10;
-  --accent-ink: #071400;
-  --accent-text: #0e6a08;
-  --link: #0468c4;
-  --ok: #0e6a08;
-  --danger: #c4271d;
+  --accent: #6eae68;
+  --accent-ink: #10210c;
+  --accent-text: #246038;
+  --link: #2a6494;
+  --ok: #246038;
+  --danger: #b23e36;
 }
 
 @media (prefers-color-scheme: light) {
@@ -69,12 +69,12 @@ html[data-big="0"] { font-size: 16px; }
     --text: #121214;
     --muted: #5c5c66;
     --faint: #6a6a72;
-    --accent: #44cc10;
-    --accent-ink: #071400;
-    --accent-text: #0e6a08;
-    --link: #0468c4;
-    --ok: #0e6a08;
-    --danger: #c4271d;
+    --accent: #6eae68;
+    --accent-ink: #10210c;
+    --accent-text: #246038;
+    --link: #2a6494;
+    --ok: #246038;
+    --danger: #b23e36;
   }
 }
 
@@ -538,9 +538,9 @@ input:focus-visible, select:focus-visible {
   width: 1.15rem;
   height: 1.15rem;
 }
-.activity-lift .activity-icon { background: var(--accent); }
-.activity-run .activity-icon { background: #ff7a1a; }
-.activity-bike .activity-icon { background: var(--link); }
+.activity-lift .activity-icon { background: #3a7a44; }
+.activity-run .activity-icon { background: #9a6234; }
+.activity-bike .activity-icon { background: #3a6d96; }
 .activity:disabled .activity-icon { opacity: 0.45; }
 .activity.is-selected { color: var(--text); }
 .activity-label,
