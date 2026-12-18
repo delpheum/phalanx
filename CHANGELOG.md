@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.22
+
+Screens use a black background and separate charcoal cards, with pill controls, green for the main actions, and blue for links. Each recent workout is its own card. Light mode keeps the same layout on a light background. A menu in the top left opens Workout, Nutrition, and Settings. The workout home screen shows Lift, Run, and Bike along the bottom. Run, Bike, and Nutrition say they are coming later.
+
 ## 0.1.21
 
 CSV text such as an exercise name, a note, or a workout name is prefixed with a quote when it starts with a character a spreadsheet would treat as a formula. Weights, reps, and other numbers are left as numbers. The privacy policy says a weather-location search sends only the typed place name to Open-Meteo.

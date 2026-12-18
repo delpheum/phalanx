@@ -554,10 +554,6 @@ export async function render(root, { navigate }) {
       h('p', {}, `Phalanx ${APP_VERSION}`),
       h('p', {}, `Workouts logged: ${loggedCount}`),
     ),
-    h('nav', { class: 'nav' },
-      h('a', { href: '#/' }, 'Workout'),
-      h('a', { href: '#/settings', 'aria-current': 'page' }, 'Settings'),
-    ),
   ));
   paintStatus();
 }

@@ -8,7 +8,7 @@ export function applySettings(settings) {
   const light = theme === 'light' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: light)').matches);
   root.style.colorScheme = theme === 'system' ? 'light dark' : (light ? 'light' : 'dark');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', light ? '#f4f1ea' : '#12130f');
+  if (meta) meta.setAttribute('content', light ? '#f2f2f4' : '#000000');
 }
 
 export function unitLabel(settings) {
