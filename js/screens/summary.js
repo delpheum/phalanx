@@ -46,7 +46,10 @@ export async function render(root, { navigate, params }) {
       h('p', { class: 'hint' }, `${formatDisplayDate(session.startedAt)} · ${formatDisplayTime(session.startedAt, mode)} · ${formatDuration(session.durationSec) || 'In progress'}`),
     ),
     session.sample ? h('p', { class: 'banner' }, 'Sample workout. It stays on this phone and is not copied to Google Drive.') : null,
-    h('p', {}, `${done.length} sets checked.`),
+    h('section', { class: 'card' },
+      h('p', { class: 'stat' }, String(done.length)),
+      h('p', { class: 'hint' }, 'sets checked'),
+    ),
     h('button', {
       type: 'button',
       class: 'btn ghost',
