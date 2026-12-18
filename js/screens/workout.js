@@ -426,8 +426,7 @@ export async function render(root, { navigate, params }) {
     row.append(
       h('span', { class: 'set-num' }, label),
       h('span', { class: 'prev' }, set.skipped ? 'Skipped' : previous),
-      bodySet ? bodyText : weight,
-      bodySet ? added : null,
+      ...(bodySet ? [bodyText, added] : [weight]),
       reps,
       h('button', {
         type: 'button',
