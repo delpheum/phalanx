@@ -9,7 +9,7 @@
     "lint": "eslint js sw.js config.js tests"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.12",
     "eslint": "^9.39.5",
     "globals": "^15.15.0",
     "typescript": "^5.9.3",
