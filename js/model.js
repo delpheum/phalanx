@@ -188,6 +188,8 @@ export function seedDocuments(at = SEED_AT) {
       days: [],
       startTime: '',
       endTime: '',
+      runDays: [],
+      bikeDays: [],
       planId: PLAN_ID,
       deleted: false,
     }], at),

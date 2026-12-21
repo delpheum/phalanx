@@ -215,6 +215,15 @@ export async function saveSession(session) {
   return doc;
 }
 
+export async function saveCardioSession(session) {
+  const { cardioFileKey, upsertCardioSession } = await import('./cardio.js');
+  const key = cardioFileKey(session);
+  const existing = await getDoc(key);
+  const doc = upsertCardioSession(existing, session);
+  await putDoc(key, doc, { dirty: true, enqueue: true });
+  return doc;
+}
+
 export async function saveRecordFile(key, format, records) {
   const at = nowIso();
   await putDoc(key, {

@@ -23,10 +23,13 @@ export const FILE_FORMATS = {
 };
 
 const SESSION_KEY = /^exercise\/sessions-\d{4}-\d{2}\.json$/;
+const CARDIO_KEY = /^cardio\/(run|bike)-\d{4}-\d{2}\.json$/;
 
 export function formatForKey(key) {
   if (FILE_FORMATS[key]) return FILE_FORMATS[key];
   if (SESSION_KEY.test(String(key || ''))) return 'phalanx.exercise.sessions';
+  const cardio = String(key || '').match(CARDIO_KEY);
+  if (cardio) return cardio[1] === 'bike' ? 'phalanx.cardio.bike' : 'phalanx.cardio.run';
   return '';
 }
 
@@ -35,7 +38,9 @@ export function kindForKey(key) {
   if (key === FILES.exercises) return 'exercise';
   if (key === FILES.programs) return 'program';
   if (key === FILES.plan || key === FILES.templates) return 'plan';
+  if (key === FILES.bodyweight) return 'bodyweight';
   if (formatForKey(key) === 'phalanx.exercise.sessions') return 'session';
+  if (CARDIO_KEY.test(String(key || ''))) return 'cardio';
   return 'record';
 }
 
@@ -131,6 +136,8 @@ const RECORD_NORMALIZERS = {
   program: normalizeProgramRecord,
   plan: normalizePlanRecord,
   session: normalizeSessionRecord,
+  bodyweight: normalizeBodyweightRecord,
+  cardio: normalizeCardioRecord,
   record: normalizeGenericRecord,
 };
 
@@ -184,8 +191,42 @@ function normalizeProgramRecord(record, skipped, fallbackTime) {
   const next = baseRecord(record, skipped, fallbackTime);
   if (!next) return null;
   if ('days' in record) next.days = stringList(record.days);
+  if ('runDays' in record) next.runDays = stringList(record.runDays);
+  if ('bikeDays' in record) next.bikeDays = stringList(record.bikeDays);
   if (next.startTime != null && typeof next.startTime !== 'string') next.startTime = '';
   if (next.endTime != null && typeof next.endTime !== 'string') next.endTime = '';
+  return next;
+}
+
+function normalizeBodyweightRecord(record, skipped, fallbackTime) {
+  const next = baseRecord(record, skipped, fallbackTime);
+  if (!next) return null;
+  if ('weight' in next) next.weight = nonNegative(next.weight);
+  if (next.unit !== 'kg' && next.unit !== 'lb') next.unit = 'lb';
+  if (typeof next.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(next.date)) {
+    skipped.push({ id: next.id, reason: 'bodyweight entry had no date' });
+    return null;
+  }
+  return next;
+}
+
+function normalizeCardioRecord(record, skipped, fallbackTime) {
+  const next = baseRecord(record, skipped, fallbackTime);
+  if (!next) return null;
+  if (next.kind !== 'run' && next.kind !== 'bike') next.kind = 'run';
+  for (const field of ['durationSec', 'distance']) {
+    if (field in next) next[field] = nonNegative(next[field]);
+  }
+  if (typeof next.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(next.date)) {
+    const fromStart = String(next.startedAt || '').slice(0, 10);
+    next.date = /^\d{4}-\d{2}-\d{2}$/.test(fromStart) ? fromStart : '';
+  }
+  if (!next.date) {
+    skipped.push({ id: next.id, reason: 'cardio session had no date' });
+    return null;
+  }
+  next.month = next.date.slice(0, 7);
+  if (typeof next.notes !== 'string') next.notes = '';
   return next;
 }
 

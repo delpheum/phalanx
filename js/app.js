@@ -21,6 +21,10 @@ const screens = {
   summary: () => import('./screens/summary.js'),
   templates: () => import('./screens/templates.js'),
   nutrition: () => import('./screens/nutrition.js'),
+  run: () => import('./screens/run.js'),
+  bike: () => import('./screens/bike.js'),
+  week: () => import('./screens/week.js'),
+  bodyweight: () => import('./screens/bodyweight.js'),
 };
 
 let destroy = () => {};

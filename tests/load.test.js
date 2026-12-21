@@ -37,15 +37,18 @@ test('total weight moved uses body weight when it was logged and skips sets with
   ];
   const withBody = totalWeightMoved(sets, { unit: 'lb', exerciseFor: (id) => names.get(id) });
   assert.equal(withBody.total, 100 * 5 + 200 * 10 + 140 * 8);
-  assert.equal(withBody.label, '3,620 lb moved');
+  assert.match(withBody.label, /Lifted/);
+  assert.match(withBody.label, /Est\. bodyweight/);
   assert.equal(withBody.excluded, 1);
   assert.match(withBody.note, /body weight is not set/);
   const bare = sets.map((set) => (set.exerciseId === 'push' || set.exerciseId === 'dip'
     ? { ...set, bodyweight: null }
     : set));
   const without = totalWeightMoved(bare, { unit: 'lb', exerciseFor: (id) => names.get(id) });
-  assert.equal(without.total, 500);
+  assert.equal(without.lifted, 700);
+  assert.equal(without.total, 700);
   assert.equal(without.excluded, 3);
+  assert.equal(without.missingBodyweight, true);
 });
 
 test('settings merge keeps the newer body weight', () => {

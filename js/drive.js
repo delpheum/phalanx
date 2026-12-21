@@ -12,7 +12,7 @@ export { FILE_FIELDS_PARAM, LIST_FIELDS_PARAM, REVISION_FIELDS_PARAM, WRITE_FIEL
 const RESUMABLE_AT = 64 * 1024;
 
 const FOLDER = 'application/vnd.google-apps.folder';
-const SUBFOLDERS = ['core', 'exercise', 'nutrition', 'exports', 'errors', 'backups'];
+const SUBFOLDERS = ['core', 'exercise', 'cardio', 'nutrition', 'exports', 'errors', 'backups'];
 
 let layoutTask = null;
 

@@ -3,9 +3,11 @@ import { h } from '../dom.js';
 import { exerciseById } from '../catalog.js';
 import { getDoc } from '../db.js';
 import { askText, tell } from '../dialog.js';
+import { resolveWorkoutBodyweight } from '../bodyweight.js';
 import { collectSessions, FILES } from '../model.js';
 import { saveSessionAsTemplate } from './templates.js';
-import { isBodyweightExercise } from '../load.js';
+import { isBodyweightExercise, totalWeightMoved } from '../load.js';
+import { volumeCard } from '../volume-view.js';
 import { estimate1RM } from '../onerm.js';
 import { formatDisplayDate, formatDisplayTime, formatDuration } from '../time.js';
 import { displayUnit } from '../units.js';
@@ -13,11 +15,12 @@ import { readSettings } from '../db.js';
 
 export async function render(root, { navigate, params }) {
   const id = params.get('id');
-  const [docs, samples, exerciseDoc, settings] = await Promise.all([
+  const [docs, samples, exerciseDoc, settings, bodyDoc] = await Promise.all([
     listDocs(),
     getMeta('sampleSessions'),
     getDoc(FILES.exercises),
     readSettings(),
+    getDoc(FILES.bodyweight),
   ]);
   const session = [...collectSessions(docs), ...(samples || [])].find((item) => item && item.id === id);
   if (!session) {
@@ -39,6 +42,16 @@ export async function render(root, { navigate, params }) {
     }
     group.sets.push(set);
   }
+  const bodyweight = resolveWorkoutBodyweight({
+    records: bodyDoc?.records || [],
+    workoutDate: session.date || String(session.startedAt || '').slice(0, 10),
+    settings,
+  });
+  const moved = totalWeightMoved(session.sets, {
+    unit: displayUnit(settings),
+    exerciseFor: (id) => byId.get(id),
+    bodyweight,
+  });
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
@@ -50,6 +63,7 @@ export async function render(root, { navigate, params }) {
       h('p', { class: 'stat' }, String(done.length)),
       h('p', { class: 'hint' }, 'sets checked'),
     ),
+    volumeCard(moved),
     h('button', {
       type: 'button',
       class: 'btn ghost',
