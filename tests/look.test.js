@@ -45,3 +45,9 @@ test('cards, banners, recent rows, and the footer share one borderless surface',
   assert.match(summary, /class: 'stat'/);
   assert.match(summary, /sets checked/);
 });
+
+test('unchecked set checks keep a visible box outline', () => {
+  assert.match(css, /\.check\s*\{[^}]*border:\s*2px solid var\(--muted\)/);
+  assert.match(css, /\.check\s*\{[^}]*background:\s*transparent/);
+  assert.match(css, /\.check::before\s*\{[^}]*border:\s*2px solid var\(--muted\)/);
+});

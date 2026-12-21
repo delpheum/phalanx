@@ -6,7 +6,16 @@ import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
 import { exerciseById, withCatalog } from '../catalog.js';
 import { collectSessions, FILES } from '../model.js';
 import { activePlan } from '../model.js';
-import { clearScheduledRest, enableRestAlerts, restAlert, scheduleRestNotification } from '../notify.js';
+import {
+  appScreenOpen,
+  clearRestCountdown,
+  clearScheduledRest,
+  closeRestOverNotification,
+  enableRestAlerts,
+  restAlert,
+  scheduleRestNotification,
+  showRestCountdown,
+} from '../notify.js';
 import { toStrongExerciseName } from '../names.js';
 import { readSettings } from '../db.js';
 import { claimSave, hasClaim, releaseSave, saveOnce } from '../once.js';
@@ -168,21 +177,31 @@ export async function render(root, { navigate, params }) {
   const timeouts = [];
   /** @type {ReturnType<typeof setInterval> | null} */
   let interval = null;
+  let lastNoticeSec = null;
 
   function checkClock() {
     const clock = root.querySelector('[data-rest-clock]');
     const bar = root.querySelector('[data-rest]');
     if (!session.restEndsAt) {
       if (bar) bar.hidden = true;
+      if (lastNoticeSec != null) {
+        lastNoticeSec = null;
+        clearRestCountdown();
+      }
       return;
     }
     const remain = Date.parse(session.restEndsAt) - Date.now();
     const seconds = Math.max(0, Math.ceil(remain / 1000));
     if (clock) clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
     if (bar) bar.hidden = false;
+    if (remain > 0 && seconds !== lastNoticeSec) {
+      lastNoticeSec = seconds;
+      showRestCountdown(seconds);
+    }
     if (remain <= 0 && !session.restAlerted) {
       session.restAlerted = true;
-      restAlert(settings);
+      lastNoticeSec = null;
+      restAlert(settings, { visible: appScreenOpen() });
       persist();
     }
   }
@@ -203,8 +222,10 @@ export async function render(root, { navigate, params }) {
     const seconds = restSeconds(exercise, set);
     session.restEndsAt = addSeconds(nowIso(), seconds);
     session.restAlerted = false;
+    lastNoticeSec = null;
     await persist();
     scheduleRestNotification(Date.parse(session.restEndsAt));
+    await closeRestOverNotification();
     armClock();
   }
 
@@ -212,6 +233,7 @@ export async function render(root, { navigate, params }) {
     const base = Math.max(Date.now(), Date.parse(session.restEndsAt || '') || Date.now());
     session.restEndsAt = nowIso(new Date(base + seconds * 1000));
     session.restAlerted = false;
+    lastNoticeSec = null;
     await persist();
     scheduleRestNotification(Date.parse(session.restEndsAt));
     armClock();
@@ -220,7 +242,9 @@ export async function render(root, { navigate, params }) {
   async function clearRest() {
     session.restEndsAt = null;
     session.restAlerted = true;
+    lastNoticeSec = null;
     await clearScheduledRest();
+    await clearRestCountdown();
     await persist();
     checkClock();
   }
@@ -383,7 +407,14 @@ export async function render(root, { navigate, params }) {
     }), unit) || '—';
     const label = set.setKind === 'warmup' ? 'W' : set.setKind === 'drop' ? 'D' : set.setKind === 'failure' ? 'F' : String(set.setNumber || '');
     const bodySet = isBodyweightExercise(exercise);
-    const row = h('div', { class: set.skipped ? `set-row skipped${bodySet ? ' body-set' : ''}` : `set-row${bodySet ? ' body-set' : ''}` });
+    const locked = Boolean(set.skipped || set.completedAt);
+    const rowClass = [
+      'set-row',
+      bodySet ? 'body-set' : '',
+      set.skipped ? 'skipped' : '',
+      set.completedAt ? 'done' : '',
+    ].filter(Boolean).join(' ');
+    const row = h('div', { class: rowClass });
     const weight = h('input', {
       'data-field': 'weight',
       inputmode: 'decimal',
@@ -391,7 +422,7 @@ export async function render(root, { navigate, params }) {
       'aria-label': `Weight in ${set.weightUnit || unit}`,
       placeholder: placeholderWeight(set, unit),
       value: shownWeight(set, unit),
-      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
+      disabled: locked,
     });
     const reps = h('input', {
       'data-field': 'reps',
@@ -400,7 +431,7 @@ export async function render(root, { navigate, params }) {
       'aria-label': 'Reps',
       placeholder: set.targetReps == null ? '' : String(set.targetReps),
       value: set.reps == null ? '' : String(set.reps),
-      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
+      disabled: locked,
       onkeydown: (event) => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -417,7 +448,7 @@ export async function render(root, { navigate, params }) {
       'aria-label': isAssistedExercise(exercise) ? 'Assistance weight' : 'Added weight',
       placeholder: isAssistedExercise(exercise) ? 'Assist' : '+lb',
       value: set.addedWeight == null ? '' : trimNum(convertWeight(set.addedWeight, set.addedWeightUnit || set.weightUnit || 'lb', unit)),
-      disabled: set.skipped || (settings.lockCompleted && set.completedAt),
+      disabled: locked,
     });
     added.addEventListener('change', () => onBlur(set, row));
     const bodyText = set.bodyweight == null
@@ -593,6 +624,7 @@ export async function render(root, { navigate, params }) {
       session.restEndsAt = null;
       session.restAlerted = true;
       await clearScheduledRest();
+      await closeRestOverNotification();
       stampNames();
       session.updatedAt = nowIso();
       await saveSession(session);
@@ -651,21 +683,22 @@ export async function render(root, { navigate, params }) {
     }
   }
 
-  if (settings.keepAwake !== false) {
-    acquireWake();
-    document.addEventListener('visibilitychange', onVisible);
-  }
+  if (settings.keepAwake !== false) acquireWake();
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('focus', onVisible);
   interval = setInterval(checkClock, 500);
   armClock();
   stop = () => {
     clearInterval(interval);
     for (const timeout of timeouts) clearTimeout(timeout);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('focus', onVisible);
   };
 
   function onVisible() {
     if (document.visibilityState !== 'visible') return;
     if (settings.keepAwake !== false) acquireWake();
+    closeRestOverNotification();
     checkClock();
   }
 

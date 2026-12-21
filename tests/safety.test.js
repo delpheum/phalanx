@@ -113,19 +113,20 @@ test('an updatedAt more than a day ahead is clamped, and a skewed Drive clock is
   assert.equal(node.hidden, false);
   assert.match(node.textContent, /clock looks wrong/);
 
+  const future = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
   const doc = normalizeDoc(KEY, {
     format: 'phalanx.exercise.sessions',
     version: 1,
     updatedAt: '2026-12-10T12:00:00.000Z',
     records: [{
       id: 'future-set',
-      updatedAt: '2026-12-20T00:00:00.000Z',
+      updatedAt: future,
       deleted: false,
-      sets: [{ id: 'set-future', updatedAt: '2026-12-20T00:00:00.000Z', deleted: false }],
+      sets: [{ id: 'set-future', updatedAt: future, deleted: false }],
     }],
   });
   assert.equal(doc.clamped.length >= 1, true);
-  assert.notEqual(doc.doc.records[0].updatedAt, '2026-12-20T00:00:00.000Z');
-  assert.notEqual(doc.doc.records[0].sets[0].updatedAt, '2026-12-20T00:00:00.000Z');
+  assert.notEqual(doc.doc.records[0].updatedAt, future);
+  assert.notEqual(doc.doc.records[0].sets[0].updatedAt, future);
   resetClockForTests();
 });

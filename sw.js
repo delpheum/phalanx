@@ -1,8 +1,8 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.1.23). Activate deletes every other cache, including phalanx-0.1.22 and phalanx-1.0.x.
-// The name is compared for equality. "0.1.23" is not ordered against "0.1.22".
+// Cache key is phalanx-<APP_VERSION> (v0.1.24). Activate deletes every other cache, including phalanx-0.1.23 and phalanx-1.0.x.
+// The name is compared for equality. "0.1.24" is not ordered against "0.1.23".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. That directory is /phalanx/ on GitHub Pages and / on delpheum-phalanx.pages.dev.
@@ -94,17 +94,15 @@ scope.addEventListener('activate', (event) => {
   })());
 });
 
-scope.addEventListener('message', (event) => {
-  const message = /** @type {ExtendableMessageEvent} */ (event);
-  if (message.data === 'skip-waiting') scope.skipWaiting();
-});
-
 scope.addEventListener('notificationclick', (event) => {
   const click = /** @type {NotificationEvent} */ (event);
   click.notification.close();
   click.waitUntil((async () => {
-    const clients = await scope.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of clients) {
+    const open = await scope.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of open) {
+      if (client.visibilityState === 'visible' && 'focus' in client) return client.focus();
+    }
+    for (const client of open) {
       if ('focus' in client) return client.focus();
     }
     if (scope.clients.openWindow) {
@@ -114,6 +112,19 @@ scope.addEventListener('notificationclick', (event) => {
     }
     return undefined;
   })());
+});
+
+scope.addEventListener('message', (event) => {
+  const message = /** @type {ExtendableMessageEvent} */ (event);
+  if (message.data === 'skip-waiting') scope.skipWaiting();
+  if (message.data === 'close-rest-over') {
+    message.waitUntil((async () => {
+      const notes = await scope.registration.getNotifications();
+      for (const note of notes) {
+        if (note.tag === 'phalanx-rest' || note.tag === 'phalanx-rest-scheduled') note.close();
+      }
+    })());
+  }
 });
 
 scope.addEventListener('fetch', (event) => {

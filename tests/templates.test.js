@@ -16,8 +16,11 @@ import {
   createTemplate,
   deleteTemplate,
   duplicateTemplate,
+  formatRestClock,
   moveExercise,
+  parseRestClock,
   renameTemplate,
+  templateRestSec,
   startPickerItems,
   starterTemplates,
   templateDiffers,
@@ -219,4 +222,29 @@ test('templates.json merges by id and uses the drive version marker', () => {
   assert.equal(session.sets[0].weight, null);
   assert.equal(session.sets[0].targetWeight, seeded.records[0].exercises[0].targetWeight);
   assert.equal(session.sets[0].restSec, seeded.records[0].exercises[0].restSec);
+});
+
+test('a template rest time is copied onto a started workout, and old records stay readable', () => {
+  assert.equal(parseRestClock('2:30'), 150);
+  assert.equal(parseRestClock('90'), 90);
+  assert.equal(parseRestClock('nope', 120), 120);
+  assert.equal(formatRestClock(150), '2:30');
+  assert.equal(templateRestSec({ restSec: 120 }), 120);
+  assert.equal(templateRestSec({}), 90);
+  const template = createTemplate({
+    name: 'Push',
+    uuid,
+    exercises: [{ exerciseId: 'bench', sets: 1, targetWeight: 50, targetReps: 8, unit: 'lb', restSec: 120, notes: '' }],
+  });
+  const session = buildSessionFromTemplate({ template, uuid, at: new Date('2026-12-21T12:00:00Z') });
+  assert.equal(session.sets[0].restSec, 120);
+  const legacy = { exerciseId: 'bench', sets: 1 };
+  assert.equal(templateRestSec(legacy), 90);
+  assert.equal('restSec' in legacy, false);
+  const started = buildSessionFromTemplate({
+    template: { id: 'old', name: 'Old', exercises: [legacy] },
+    uuid,
+  });
+  assert.equal(started.sets[0].restSec, 90);
+  assert.equal('restSec' in legacy, false);
 });

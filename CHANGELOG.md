@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.1.24
+
+Unchecked set buttons show an empty checkbox outline. Checking a set grays out weight and reps until the set is unchecked. Rest shows a countdown in the notification while the page can still run timers. The rest-over notification stays off while the app is open and closes when the app comes back. Each template exercise has a Default rest field, and a workout started from that template uses it. Old templates without a rest time stay readable.
+
 ## 0.1.23
 
 The screen uses a black background and separate charcoal cards, with softer green actions and blue links. A menu in the top left opens Workout, Nutrition, and Settings. The workout home screen is titled Lift and shows smaller Lift, Run, and Bike circles along the bottom. Run, Bike, and Nutrition say they are coming later. Home still repaints when a Drive sync finishes.
