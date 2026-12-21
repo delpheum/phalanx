@@ -4,6 +4,7 @@ import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workou
 import { ask, askText, reportError, tell } from '../dialog.js';
 import { openExercisePicker, usageFromSessions } from '../exercise-pick.js';
 import { exerciseById, withCatalog } from '../catalog.js';
+import { resolveWorkoutBodyweight } from '../bodyweight.js';
 import { collectSessions, FILES } from '../model.js';
 import { activePlan } from '../model.js';
 import {
@@ -63,13 +64,14 @@ export function destroy() {
 export async function render(root, { navigate, params }) {
   destroy();
   document.body.dataset.screen = 'workout';
-  const [planDoc, exerciseDoc, docs, samples, settings, painDoc] = await Promise.all([
+  const [planDoc, exerciseDoc, docs, samples, settings, painDoc, bodyDoc] = await Promise.all([
     getDoc(FILES.plan),
     getDoc(FILES.exercises),
     listDocs(),
     getMeta('sampleSessions'),
     readSettings(),
     getDoc(FILES.pain),
+    getDoc(FILES.bodyweight),
   ]);
   const plan = activePlan(planDoc);
   const exercises = withCatalog(exerciseDoc?.records || []);
@@ -112,8 +114,19 @@ export async function render(root, { navigate, params }) {
     scheduleSync();
   }
 
+  const workoutBodyweight = session
+    ? resolveWorkoutBodyweight({
+      records: bodyDoc?.records || [],
+      workoutDate: session.date || String(session.startedAt || '').slice(0, 10),
+      settings,
+    })
+    : null;
+
   if (session && !session.endedAt) {
-    const synced = syncOpenBodyweight(session.sets, settings, (id) => byId.get(id));
+    const synced = syncOpenBodyweight(session.sets, {
+      bodyWeight: workoutBodyweight?.value ?? null,
+      bodyWeightUnit: workoutBodyweight?.unit ?? null,
+    }, (id) => byId.get(id));
     if (synced.changed) {
       session.sets = synced.sets;
       await persist();
@@ -451,9 +464,11 @@ export async function render(root, { navigate, params }) {
       disabled: locked,
     });
     added.addEventListener('change', () => onBlur(set, row));
-    const bodyText = set.bodyweight == null
-      ? h('a', { href: '#/settings', class: 'body-load' }, 'Set body weight')
-      : h('span', { class: 'body-load' }, `${trimNum(convertWeight(set.bodyweight, set.bodyweightUnit || 'lb', unit))} ${unit}`);
+    const shownBody = workoutBodyweight?.value ?? set.bodyweight;
+    const shownBodyUnit = workoutBodyweight?.unit || set.bodyweightUnit || 'lb';
+    const bodyText = shownBody == null
+      ? h('a', { href: '#/bodyweight', class: 'body-load' }, 'Enter bodyweight')
+      : h('span', { class: 'body-load' }, `${trimNum(convertWeight(shownBody, shownBodyUnit, unit))} ${unit}`);
     row.append(
       h('span', { class: 'set-num' }, label),
       h('span', { class: 'prev' }, set.skipped ? 'Skipped' : previous),
@@ -632,9 +647,13 @@ export async function render(root, { navigate, params }) {
     });
     if (!saved.saved) return;
     releaseWake();
-    const moved = totalWeightMoved(session.sets, { unit, exerciseFor: (id) => byId.get(id) });
+    const moved = totalWeightMoved(session.sets, {
+      unit,
+      exerciseFor: (id) => byId.get(id),
+      bodyweight: workoutBodyweight,
+    });
     const text = moved.note ? `${moved.label}. ${moved.note}` : moved.label;
-    await tell(root, { title: 'Weight moved', text });
+    await tell(root, { title: 'Volume', text });
     navigate(`#/summary?id=${session.id}`);
     } catch (error) {
       reportError(error?.message || 'This workout could not be saved on this phone.', 'Could not save');

@@ -1,7 +1,10 @@
-import { getDoc, getMeta, listDocs, setMeta } from '../db.js';
+import { getDoc, getMeta, listDocs, readSettings, setMeta } from '../db.js';
 import { h } from '../dom.js';
+import { resolveWorkoutBodyweight } from '../bodyweight.js';
+import { collectCardio, liveCardio } from '../cardio.js';
 import { activePlan, activeProgram, collectSessions, FILES } from '../model.js';
-import { etWeekday, formatDisplayDate } from '../time.js';
+import { etDate, etWeekday, formatDisplayDate, weekStartKey } from '../time.js';
+import { weekPlanView } from '../weekly-plan.js';
 import { findActive } from '../workout-model.js';
 import { getToken, signIn } from '../auth.js';
 import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
@@ -45,15 +48,17 @@ function clockLabel(hm, mode) {
 }
 
 export async function render(root, { navigate }) {
-  const [programDoc, planDoc, docs, samples, settingsDoc, profileDoc, flash] = await Promise.all([
+  const [programDoc, planDoc, docs, samples, settingsDoc, profileDoc, bodyDoc, flash] = await Promise.all([
     getDoc(FILES.programs),
     getDoc(FILES.plan),
     listDocs(),
     getMeta('sampleSessions'),
     getDoc(FILES.settings),
     getDoc(FILES.profile),
+    getDoc(FILES.bodyweight),
     getMeta('flash'),
   ]);
+  const settingsNow = await readSettings();
   if (flash) await setMeta('flash', '');
   const program = activeProgram(programDoc);
   const plan = activePlan(planDoc);
@@ -71,6 +76,19 @@ export async function render(root, { navigate }) {
   const weekday = etWeekday(new Date());
   const planned = (program?.days || []).includes(weekday);
   const dayName = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  const weekStart = weekStartKey(new Date(), settingsNow.weekStart || settings.weekStart || 'monday');
+  const weekDays = weekPlanView({
+    program,
+    liftSessions: sessions,
+    cardioSessions: liveCardio(collectCardio(docs)),
+    weekStart,
+    weekStartsOn: settingsNow.weekStart || 'monday',
+  });
+  const bodyweight = resolveWorkoutBodyweight({
+    records: bodyDoc?.records || [],
+    workoutDate: etDate(new Date()),
+    settings: settingsNow,
+  });
 
   async function cancelFromHome(session) {
     const yes = await ask(root, CANCEL_WORKOUT_PROMPT);
@@ -111,6 +129,15 @@ export async function render(root, { navigate }) {
         : `${dayName} is not a planned lifting day. You can still start the workout.`),
       schedule ? h('p', { class: 'hint' }, schedule) : null,
       missing.length ? h('p', { class: 'hint' }, h('a', { href: '#/settings' }, setupCopy(missing))) : null,
+      bodyweight ? null : h('p', { class: 'banner' },
+        'Enter your bodyweight to include estimated bodyweight volume. ',
+        h('a', { href: '#/bodyweight' }, 'Enter bodyweight'),
+      ),
+      h('button', {
+        type: 'button',
+        class: 'btn ghost',
+        onclick: () => navigate('#/week'),
+      }, 'This week'),
       h('button', {
         type: 'button',
         class: 'btn primary',
@@ -134,6 +161,18 @@ export async function render(root, { navigate }) {
         },
       }, 'Remove samples'),
     ) : null,
+    h('section', { class: 'card' },
+      h('h2', {}, 'This week'),
+      h('div', { class: 'week-strip' }, weekDays.map((day) => h('div', { class: `week-chip${day.today ? ' is-today' : ''}` },
+        h('span', { class: 'week-chip-day' }, day.short),
+        h('span', { class: 'hint' }, [
+          day.plannedLift ? (day.liftDone ? 'Lift ✓' : 'Lift') : '',
+          day.plannedRun ? (day.runDone ? 'Run ✓' : 'Run') : '',
+          day.plannedBike ? (day.bikeDone ? 'Bike ✓' : 'Bike') : '',
+        ].filter(Boolean).join(' ') || '—'),
+      ))),
+      h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/week') }, 'Open weekly plan'),
+    ),
     h('section', {},
       h('h2', { class: 'section-title' }, 'Recent'),
       history.length ? h('ul', { class: 'list' }, history.slice(0, 8).map((session) => {

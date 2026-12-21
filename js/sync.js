@@ -41,12 +41,13 @@ import {
 } from './drive.js';
 import { mergeDocs } from './merge.js';
 import { collectSessions, FILES } from './model.js';
+import { isCardioKey } from './cardio.js';
 import { toStrongExerciseName } from './names.js';
 import { sessionsToStrongCsv } from './strong-csv.js';
 const LIVE = new Set(Object.values(FILES));
 
 export function isLiveKey(key) {
-  return LIVE.has(key) || /^exercise\/sessions-\d{4}-\d{2}\.json$/.test(key);
+  return LIVE.has(key) || /^exercise\/sessions-\d{4}-\d{2}\.json$/.test(key) || isCardioKey(key);
 }
 
 let flushing = null;
@@ -119,7 +120,7 @@ export async function paintStatus() {
 
 /** Home lists the workouts a sync just pulled. Leave Settings and a workout alone, and do not steal a field. */
 export function shouldRepaintHome(screen, activeTag) {
-  if (screen !== 'home') return false;
+  if (screen !== 'home' && screen !== 'run' && screen !== 'bike' && screen !== 'week' && screen !== 'bodyweight') return false;
   return activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT';
 }
 

@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.1.24 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.2.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -62,13 +62,15 @@ Phalanx/
   core/profile.json
   core/settings.json
   core/projects.json          (empty until a later release)
-  core/bodyweight.json        (empty until a later release)
+  core/bodyweight.json        dated bodyweight entries
   exercise/exercises.json
   exercise/programs.json
   exercise/plan.json
   exercise/templates.json
   exercise/sessions-YYYY-MM.json
   exercise/pain.json
+  cardio/run-YYYY-MM.json
+  cardio/bike-YYYY-MM.json
   nutrition/reserved.json     (v0.6 slot, no food logs)
   exports/                    weekly Strong CSV and backups
   errors/log.json
@@ -127,12 +129,12 @@ A release is really done when the items above are tried on the phone: log a work
 
 ## Roadmap
 
-Versions follow v0.x until the first full release, which will be 1.0. This build is v0.1.
+Versions follow v0.x until the first full release, which will be 1.0. This preview is v0.2.0.
 
 | Milestone | Was | What it covers |
 | --- | --- | --- |
-| v0.1 | v1.0 | Reliable logging. This build. |
-| v0.2 | v1.1 | Exam training. |
+| v0.1 | v1.0 | Reliable logging. |
+| v0.2 | v1.1 | Bodyweight volume, weekly plan, Run and Bike logging. This preview. |
 | v0.3 | v1.2 | Progress. |
 | v0.4 | v1.3 | Everyday fit. |
 | v0.5 | v1.4 | Flip extras. |
