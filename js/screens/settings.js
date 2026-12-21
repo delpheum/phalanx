@@ -365,11 +365,7 @@ export async function render(root, { navigate }) {
     ),
     h('section', { class: 'card' },
       h('h2', {}, 'Workout'),
-      toggleSwitch({
-        label: 'Lock completed sets',
-        checked: current.lockCompleted === true,
-        onChange: (lockCompleted) => save({ lockCompleted }),
-      }),
+      h('p', { class: 'hint' }, 'Checked sets lock weight and reps. Uncheck a set to edit it.'),
       toggleSwitch({
         label: 'Confirm before deleting a set',
         checked: current.confirmDeleteSet !== false,

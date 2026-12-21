@@ -9,6 +9,7 @@ import { applyFrameGuard, isFramed } from './frame.js';
 import { ensurePersistentStorage } from './persist-storage.js';
 import { installErrorHandlers, runScreen, SCREEN_FALLBACK } from './screen-guard.js';
 import { mountShell } from './shell.js';
+import { closeRestOverNotification } from './notify.js';
 import { paintStatus, scheduleSync, shouldRepaintHome } from './sync.js';
 
 const root = document.querySelector('#app');
@@ -176,8 +177,13 @@ async function start() {
   window.addEventListener('online', () => scheduleSync());
   window.addEventListener('offline', () => paintStatus());
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') scheduleSync();
-    else paintStatus();
+    if (document.visibilityState === 'visible') {
+      closeRestOverNotification();
+      scheduleSync();
+    } else paintStatus();
+  });
+  window.addEventListener('focus', () => {
+    closeRestOverNotification();
   });
   onAuth(() => {
     ensurePersistentStorage(undefined, (error) => logFailure('storage', error));

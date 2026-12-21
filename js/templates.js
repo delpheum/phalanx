@@ -30,6 +30,28 @@ function restFor(exerciseId, byId) {
   return 90;
 }
 
+export function formatRestClock(seconds) {
+  const value = Math.max(0, Math.round(Number(seconds) || 0));
+  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+}
+
+/** Read a stored rest time. Missing values stay unread; this does not rewrite the record. */
+export function templateRestSec(item, fallback = 90) {
+  const value = Number(item?.restSec);
+  return value > 0 ? value : fallback;
+}
+
+/** Accept seconds (`90`) or a clock (`1:30`). Invalid text keeps the fallback. */
+export function parseRestClock(text, fallback = 90) {
+  const raw = String(text || '').trim();
+  if (!raw) return fallback;
+  const clock = raw.match(/^(\d+):([0-5]?\d)$/);
+  if (clock) return Math.max(1, Number(clock[1]) * 60 + Number(clock[2]));
+  const seconds = Math.round(Number(raw.replace(',', '.')));
+  if (Number.isFinite(seconds) && seconds > 0) return seconds;
+  return fallback;
+}
+
 /**
  * @param {string | Date} [at]
  * @returns {import('../types/phalanx.d.ts').Template}
@@ -343,7 +365,7 @@ export function buildSessionFromTemplate({ template, at = new Date(), uuid }) {
         weight: null,
         reps: null,
         weightUnit: item.unit || 'lb',
-        restSec: item.restSec || 90,
+        restSec: templateRestSec(item),
         distance: null,
         distanceUnit: null,
         seconds: null,

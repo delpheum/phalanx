@@ -1,6 +1,6 @@
 import { getRaw, putDoc, removeQueueFor } from './db.js';
 import { fileKeyForSession, upsertSession } from './model.js';
-import { clearScheduledRest } from './notify.js';
+import { clearScheduledRest, closeRestNotifications } from './notify.js';
 import { paintStatus, scheduleSync } from './sync.js';
 import { nowIso } from './time.js';
 import { releaseWake } from './wake.js';
@@ -86,7 +86,10 @@ export async function cancelInProgressWorkout(session, io = {}) {
     getRaw,
     putDoc,
     removeQueueFor,
-    clearScheduledRest,
+    clearScheduledRest: async () => {
+      await clearScheduledRest();
+      await closeRestNotifications();
+    },
     releaseWake,
     scheduleSync,
     paintStatus,

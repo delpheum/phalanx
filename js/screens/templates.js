@@ -11,17 +11,15 @@ import {
   deleteTemplate,
   duplicateTemplate,
   exerciseSummary,
+  formatRestClock,
   moveExercise,
+  parseRestClock,
   renameTemplate,
   sortedTemplates,
   templateFromSession,
   templateName,
+  templateRestSec,
 } from '../templates.js';
-
-function restLabel(seconds) {
-  const value = Number(seconds) || 0;
-  return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
-}
 
 export const PICKER_HASH = '#/workout?pick=1';
 
@@ -257,14 +255,17 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
             await persist({ ...current, exercises: exercisesNext, edited: true });
           },
         })),
-        field('Rest seconds', h('input', {
-          inputmode: 'numeric',
-          value: String(item.restSec || 90),
-          'aria-label': `Rest for ${title}`,
+        field('Default rest', h('input', {
+          inputmode: 'text',
+          value: formatRestClock(templateRestSec(item)),
+          'aria-label': `Default rest for ${title}`,
+          'data-rest-default': '1',
           onchange: async (event) => {
-            const restSec = Math.max(1, Math.round(Number(event.target.value) || 90));
+            const restSec = parseRestClock(event.target.value, templateRestSec(item));
+            event.target.value = formatRestClock(restSec);
             const exercisesNext = current.exercises.map((row, rowIndex) => (rowIndex === index ? { ...row, restSec } : row));
             await persist({ ...current, exercises: exercisesNext, edited: true });
+            drawRows();
           },
         })),
         field('Note', h('input', {
@@ -276,7 +277,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
             await persist({ ...current, exercises: exercisesNext, edited: true });
           },
         })),
-        h('p', { class: 'hint' }, `Rest ${restLabel(item.restSec)}`),
+        h('p', { class: 'hint' }, `Workouts from this template rest ${formatRestClock(templateRestSec(item))} after a set.`),
       );
     }));
   }
