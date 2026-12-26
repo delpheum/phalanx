@@ -564,12 +564,17 @@ input:focus-visible, select:focus-visible {
   color: var(--accent-ink);
 }
 .hero-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
+.hero-actions .btn {
+  flex: 1 1 8.75rem;
+  min-width: 0;
+  padding-inline: 0.8rem;
+}
 .hero-start, .hero-floor, .weigh-pill { min-height: 52px; }
-.hero-floor { white-space: nowrap; }
+.hero-start, .hero-floor { white-space: nowrap; }
 .weigh-pill { width: 100%; }
 .meter { display: flex; flex-direction: column; gap: 0.3rem; }
 .meter-head { display: flex; justify-content: space-between; gap: 0.5rem; }

@@ -55,8 +55,9 @@ export async function mountShell(root, { navigate, screen }) {
   const docs = await listDocs().catch(() => []);
   const sessions = collectSessions(docs).filter((session) => session && !session.deleted);
   const active = findActive(sessions);
-  document.body.classList.toggle('has-session', Boolean(active));
-  if (!active) return;
+  const showBanner = Boolean(active) && screen !== 'workout';
+  document.body.classList.toggle('has-session', showBanner);
+  if (!showBanner) return;
 
   const banner = sessionBanner(active, navigate);
   root.append(banner);
@@ -118,7 +119,7 @@ function stroke(name, attrs) {
 function gearIcon() {
   return svg([
     stroke('circle', { cx: '12', cy: '12', r: '3' }),
-    stroke('path', { d: 'M12 3.5v2.2M12 18.3v2.2M4.8 7.2l1.9 1.1M17.3 15.7l1.9 1.1M4.8 16.8l1.9-1.1M17.3 8.3l1.9-1.1' }),
+    stroke('path', { d: 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' }),
   ], 22);
 }
 

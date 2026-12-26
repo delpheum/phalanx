@@ -22,7 +22,11 @@ test('the main chrome is a 4-tab bar with Settings as a top-right gear', () => {
   assert.doesNotMatch(shell, /aria-label': 'Menu'/);
   assert.match(shell, /aria-label': 'Settings'/);
   assert.match(shell, /settings-gear/);
+  assert.match(shell, /M19\.4 15a1\.7 1\.7 0 0 0 \.3 1\.8/);
+  assert.doesNotMatch(shell, /M12 3\.5v2\.2M12 18\.3v2\.2/);
   assert.match(shell, /session-banner/);
+  assert.match(shell, /screen !== 'workout'/);
+  assert.match(css, /\.hero-actions\s*\{[^}]*flex-wrap:\s*wrap/);
   assert.match(shell, /#\/settings/);
   assert.match(css, /\.settings-gear\s*\{[^}]*width:\s*48px/);
   assert.match(css, /\.settings-gear\s*\{[^}]*height:\s*48px/);
