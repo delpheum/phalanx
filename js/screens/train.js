@@ -9,6 +9,7 @@ import { lastFinishedLift, startWorkoutHash } from '../launch.js';
 import { renderCardio } from './cardio.js';
 import { renderTemplatePicker } from './templates.js';
 import { paintStatus } from '../sync.js';
+import { paintScreen } from '../shell.js';
 
 const PILLS = [
   ['lift', 'Lift'],
@@ -76,7 +77,7 @@ async function renderLift(root, { navigate, tab }) {
   const active = findActive(sessions);
   const last = lastFinishedLift(sessions);
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     ...trainChrome(navigate, tab),
     h('section', { class: 'card hero' },
       h('h2', {}, active ? (active.name || 'Workout') : 'Lift'),
@@ -116,7 +117,7 @@ async function renderLift(root, { navigate, tab }) {
         ));
       })) : h('p', { class: 'hint' }, 'No workouts yet.'),
     ),
-  ));
+  ), { navigate, screen: 'train' });
   paintStatus();
 }
 
@@ -127,7 +128,7 @@ async function renderHistory(root, { navigate, tab }) {
   const lifts = [...sessions, ...((samples || []).filter((session) => !session.deleted))]
     .sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     ...trainChrome(navigate, tab),
     h('section', {},
       h('h2', { class: 'section-title' }, 'Lifting'),
@@ -147,7 +148,7 @@ async function renderHistory(root, { navigate, tab }) {
         h('span', { class: 'hint' }, session.durationSec ? `${Math.round(session.durationSec / 60)} min` : 'Logged'),
       )))) : h('p', { class: 'hint' }, 'No Run or Bike sessions yet.'),
     ),
-  ));
+  ), { navigate, screen: 'train' });
   paintStatus();
 }
 

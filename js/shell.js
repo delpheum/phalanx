@@ -14,6 +14,12 @@ const TABS = [
 
 let bannerTimer = 0;
 
+/** @param {HTMLElement} root @param {Node} node @param {{ navigate?: Function, screen?: string }} [options] */
+export async function paintScreen(root, node, { navigate, screen } = {}) {
+  root.replaceChildren(node);
+  await mountShell(root, { navigate, screen: screen || document.body.dataset.screen || 'home' });
+}
+
 export async function mountShell(root, { navigate, screen }) {
   root.querySelectorAll('[data-shell]').forEach((node) => node.remove());
   if (bannerTimer) {

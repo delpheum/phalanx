@@ -8,6 +8,7 @@ import { nowIso, weekStartKey } from '../time.js';
 import { displayUnit } from '../units.js';
 import { readSettings } from '../db.js';
 import { cardioProgressionHint, progressionHints, toggleDay, weekPlanView } from '../weekly-plan.js';
+import { paintScreen } from '../shell.js';
 
 export async function render(root, { navigate }) {
   const [programDoc, planDoc, exerciseDoc, docs, settings] = await Promise.all([
@@ -63,7 +64,7 @@ export async function render(root, { navigate }) {
     }, label);
   }
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
       h('h1', {}, 'This week'),
@@ -93,7 +94,7 @@ export async function render(root, { navigate }) {
       h('p', {}, cardioProgressionHint(cardio, 'bike')),
     ),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/progress') }, 'Back to Progress'),
-  ));
+  ), { navigate, screen: 'week' });
 }
 
 export function destroy() {}

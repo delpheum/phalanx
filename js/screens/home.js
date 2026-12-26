@@ -8,6 +8,7 @@ import { getToken, signIn } from '../auth.js';
 import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
 import { ask, reportError } from '../dialog.js';
 import { paintStatus, scheduleSync } from '../sync.js';
+import { paintScreen } from '../shell.js';
 import { readTemplateRecords } from '../template-store.js';
 import { lastFinishedLift, lastUsedTemplate, startWorkoutHash } from '../launch.js';
 import { dayTotals, nutritionTargets, progressRatio } from '../nutrition.js';
@@ -116,7 +117,7 @@ export async function render(root, { navigate }) {
     : null;
 
   const heroName = active?.name || planned?.name || last?.name || 'Full Body';
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
       h('h1', {}, 'Today'),
@@ -156,15 +157,11 @@ export async function render(root, { navigate }) {
       meter('Protein', totals.protein, targets.protein, 'g'),
     ),
     h('section', { class: 'card weigh-card' },
-      h('div', { class: 'card-head' },
-        h('div', {},
-          h('h2', {}, 'Quick Weigh-In'),
-          h('p', { class: 'hint' }, todayWeight
-            ? `Today: ${trimNum(todayWeight.weight)} ${todayWeight.unit || unit}`
-            : (latest ? `Last: ${trimNum(latest.weight)} ${latest.unit || unit}` : 'No weight logged yet.')),
-        ),
-        h('button', { type: 'button', class: 'btn primary weigh-pill', onclick: logWeight }, 'Log Weight'),
-      ),
+      h('h2', {}, 'Quick Weigh-In'),
+      h('p', { class: 'hint' }, todayWeight
+        ? `Today: ${trimNum(todayWeight.weight)} ${todayWeight.unit || unit}`
+        : (latest ? `Last: ${trimNum(latest.weight)} ${latest.unit || unit}` : 'No weight logged yet.')),
+      h('button', { type: 'button', class: 'btn primary weigh-pill', onclick: logWeight }, 'Log Weight'),
     ),
     (samples || []).length ? h('section', { class: 'card' },
       h('h2', {}, 'Sample workouts'),
@@ -213,7 +210,7 @@ export async function render(root, { navigate }) {
       install,
       h('p', { class: 'hint' }, 'Phalanx asks Google only for files it creates. ', h('a', { href: './privacy.html' }, 'Privacy policy')),
     ),
-  ));
+  ), { navigate, screen: 'home' });
   paintStatus();
 }
 
@@ -224,9 +221,12 @@ function meter(label, value, target, unit) {
       h('span', {}, label),
       h('span', { class: 'hint' }, `${Math.round(value)} / ${Math.round(target)}${unit}`),
     ),
-    h('div', { class: 'meter-track', role: 'progressbar', 'aria-valuenow': String(Math.round(value)), 'aria-valuemin': '0', 'aria-valuemax': String(Math.round(target)), 'aria-label': label },
-      h('span', { class: 'meter-fill', style: `width:${Math.round(ratio * 100)}%` }),
-    ),
+    h('progress', {
+      class: 'meter-track',
+      max: '100',
+      value: String(Math.round(ratio * 100)),
+      'aria-label': label,
+    }),
   );
 }
 

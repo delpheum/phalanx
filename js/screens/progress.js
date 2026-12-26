@@ -8,6 +8,7 @@ import { formatDisplayDate } from '../time.js';
 import { bodyWeightUnit, displayUnit, distancePreference, trimNum } from '../units.js';
 import { formatPace, formatSpeed } from '../cardio.js';
 import { paintStatus } from '../sync.js';
+import { paintScreen } from '../shell.js';
 
 const PILLS = [
   ['lift', 'Lift'],
@@ -33,7 +34,7 @@ export async function render(root, { navigate, params }) {
   const bodyUnit = bodyWeightUnit(settings);
   const distanceUnit = distancePreference(settings);
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
       h('h1', {}, 'Progress'),
@@ -51,7 +52,7 @@ export async function render(root, { navigate, params }) {
       : tab === 'cardio' ? cardioSection(collectCardio(docs), distanceUnit, navigate)
         : liftSection(sessions, byId, settings, unit, navigate),
     h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/week') }, 'This week'),
-  ));
+  ), { navigate, screen: 'progress' });
   paintStatus();
 }
 

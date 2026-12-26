@@ -12,6 +12,7 @@ import { estimate1RM } from '../onerm.js';
 import { formatDisplayDate, formatDisplayTime, formatDuration } from '../time.js';
 import { displayUnit } from '../units.js';
 import { readSettings } from '../db.js';
+import { paintScreen } from '../shell.js';
 
 export async function render(root, { navigate, params }) {
   const id = params.get('id');
@@ -24,10 +25,10 @@ export async function render(root, { navigate, params }) {
   ]);
   const session = [...collectSessions(docs), ...(samples || [])].find((item) => item && item.id === id);
   if (!session) {
-    root.replaceChildren(h('main', { class: 'screen' },
+    await paintScreen(root, h('main', { class: 'screen' },
       h('p', {}, 'That workout is not on this phone.'),
       h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/') }, 'Back'),
-    ));
+    ), { navigate, screen: 'summary' });
     return;
   }
   const byId = exerciseById(exerciseDoc?.records || []);
@@ -52,7 +53,7 @@ export async function render(root, { navigate, params }) {
     exerciseFor: (id) => byId.get(id),
     bodyweight,
   });
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/train?tab=history') }, 'Back'),
       h('h1', {}, session.name || 'Workout'),
@@ -83,7 +84,7 @@ export async function render(root, { navigate, params }) {
       group.notes ? h('p', { class: 'hint' }, group.notes) : null,
       h('ul', { class: 'plain' }, group.sets.map((set) => h('li', {}, setLine(set, settings, byId.get(group.id))))),
     )),
-  ));
+  ), { navigate, screen: 'summary' });
 }
 
 function setLine(set, settings, exercise) {

@@ -6,6 +6,7 @@ import { openExercisePicker } from '../exercise-pick.js';
 import { FILES } from '../model.js';
 import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
 import { formatDisplayDate } from '../time.js';
+import { paintScreen } from '../shell.js';
 import {
   createTemplate,
   deleteTemplate,
@@ -111,7 +112,7 @@ export async function renderTemplatePicker(root, { navigate, inProgress = false,
     }
   }
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     ...(chrome || [
       h('header', { class: 'top' },
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/train?tab=templates') }, 'Back'),
@@ -168,7 +169,7 @@ export async function renderTemplatePicker(root, { navigate, inProgress = false,
         ),
       );
     }),
-  ));
+  ), { navigate, screen: 'templates' });
 }
 
 function renderEditor(root, { navigate, records, template, exercises, names }) {
@@ -285,7 +286,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
   }
 
   drawRows();
-  root.replaceChildren(h('main', { class: 'screen' },
+  paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate(PICKER_HASH) }, 'Back'),
       h('h1', {}, 'Edit template'),
@@ -340,7 +341,7 @@ function renderEditor(root, { navigate, records, template, exercises, names }) {
       },
     }, 'Delete template'),
     h('p', { class: 'hint' }, templateName(current.name)),
-  ));
+  ), { navigate, screen: 'templates' });
 }
 
 export function destroy() {}

@@ -8,6 +8,7 @@ import { ensureStarterTemplates } from '../template-store.js';
 import { bindingFromDecisions, customExerciseFromStrong, pairingDecision } from '../names.js';
 import { withCatalog } from '../catalog.js';
 import { FILES } from '../model.js';
+import { paintScreen } from '../shell.js';
 
 export async function render(root, { navigate }) {
   const pending = await getMeta('pendingImport');
@@ -81,7 +82,7 @@ export async function render(root, { navigate }) {
   function paint() {
     const ambiguous = decisions.filter((decision) => decision.needsChoice);
     const auto = decisions.filter((decision) => !decision.needsChoice);
-    root.replaceChildren(h('main', { class: 'screen' },
+    paintScreen(root, h('main', { class: 'screen' },
       h('header', { class: 'top' },
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/settings') }, 'Back'),
         h('h1', {}, ambiguous.length ? 'Check exercises' : 'Import ready'),
@@ -143,7 +144,7 @@ export async function render(root, { navigate }) {
           onclick: () => finish(),
         }, 'Import'),
       ),
-    ));
+    ), { navigate, screen: 'pair' });
   }
 
   let importing = false;

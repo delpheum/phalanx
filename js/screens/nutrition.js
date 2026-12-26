@@ -11,9 +11,11 @@ import {
   progressRatio,
 } from '../nutrition.js';
 import { paintStatus, scheduleSync } from '../sync.js';
+import { paintScreen } from '../shell.js';
 import { etDate, nowIso } from '../time.js';
 
-export async function render(root, { params }) {
+/** @param {HTMLElement} root @param {{ params?: URLSearchParams, navigate?: Function }} [ctx] */
+export async function render(root, { params, navigate } = {}) {
   const [settings, doc] = await Promise.all([
     readSettings(),
     getDoc(FILES.nutritionLog),
@@ -34,7 +36,7 @@ export async function render(root, { params }) {
   async function saveRecords(next) {
     await saveRecordFile(FILES.nutritionLog, 'phalanx.nutrition.log', next);
     scheduleSync();
-    render(root, { params });
+    render(root, { params, navigate });
   }
 
   async function addFood(partial) {
@@ -53,10 +55,10 @@ export async function render(root, { params }) {
   }
 
   async function saveTargets() {
-    const calorieTarget = Number(root.querySelector('[data-target="calories"]')?.value);
-    const proteinTarget = Number(root.querySelector('[data-target="protein"]')?.value);
-    const carbTarget = Number(root.querySelector('[data-target="carbs"]')?.value);
-    const fatTarget = Number(root.querySelector('[data-target="fat"]')?.value);
+    const calorieTarget = Number(/** @type {HTMLInputElement | null} */ (root.querySelector('[data-target="calories"]'))?.value);
+    const proteinTarget = Number(/** @type {HTMLInputElement | null} */ (root.querySelector('[data-target="protein"]'))?.value);
+    const carbTarget = Number(/** @type {HTMLInputElement | null} */ (root.querySelector('[data-target="carbs"]'))?.value);
+    const fatTarget = Number(/** @type {HTMLInputElement | null} */ (root.querySelector('[data-target="fat"]'))?.value);
     if (!(calorieTarget > 0) || !(proteinTarget > 0) || !(carbTarget > 0) || !(fatTarget > 0)) {
       reportError('Enter targets greater than zero.', 'Targets were not saved');
       return;
@@ -70,10 +72,10 @@ export async function render(root, { params }) {
       updatedAt: nowIso(),
     }]);
     scheduleSync();
-    render(root, { params });
+    render(root, { params, navigate });
   }
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
       h('h1', {}, 'Fuel'),
@@ -133,7 +135,7 @@ export async function render(root, { params }) {
       ),
       h('button', { type: 'button', class: 'btn ghost', onclick: saveTargets }, 'Save targets'),
     ),
-  ));
+  ), { navigate, screen: 'fuel' });
   paintStatus();
   if (focusLog) nameInput.focus();
 }
@@ -145,9 +147,12 @@ function meter(label, value, target, unit) {
       h('span', {}, label),
       h('span', { class: 'hint' }, `${Math.round(value)} / ${Math.round(target)}${unit}`),
     ),
-    h('div', { class: 'meter-track', role: 'progressbar', 'aria-valuenow': String(Math.round(value)), 'aria-valuemin': '0', 'aria-valuemax': String(Math.round(target)), 'aria-label': label },
-      h('span', { class: 'meter-fill', style: `width:${Math.round(ratio * 100)}%` }),
-    ),
+    h('progress', {
+      class: 'meter-track',
+      max: '100',
+      value: String(Math.round(ratio * 100)),
+      'aria-label': label,
+    }),
   );
 }
 

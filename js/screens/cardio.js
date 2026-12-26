@@ -10,6 +10,7 @@ import {
   makeCardioSession,
 } from '../cardio.js';
 import { scheduleSync, paintStatus } from '../sync.js';
+import { paintScreen } from '../shell.js';
 import { etDate, formatDisplayDate, nowIso } from '../time.js';
 import { distancePreference, trimNum } from '../units.js';
 
@@ -103,7 +104,7 @@ export async function renderCardio(root, { kind, navigate, chrome = null, floor 
     ),
   ];
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     ...header,
     h('section', { class: 'card hero' },
       h('h2', {}, titleFor(kind)),
@@ -160,7 +161,7 @@ export async function renderCardio(root, { kind, navigate, chrome = null, floor 
         ));
       })) : h('p', { class: 'hint' }, `No ${kind} sessions yet.`),
     ),
-  ));
+  ), { navigate, screen: kind });
   paintStatus();
 }
 

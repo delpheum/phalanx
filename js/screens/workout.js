@@ -21,6 +21,7 @@ import { toStrongExerciseName } from '../names.js';
 import { readSettings } from '../db.js';
 import { claimSave, hasClaim, releaseSave, saveOnce } from '../once.js';
 import { scheduleSync } from '../sync.js';
+import { paintScreen } from '../shell.js';
 import { addSeconds, nowIso } from '../time.js';
 import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
 import { floorTemplate, lastFinishedLift, lastUsedTemplate, repeatSession } from '../launch.js';
@@ -434,7 +435,7 @@ export async function render(root, { navigate, params }) {
         }, 'Add set'),
       );
     });
-    root.replaceChildren(h('main', { class: 'screen workout' },
+    paintScreen(root, h('main', { class: 'screen workout' },
       h('header', { class: 'top' },
         h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/train') }, 'Back'),
         h('h1', {}, session.name || 'Workout'),
@@ -451,7 +452,7 @@ export async function render(root, { navigate, params }) {
       h('button', { type: 'button', class: 'btn primary finish-workout', disabled: hasClaim('finish', session.id), onclick: () => finish() }, 'Finish'),
       h('button', { type: 'button', class: 'btn ghost save-template', disabled: hasClaim('template', session.id), onclick: () => saveAsTemplate() }, 'Save as template'),
       rest,
-    ));
+    ), { navigate, screen: 'workout' });
     window.scrollTo(0, y);
     checkClock();
   }
