@@ -73,16 +73,33 @@ export function shownWeight(set, unit) {
   return trimNum(convertWeight(set.weight, set.weightUnit || 'lb', unit));
 }
 
-export function placeholderWeight(set, unit) {
+export function placeholderWeight(set, unit, previous = null) {
+  if (previous?.weight != null) {
+    return trimNum(convertWeight(previous.weight, previous.weightUnit || 'lb', unit));
+  }
   if (set?.targetWeight == null) return '';
   return trimNum(convertWeight(set.targetWeight, set.weightUnit || 'lb', unit));
+}
+
+export function placeholderReps(set, previous = null) {
+  if (previous?.reps != null) return String(previous.reps);
+  if (set?.targetReps == null) return '';
+  return String(set.targetReps);
+}
+
+export function bumpLoad(value, delta) {
+  const next = Number(value);
+  const step = Number(delta);
+  if (!Number.isFinite(step)) return Number.isFinite(next) ? next : 0;
+  const base = Number.isFinite(next) ? next : 0;
+  return Math.max(0, Math.round((base + step) * 10) / 10);
 }
 
 /**
  * Empty fields log the target. A typed number overrides that field.
  * If the visible text is only the converted stored value, the stored number and unit stay.
  */
-export function resolveCheck({ set, weightText, repsText, addedText = '', displayUnit, mode = 'bar', at = new Date() }) {
+export function resolveCheck({ set, weightText, repsText, addedText = '', displayUnit, mode = 'bar', at = new Date(), previous = null }) {
   const next = { ...set, updatedAt: nowIso(at) };
   const weight = parseTyped(weightText);
   const added = parseTyped(addedText);
@@ -95,7 +112,8 @@ export function resolveCheck({ set, weightText, repsText, addedText = '', displa
     next.addedWeight = added.empty ? null : added.value;
     next.addedWeightUnit = added.empty ? (set.addedWeightUnit || null) : displayUnit;
     if (reps.empty) {
-      if (set.targetReps != null) next.reps = set.targetReps;
+      if (previous?.reps != null) next.reps = previous.reps;
+      else if (set.targetReps != null) next.reps = set.targetReps;
     } else {
       next.reps = reps.value;
     }
@@ -108,20 +126,31 @@ export function resolveCheck({ set, weightText, repsText, addedText = '', displa
   }
   if (weight.bad) return { ok: false, error: 'Enter weight as a number.' };
   const shown = shownWeight(set, displayUnit);
-  const placeholder = placeholderWeight(set, displayUnit);
+  const placeholder = placeholderWeight(set, displayUnit, previous);
   if (weight.empty) {
-    if (set.targetWeight != null) next.weight = set.targetWeight;
+    if (previous?.weight != null) {
+      next.weight = previous.weight;
+      next.weightUnit = previous.weightUnit || set.weightUnit || 'lb';
+    } else if (set.targetWeight != null) next.weight = set.targetWeight;
   } else if (weightText.trim().replace(',', '.') === shown && set.weight != null) {
     next.weight = set.weight;
     next.weightUnit = set.weightUnit;
-  } else if (set.weight == null && weightText.trim().replace(',', '.') === placeholder && set.targetWeight != null) {
-    next.weight = set.targetWeight;
+  } else if (set.weight == null && weightText.trim().replace(',', '.') === placeholder) {
+    if (previous?.weight != null) {
+      next.weight = previous.weight;
+      next.weightUnit = previous.weightUnit || 'lb';
+    } else if (set.targetWeight != null) next.weight = set.targetWeight;
+    else {
+      next.weight = weight.value;
+      next.weightUnit = displayUnit;
+    }
   } else {
     next.weight = weight.value;
     next.weightUnit = displayUnit;
   }
   if (reps.empty) {
-    if (set.targetReps != null) next.reps = set.targetReps;
+    if (previous?.reps != null) next.reps = previous.reps;
+    else if (set.targetReps != null) next.reps = set.targetReps;
   } else {
     next.reps = reps.value;
   }

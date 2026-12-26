@@ -10,6 +10,7 @@ import {
   makeCardioSession,
 } from '../cardio.js';
 import { scheduleSync, paintStatus } from '../sync.js';
+import { paintScreen } from '../shell.js';
 import { etDate, formatDisplayDate, nowIso } from '../time.js';
 import { distancePreference, trimNum } from '../units.js';
 
@@ -17,11 +18,12 @@ function titleFor(kind) {
   return kind === 'bike' ? 'Bike' : 'Run';
 }
 
-/** @param {HTMLElement} root @param {{ kind: string }} options */
-export async function renderCardio(root, { kind }) {
+/** @param {HTMLElement} root @param {{ kind: string, navigate?: Function, chrome?: any[], floor?: boolean }} options */
+export async function renderCardio(root, { kind, navigate, chrome = null, floor = false }) {
   const [docs, settings] = await Promise.all([listDocs(), readSettings()]);
   const unit = distancePreference(settings);
   const sessions = liveCardio(collectCardio(docs, kind), kind);
+  const last = sessions[0] || null;
   const dateInput = h('input', { type: 'date', 'aria-label': `${titleFor(kind)} date`, value: etDate(new Date()) });
   const minutesInput = h('input', { inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Duration minutes', placeholder: 'min' });
   const secondsInput = h('input', { inputmode: 'numeric', autocomplete: 'off', 'aria-label': 'Duration seconds', placeholder: 'sec' });
@@ -44,6 +46,18 @@ export async function renderCardio(root, { kind }) {
   secondsInput.addEventListener('input', refreshPace);
   distanceInput.addEventListener('input', refreshPace);
 
+  function fillFrom(session, minutes) {
+    if (minutes) minutesInput.value = String(minutes);
+    else if (session?.durationSec) {
+      minutesInput.value = String(Math.floor(session.durationSec / 60));
+      secondsInput.value = String(session.durationSec % 60);
+    }
+    if (session?.distance != null) distanceInput.value = String(session.distance);
+    if (session?.notes) notesInput.value = session.notes;
+    refreshPace();
+    minutesInput.focus();
+  }
+
   async function save() {
     const durationSec = durationFromMinutes(minutesInput.value, secondsInput.value || 0);
     const distance = distanceInput.value.trim() === '' ? null : Number(String(distanceInput.value).replace(',', '.'));
@@ -63,7 +77,7 @@ export async function renderCardio(root, { kind }) {
     try {
       await saveCardioSession(session);
       scheduleSync();
-      renderCardio(root, { kind });
+      renderCardio(root, { kind, navigate, chrome, floor });
     } catch (error) {
       reportError(error?.message || 'This session could not be saved on this phone.', 'Could not save');
     }
@@ -79,15 +93,42 @@ export async function renderCardio(root, { kind }) {
     if (!yes) return;
     await saveCardioSession({ ...session, deleted: true, updatedAt: nowIso() });
     scheduleSync();
-    renderCardio(root, { kind });
+    renderCardio(root, { kind, navigate, chrome, floor });
   }
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  const header = chrome || [
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
       h('h1', {}, titleFor(kind)),
       h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
     ),
+  ];
+
+  await paintScreen(root, h('main', { class: 'screen' },
+    ...header,
+    h('section', { class: 'card hero' },
+      h('h2', {}, titleFor(kind)),
+      h('div', { class: 'hero-actions' },
+        h('button', {
+          type: 'button',
+          class: 'btn primary',
+          onclick: () => minutesInput.focus(),
+        }, 'Start'),
+        floor ? h('button', {
+          type: 'button',
+          class: 'btn ghost',
+          onclick: () => fillFrom(null, 20),
+        }, '20-min Floor') : null,
+      ),
+    ),
+    last ? h('button', {
+      type: 'button',
+      class: 'list-btn repeat-card',
+      onclick: () => fillFrom(last),
+    },
+      h('span', {}, 'Repeat Last Session'),
+      h('span', { class: 'hint' }, `${formatDisplayDate(`${last.date}T12:00:00-05:00`)} · ${Math.round((last.durationSec || 0) / 60)} min`),
+    ) : null,
     h('section', { class: 'card' },
       h('h2', {}, `Log a ${kind}`),
       field('Date', dateInput),
@@ -101,7 +142,7 @@ export async function renderCardio(root, { kind }) {
       h('button', { type: 'button', class: 'btn primary', onclick: save }, `Save ${kind}`),
     ),
     h('section', {},
-      h('h2', { class: 'section-title' }, 'Recent'),
+      h('h2', { class: 'section-title' }, 'Recent sessions'),
       sessions.length ? h('ul', { class: 'list' }, sessions.slice(0, 12).map((session) => {
         const bits = [
           session.durationSec ? `${Math.round(session.durationSec / 60)} min` : '',
@@ -120,13 +161,13 @@ export async function renderCardio(root, { kind }) {
         ));
       })) : h('p', { class: 'hint' }, `No ${kind} sessions yet.`),
     ),
-  ));
+  ), { navigate, screen: kind });
   paintStatus();
 }
 
 export async function render(root, ctx) {
   const kind = document.body.dataset.screen === 'bike' ? 'bike' : 'run';
-  return renderCardio(root, { ...ctx, kind });
+  return renderCardio(root, { ...ctx, kind, floor: kind === 'run' });
 }
 
 export function destroy() {}

@@ -120,7 +120,7 @@ export async function paintStatus() {
 
 /** Home lists the workouts a sync just pulled. Leave Settings and a workout alone, and do not steal a field. */
 export function shouldRepaintHome(screen, activeTag) {
-  if (screen !== 'home' && screen !== 'run' && screen !== 'bike' && screen !== 'week' && screen !== 'bodyweight') return false;
+  if (!['home', 'today', 'train', 'fuel', 'nutrition', 'progress', 'run', 'bike', 'week', 'bodyweight'].includes(screen)) return false;
   return activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT';
 }
 

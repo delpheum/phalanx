@@ -20,6 +20,7 @@ export const FILES = {
   pain: 'exercise/pain.json',
   errors: 'errors/log.json',
   nutrition: 'nutrition/reserved.json',
+  nutritionLog: 'nutrition/log.json',
 };
 
 export function sessionsKey(month) {
@@ -78,6 +79,10 @@ export function defaultSettings(at = SEED_AT) {
     weatherLat: null,
     weatherLon: null,
     weeklyExportWeek: '',
+    calorieTarget: 2200,
+    proteinTarget: 160,
+    carbTarget: 220,
+    fatTarget: 70,
     deleted: false,
   };
 }
@@ -210,6 +215,7 @@ export function seedDocuments(at = SEED_AT) {
       note: 'Reserved for the v0.6 nutrition module. v0.1 does not store food logs.',
       deleted: false,
     }], at),
+    [FILES.nutritionLog]: envelope('phalanx.nutrition.log', [], at),
   };
 }
 

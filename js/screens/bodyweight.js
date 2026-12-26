@@ -6,6 +6,7 @@ import { FILES } from '../model.js';
 import { scheduleSync } from '../sync.js';
 import { etDate, formatDisplayDate, nowIso } from '../time.js';
 import { bodyWeightUnit, convertWeight, trimNum } from '../units.js';
+import { paintScreen } from '../shell.js';
 
 export async function render(root, { navigate }) {
   const [doc, settings] = await Promise.all([
@@ -50,9 +51,9 @@ export async function render(root, { navigate }) {
     render(root, { navigate });
   }
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/settings') }, 'Back'),
+      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/progress?tab=body') }, 'Back'),
       h('h1', {}, 'Bodyweight'),
       h('p', { class: 'hint' }, 'Log a dated bodyweight yourself. Phalanx never fills this in for you.'),
     ),
@@ -73,7 +74,7 @@ export async function render(root, { navigate }) {
     settings.bodyWeight != null && !entries.length
       ? h('p', { class: 'hint' }, 'A body weight saved in Settings is still used for volume until you add a dated entry.')
       : null,
-  ));
+  ), { navigate, screen: 'bodyweight' });
 }
 
 export function destroy() {}

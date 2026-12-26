@@ -35,6 +35,7 @@ import { resetDriveCache } from '../drive.js';
 import { displayLocation, formatPlace, geocodeSearchUrl } from '../places.js';
 import { bodyWeightUnit, displayUnit, distancePreference } from '../units.js';
 import { nowIso, weekStartKey } from '../time.js';
+import { paintScreen } from '../shell.js';
 
 let current = null;
 
@@ -315,7 +316,7 @@ export async function render(root, { navigate }) {
   const restMain = h('input', { value: String(current.restMainSec ?? 150), inputmode: 'numeric', 'aria-label': 'Main lift rest in seconds' });
   const restAccessory = h('input', { value: String(current.restAccessorySec ?? 90), inputmode: 'numeric', 'aria-label': 'Accessory rest in seconds' });
 
-  root.replaceChildren(h('main', { class: 'screen' },
+  await paintScreen(root, h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
       h('h1', {}, 'Settings'),
@@ -535,7 +536,7 @@ export async function render(root, { navigate }) {
       h('p', {}, `Phalanx ${APP_VERSION}`),
       h('p', {}, `Workouts logged: ${loggedCount}`),
     ),
-  ));
+  ), { navigate, screen: 'settings' });
   paintStatus();
 }
 
