@@ -186,7 +186,10 @@ export async function clearAll() {
 }
 
 export async function seedIfEmpty({ sample = true } = {}) {
-  if (await getMeta('seeded')) return false;
+  if (await getMeta('seeded')) {
+    await ensureMissingDocs();
+    return false;
+  }
   const docs = seedDocuments();
   let wrote = false;
   for (const [key, doc] of Object.entries(docs)) {
@@ -200,6 +203,16 @@ export async function seedIfEmpty({ sample = true } = {}) {
   }
   await setMeta('seeded', true);
   return wrote;
+}
+
+/** Existing installs keep their files. A new empty file is added only when that key is missing. */
+export async function ensureMissingDocs() {
+  const docs = seedDocuments();
+  for (const [key, doc] of Object.entries(docs)) {
+    const existing = await getRaw(key);
+    if (existing?.doc) continue;
+    await putDoc(key, doc, { dirty: false });
+  }
 }
 
 export async function readSettings() {

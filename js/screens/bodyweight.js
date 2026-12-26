@@ -52,7 +52,7 @@ export async function render(root, { navigate }) {
 
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/settings') }, 'Back'),
+      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/progress?tab=body') }, 'Back'),
       h('h1', {}, 'Bodyweight'),
       h('p', { class: 'hint' }, 'Log a dated bodyweight yourself. Phalanx never fills this in for you.'),
     ),

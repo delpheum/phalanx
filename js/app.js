@@ -15,12 +15,16 @@ import { paintStatus, scheduleSync, shouldRepaintHome } from './sync.js';
 const root = document.querySelector('#app');
 const screens = {
   home: () => import('./screens/home.js'),
+  today: () => import('./screens/home.js'),
+  train: () => import('./screens/train.js'),
   workout: () => import('./screens/workout.js'),
   settings: () => import('./screens/settings.js'),
   pair: () => import('./screens/pair.js'),
   summary: () => import('./screens/summary.js'),
   templates: () => import('./screens/templates.js'),
   nutrition: () => import('./screens/nutrition.js'),
+  fuel: () => import('./screens/nutrition.js'),
+  progress: () => import('./screens/progress.js'),
   run: () => import('./screens/run.js'),
   bike: () => import('./screens/bike.js'),
   week: () => import('./screens/week.js'),
@@ -72,10 +76,10 @@ async function show() {
         onclick: () => navigate(copy.hash),
       }, copy.action),
     ));
-    mountShell(root, { navigate, screen: route.screen });
+    await mountShell(root, { navigate, screen: route.screen });
     return;
   }
-  mountShell(root, { navigate, screen: route.screen });
+  await mountShell(root, { navigate, screen: route.screen });
   offerUpdate();
   paintStatus();
 }
@@ -193,7 +197,7 @@ async function start() {
     ensurePersistentStorage(undefined, (error) => logFailure('storage', error));
     scheduleSync();
     const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-    if (!typing && (document.body.dataset.screen === 'home' || document.body.dataset.screen === 'settings')) show();
+    if (!typing && ['home', 'today', 'settings', 'train', 'fuel', 'nutrition', 'progress'].includes(document.body.dataset.screen)) show();
   });
   document.addEventListener('phalanx-sync', () => {
     const tag = document.activeElement?.tagName || '';

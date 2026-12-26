@@ -12,7 +12,7 @@ export function volumeCard(moved, { promptHref = '#/bodyweight' } = {}) {
       ),
       moved?.missingBodyweight || moved?.estimatedBodyweight == null
         ? h('div', {},
-          h('p', { class: 'stat' }, '—'),
+          h('p', { class: 'stat' }, 'n/a'),
           h('p', { class: 'hint' }, 'Est. bodyweight'),
         )
         : h('div', {},

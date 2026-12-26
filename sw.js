@@ -1,8 +1,8 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.2.0). Activate deletes every other cache, including phalanx-0.1.24 and phalanx-1.0.x.
-// The name is compared for equality. "0.2.0" is not ordered against "0.1.24".
+// Cache key is phalanx-<APP_VERSION> (v0.3.0). Activate deletes every other cache, including phalanx-0.2.0 and phalanx-1.0.x.
+// The name is compared for equality. "0.3.0" is not ordered against "0.2.0".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
 // Paths are relative to this file. That directory is /phalanx/ on GitHub Pages and / on delpheum-phalanx.pages.dev.
@@ -46,6 +46,9 @@ const FILES = [
   './js/load.js',
   './js/bodyweight.js',
   './js/cardio.js',
+  './js/nutrition.js',
+  './js/progress.js',
+  './js/launch.js',
   './js/weekly-plan.js',
   './js/volume-view.js',
   './js/templates.js',
@@ -72,6 +75,8 @@ const FILES = [
   './js/screens/summary.js',
   './js/screens/templates.js',
   './js/screens/nutrition.js',
+  './js/screens/train.js',
+  './js/screens/progress.js',
   './js/screens/run.js',
   './js/screens/bike.js',
   './js/screens/cardio.js',

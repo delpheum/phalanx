@@ -92,7 +92,7 @@ export async function render(root, { navigate }) {
       h('p', {}, cardioProgressionHint(cardio, 'run')),
       h('p', {}, cardioProgressionHint(cardio, 'bike')),
     ),
-    h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/') }, 'Back to Lift'),
+    h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/progress') }, 'Back to Progress'),
   ));
 }
 

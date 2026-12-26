@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.3.0
+
+Preview. Today, Train, Fuel, and Progress sit on a persistent bottom bar, and Settings is a gear in the top right. Today starts the next workout or a 20-min Floor session, shows calorie and protein progress, and logs bodyweight in one place. Train keeps Lift, Run, Bike, Templates, and History in view. Active sets show last time, previous values as placeholders, and +2.5 / +5 load and +1 rep steppers. Fuel logs food against daily targets. Progress groups lifting PRs, bodyweight, and cardio benchmarks. An in-progress workout stays reachable from a banner on every tab. Existing workout, bodyweight, Drive, and sign-in files stay in the same format. Food logs use `nutrition/log.json`. The reserved nutrition file is unchanged.
+
 ## 0.2.0
 
 Preview. Bodyweight volume uses a dated bodyweight log and a fixed force-plate percent table, shown as Lifted plus Est. bodyweight. Totals are recomputed when shown and stored workouts are not rewritten. Run and Bike log basic sessions. A weekly plan shows planned days against finished sessions, with simple progression hints. Settings is a gear button in the corner of the opened menu.

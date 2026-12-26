@@ -13,24 +13,24 @@ function block(selector) {
   return match[1];
 }
 
-test('dark theme is true black with a green action color and a blue link', () => {
+test('dark theme is a soft charcoal page with a mint action color and a blue link', () => {
   const root = block(':root');
-  assert.match(root, /--bg:\s*#000000/);
-  assert.match(root, /--elev:\s*#141418/);
-  assert.match(root, /--elev-2:\s*#383838/);
-  assert.match(root, /--accent:\s*#5ec24a/);
-  assert.match(root, /--link:\s*#4aa6e6/);
-  assert.match(prefs, /#000000/);
+  assert.match(root, /--bg:\s*#12151c/);
+  assert.match(root, /--elev:\s*#1b2130/);
+  assert.match(root, /--elev-2:\s*#2a3346/);
+  assert.match(root, /--accent:\s*#6dcea0/);
+  assert.match(root, /--link:\s*#7eb6ea/);
+  assert.match(prefs, /#12151c/);
 });
 
 test('light theme stays a light page with white cards', () => {
   const light = block(':root\\[data-theme="light"\\]');
-  assert.match(light, /--bg:\s*#f2f2f4/);
+  assert.match(light, /--bg:\s*#eef2f7/);
   assert.match(light, /--elev:\s*#ffffff/);
-  assert.match(light, /--text:\s*#121214/);
-  assert.match(light, /--accent-text:\s*#1a7a3c/);
-  assert.match(css, /@media \(prefers-color-scheme: light\)[\s\S]*:root\[data-theme="system"\][\s\S]*--bg:\s*#f2f2f4/);
-  assert.match(prefs, /#f2f2f4/);
+  assert.match(light, /--text:\s*#1a1f2b/);
+  assert.match(light, /--accent-text:\s*#1f7a52/);
+  assert.match(css, /@media \(prefers-color-scheme: light\)[\s\S]*:root\[data-theme="system"\][\s\S]*--bg:\s*#eef2f7/);
+  assert.match(prefs, /#eef2f7/);
 });
 
 test('cards, banners, recent rows, and the footer share one borderless surface', () => {

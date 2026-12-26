@@ -23,6 +23,7 @@ import { claimSave, hasClaim, releaseSave, saveOnce } from '../once.js';
 import { scheduleSync } from '../sync.js';
 import { addSeconds, nowIso } from '../time.js';
 import { readTemplateRecords, saveTemplateRecords } from '../template-store.js';
+import { floorTemplate, lastFinishedLift, lastUsedTemplate, repeatSession } from '../launch.js';
 import { renderTemplatePicker, saveSessionAsTemplate } from './templates.js';
 import {
   buildEmptySession,
@@ -41,6 +42,8 @@ import {
   findActive,
   formatPrevious,
   painMessage,
+  bumpLoad,
+  placeholderReps,
   placeholderWeight,
   previousSet,
   resolveCheck,
@@ -83,11 +86,14 @@ export async function render(root, { navigate, params }) {
   const templateId = params?.get('template') || '';
   const empty = params?.get('empty') === '1';
   const pick = params?.get('pick') === '1';
-  if (pick || (!session && !templateId && !empty)) {
+  const go = params?.get('go') === '1';
+  const floor = params?.get('floor') === '1';
+  const repeat = params?.get('repeat') === '1';
+  if (pick) {
     await renderTemplatePicker(root, { navigate, inProgress: Boolean(session) });
     return;
   }
-  if (session && (templateId || empty)) {
+  if (session && (templateId || empty || go || floor || repeat)) {
     await tell(root, {
       title: 'A workout is in progress',
       text: 'Finish or cancel it before starting another.',
@@ -97,17 +103,34 @@ export async function render(root, { navigate, params }) {
   }
   if (!session) {
     const templates = await readTemplateRecords();
-    const template = templates.find((item) => item.id === templateId && !item.deleted);
-    if (templateId && !template) {
-      await renderTemplatePicker(root, { navigate });
-      return;
-    }
-    session = template
-      ? buildSessionFromTemplate({ template, uuid: () => crypto.randomUUID() })
-      : buildEmptySession({ uuid: () => crypto.randomUUID() });
-    if (template) {
-      const used = markTemplateUsed(template);
-      await saveTemplateRecords(templates.map((item) => (item.id === used.id ? used : item)));
+    if (repeat) {
+      const last = lastFinishedLift(logged);
+      session = last ? repeatSession(last, { uuid: () => crypto.randomUUID() }) : null;
+      if (!session) {
+        navigate('#/train');
+        return;
+      }
+    } else if (floor) {
+      session = buildSessionFromTemplate({
+        template: floorTemplate(templates),
+        uuid: () => crypto.randomUUID(),
+      });
+    } else if (empty) {
+      session = buildEmptySession({ uuid: () => crypto.randomUUID() });
+    } else {
+      const wanted = templateId || lastUsedTemplate(templates)?.id || '';
+      const template = templates.find((item) => item.id === wanted && !item.deleted);
+      if (templateId && !template) {
+        await renderTemplatePicker(root, { navigate });
+        return;
+      }
+      session = template
+        ? buildSessionFromTemplate({ template, uuid: () => crypto.randomUUID() })
+        : buildEmptySession({ uuid: () => crypto.randomUUID() });
+      if (template) {
+        const used = markTemplateUsed(template);
+        await saveTemplateRecords(templates.map((item) => (item.id === used.id ? used : item)));
+      }
     }
     stampNames();
     await saveSession(session);
@@ -279,6 +302,7 @@ export async function render(root, { navigate, params }) {
       repsText,
       displayUnit: unit,
       mode: isBodyweightExercise(byId.get(set.exerciseId)) ? 'body' : 'bar',
+      previous: priorFor(set),
     });
     if (!result.ok) {
       reportError(result.error, 'Check the set');
@@ -304,6 +328,31 @@ export async function render(root, { navigate, params }) {
     await persist();
   }
 
+  function priorFor(set) {
+    return previousSet({
+      exerciseId: set.exerciseId,
+      setNumber: set.setNumber,
+      setKind: set.setKind || 'work',
+      sessions: historySessions(),
+      mode: settings.previousMode === 'best' ? 'best' : 'last',
+      source: settings.previousSource === 'routine' ? 'routine' : 'any',
+      planId: session.planId,
+      routineName: session.name,
+      excludeSessionId: session.id,
+      exerciseFor: (id) => byId.get(id),
+    });
+  }
+
+  async function bumpField(set, row, field, delta, integer = false) {
+    if (set.completedAt || set.skipped) return;
+    const input = row.querySelector(`[data-field="${field}"]`);
+    if (!input) return;
+    const typed = String(input.value || input.placeholder || '').replace(',', '.');
+    const next = bumpLoad(typed === '' ? 0 : typed, delta);
+    input.value = integer ? String(Math.round(next)) : trimNum(next);
+    await onBlur(set, row);
+  }
+
   function draw() {
     const y = window.scrollY;
     const cards = groups().map((group) => {
@@ -314,11 +363,13 @@ export async function render(root, { navigate, params }) {
       const choices = skipped
         ? swapChoices(exercises, exercise, blocked).filter((choice) => !session.sets.some((set) => set.exerciseId === choice.id && !set.deleted))
         : [];
+      const lastBits = group.sets.map((set) => formatPrevious(priorFor(set), unit)).filter(Boolean);
       return h('section', { class: 'card' },
         h('header', { class: 'card-head' },
           h('div', {},
             h('h2', {}, name),
             h('p', { class: 'hint' }, `${exercise?.role === 'main' ? 'Main lift' : 'Accessory'} · rest ${formatRest(restSeconds(exercise, group.sets[0]))}`),
+            h('p', { class: 'hint last-time' }, lastBits.length ? `Last time: ${lastBits.join(', ')}` : 'Last time: none yet'),
           ),
           h('div', { class: 'row-actions' },
             h('button', { type: 'button', class: 'text-btn', onclick: () => swapGroup(group) }, 'Swap'),
@@ -385,7 +436,7 @@ export async function render(root, { navigate, params }) {
     });
     root.replaceChildren(h('main', { class: 'screen workout' },
       h('header', { class: 'top' },
-        h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
+        h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/train') }, 'Back'),
         h('h1', {}, session.name || 'Workout'),
         h('button', {
           type: 'button',
@@ -394,7 +445,7 @@ export async function render(root, { navigate, params }) {
         }, 'Cancel workout'),
         h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
       ),
-      h('p', { class: 'hint' }, 'Targets are starting points. Leave a field blank and check it to log the target.'),
+      h('p', { class: 'hint' }, 'Leave a field blank and check it to log last time, or the target if this lift is new.'),
       ...cards,
       h('button', { type: 'button', class: 'btn ghost', onclick: () => addExercise() }, 'Add exercise'),
       h('button', { type: 'button', class: 'btn primary finish-workout', disabled: hasClaim('finish', session.id), onclick: () => finish() }, 'Finish'),
@@ -406,18 +457,8 @@ export async function render(root, { navigate, params }) {
   }
 
   function rowFor(set, exercise) {
-    const previous = formatPrevious(previousSet({
-      exerciseId: set.exerciseId,
-      setNumber: set.setNumber,
-      setKind: set.setKind || 'work',
-      sessions: historySessions(),
-      mode: settings.previousMode === 'best' ? 'best' : 'last',
-      source: settings.previousSource === 'routine' ? 'routine' : 'any',
-      planId: session.planId,
-      routineName: session.name,
-      excludeSessionId: session.id,
-      exerciseFor: (id) => byId.get(id),
-    }), unit) || '—';
+    const prior = priorFor(set);
+    const previous = formatPrevious(prior, unit) || 'None';
     const label = set.setKind === 'warmup' ? 'W' : set.setKind === 'drop' ? 'D' : set.setKind === 'failure' ? 'F' : String(set.setNumber || '');
     const bodySet = isBodyweightExercise(exercise);
     const locked = Boolean(set.skipped || set.completedAt);
@@ -433,7 +474,7 @@ export async function render(root, { navigate, params }) {
       inputmode: 'decimal',
       autocomplete: 'off',
       'aria-label': `Weight in ${set.weightUnit || unit}`,
-      placeholder: placeholderWeight(set, unit),
+      placeholder: placeholderWeight(set, unit, prior),
       value: shownWeight(set, unit),
       disabled: locked,
     });
@@ -442,7 +483,7 @@ export async function render(root, { navigate, params }) {
       inputmode: 'numeric',
       autocomplete: 'off',
       'aria-label': 'Reps',
-      placeholder: set.targetReps == null ? '' : String(set.targetReps),
+      placeholder: placeholderReps(set, prior),
       value: set.reps == null ? '' : String(set.reps),
       disabled: locked,
       onkeydown: (event) => {
@@ -482,6 +523,26 @@ export async function render(root, { navigate, params }) {
         disabled: set.skipped,
         onclick: () => onCheck(set, row),
       }, set.completedAt ? '✓' : ''),
+      h('div', { class: 'step-row span-all' },
+        bodySet ? null : h('button', {
+          type: 'button',
+          class: 'btn ghost step-btn',
+          disabled: locked,
+          onclick: () => bumpField(set, row, 'weight', 2.5),
+        }, `+2.5 ${unit}`),
+        bodySet ? null : h('button', {
+          type: 'button',
+          class: 'btn ghost step-btn',
+          disabled: locked,
+          onclick: () => bumpField(set, row, 'weight', 5),
+        }, `+5 ${unit}`),
+        h('button', {
+          type: 'button',
+          class: 'btn ghost step-btn',
+          disabled: locked,
+          onclick: () => bumpField(set, row, 'reps', 1, true),
+        }, '+1 rep'),
+      ),
       h('button', {
         type: 'button',
         class: 'text-btn span-all',
@@ -674,7 +735,7 @@ export async function render(root, { navigate, params }) {
       reportError(error?.message || 'This workout could not be cancelled.', 'Could not cancel');
       return;
     }
-    navigate('#/');
+    navigate('#/train');
   }
 
   let savingTemplate = false;

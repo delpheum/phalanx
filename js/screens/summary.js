@@ -54,7 +54,7 @@ export async function render(root, { navigate, params }) {
   });
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
-      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/') }, 'Back'),
+      h('button', { type: 'button', class: 'text-btn', onclick: () => navigate('#/train?tab=history') }, 'Back'),
       h('h1', {}, session.name || 'Workout'),
       h('p', { class: 'hint' }, `${formatDisplayDate(session.startedAt)} · ${formatDisplayTime(session.startedAt, mode)} · ${formatDuration(session.durationSec) || 'In progress'}`),
     ),

@@ -11,6 +11,9 @@ test('a finished sync repaints Home and leaves a focused field alone', () => {
   assert.equal(shouldRepaintHome('home', 'SELECT'), false);
   assert.equal(shouldRepaintHome('settings', 'BODY'), false);
   assert.equal(shouldRepaintHome('workout', 'DIV'), false);
+  assert.equal(shouldRepaintHome('train', 'BODY'), true);
+  assert.equal(shouldRepaintHome('fuel', 'BODY'), true);
+  assert.equal(shouldRepaintHome('progress', 'BODY'), true);
 });
 
 test('Home listens for the sync completion event', () => {

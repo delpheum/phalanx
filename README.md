@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.2.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server and no build step. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.3.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server. `npm run build` checks that the static files parse. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -71,7 +71,8 @@ Phalanx/
   exercise/pain.json
   cardio/run-YYYY-MM.json
   cardio/bike-YYYY-MM.json
-  nutrition/reserved.json     (v0.6 slot, no food logs)
+  nutrition/reserved.json     (kept for older installs)
+  nutrition/log.json          dated food logs
   exports/                    weekly Strong CSV and backups
   errors/log.json
 ```
@@ -129,16 +130,16 @@ A release is really done when the items above are tried on the phone: log a work
 
 ## Roadmap
 
-Versions follow v0.x until the first full release, which will be 1.0. This preview is v0.2.0.
+Versions follow v0.x until the first full release, which will be 1.0. This preview is v0.3.0.
 
 | Milestone | Was | What it covers |
 | --- | --- | --- |
 | v0.1 | v1.0 | Reliable logging. |
-| v0.2 | v1.1 | Bodyweight volume, weekly plan, Run and Bike logging. This preview. |
-| v0.3 | v1.2 | Progress. |
+| v0.2 | v1.1 | Bodyweight volume, weekly plan, Run and Bike logging. |
+| v0.3 | v1.2 | Zero-thought navigation: Today, Train, Fuel, and Progress. This preview. |
 | v0.4 | v1.3 | Everyday fit. |
 | v0.5 | v1.4 | Flip extras. |
-| v0.6 | v2.0 | Nutrition. The reserved nutrition file is the slot for this. |
+| v0.6 | v2.0 | Nutrition extras. Food logs already live in `nutrition/log.json`. |
 | v0.7 | v2.1 | Android wrapper and widget. |
 | v0.8 | v3 | Sensors. |
 | 1.0 | | First full release. Not used for these early builds. |

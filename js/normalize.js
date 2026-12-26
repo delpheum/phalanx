@@ -20,6 +20,7 @@ export const FILE_FORMATS = {
   [FILES.pain]: 'phalanx.exercise.pain',
   [FILES.errors]: 'phalanx.errors',
   [FILES.nutrition]: 'phalanx.nutrition.reserved',
+  [FILES.nutritionLog]: 'phalanx.nutrition.log',
 };
 
 const SESSION_KEY = /^exercise\/sessions-\d{4}-\d{2}\.json$/;

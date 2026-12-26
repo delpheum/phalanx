@@ -1,94 +1,41 @@
-import { getDoc, getMeta, listDocs, readSettings, setMeta } from '../db.js';
-import { h } from '../dom.js';
-import { resolveWorkoutBodyweight } from '../bodyweight.js';
-import { collectCardio, liveCardio } from '../cardio.js';
-import { activePlan, activeProgram, collectSessions, FILES } from '../model.js';
-import { etDate, etWeekday, formatDisplayDate, weekStartKey } from '../time.js';
-import { weekPlanView } from '../weekly-plan.js';
+import { getDoc, getMeta, listDocs, readSettings, saveRecordFile, setMeta } from '../db.js';
+import { field, h } from '../dom.js';
+import { liveBodyweightEntries, latestBodyweight, makeBodyweightEntry, upsertBodyweightEntry } from '../bodyweight.js';
+import { collectSessions, FILES } from '../model.js';
+import { etDate, formatDisplayDate, nowIso } from '../time.js';
 import { findActive } from '../workout-model.js';
 import { getToken, signIn } from '../auth.js';
 import { CANCEL_WORKOUT_PROMPT, cancelInProgressWorkout } from '../cancel-workout.js';
 import { ask, reportError } from '../dialog.js';
-import { displayLocation } from '../places.js';
 import { paintStatus, scheduleSync } from '../sync.js';
-
-const SHORT_DAYS = {
-  monday: 'Mon',
-  tuesday: 'Tue',
-  wednesday: 'Wed',
-  thursday: 'Thu',
-  friday: 'Fri',
-  saturday: 'Sat',
-  sunday: 'Sun',
-};
-
-function scheduleLabel(program, mode) {
-  const days = (program?.days || []).map((day) => SHORT_DAYS[day] || day);
-  const start = program?.startTime;
-  const end = program?.endTime;
-  const when = start && end ? `${clockLabel(start, mode)}–${clockLabel(end, mode)}` : '';
-  if (days.length && when) return `${days.join(' · ')} · ${when}`;
-  if (days.length) return days.join(' · ');
-  return when;
-}
-
-function setupCopy(missing) {
-  if (missing.length === 1) return `Set your ${missing[0]} in Settings.`;
-  if (missing.length === 2) return `Set your ${missing[0]} and ${missing[1]} in Settings.`;
-  return `Set your ${missing.slice(0, -1).join(', ')}, and ${missing[missing.length - 1]} in Settings.`;
-}
-
-function clockLabel(hm, mode) {
-  const [hourText, minute] = hm.split(':');
-  const hour = Number(hourText);
-  if (mode === '24') return `${hourText}:${minute}`;
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  const shown = hour % 12 || 12;
-  return `${shown}:${minute} ${suffix}`;
-}
+import { readTemplateRecords } from '../template-store.js';
+import { lastFinishedLift, lastUsedTemplate, startWorkoutHash } from '../launch.js';
+import { dayTotals, nutritionTargets, progressRatio } from '../nutrition.js';
+import { bodyWeightUnit, trimNum } from '../units.js';
 
 export async function render(root, { navigate }) {
-  const [programDoc, planDoc, docs, samples, settingsDoc, profileDoc, bodyDoc, flash] = await Promise.all([
-    getDoc(FILES.programs),
-    getDoc(FILES.plan),
+  const [docs, samples, settings, bodyDoc, foodDoc, flash, templates] = await Promise.all([
     listDocs(),
     getMeta('sampleSessions'),
-    getDoc(FILES.settings),
-    getDoc(FILES.profile),
+    readSettings(),
     getDoc(FILES.bodyweight),
+    getDoc(FILES.nutritionLog),
     getMeta('flash'),
+    readTemplateRecords(),
   ]);
-  const settingsNow = await readSettings();
   if (flash) await setMeta('flash', '');
-  const program = activeProgram(programDoc);
-  const plan = activePlan(planDoc);
-  const settings = settingsDoc?.records?.[0] || {};
-  const profile = profileDoc?.records?.find((record) => record && !record.deleted) || {};
-  const schedule = scheduleLabel(program, settings.timeFormat);
-  const missing = [];
-  if (!String(profile.name || '').trim()) missing.push('name');
-  if (!schedule) missing.push('schedule');
-  if (!displayLocation(settings)) missing.push('location');
   const sessions = collectSessions(docs).filter((session) => session && !session.deleted);
   const history = [...sessions, ...((samples || []).filter((session) => !session.deleted))];
   history.sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
   const active = findActive(sessions);
-  const weekday = etWeekday(new Date());
-  const planned = (program?.days || []).includes(weekday);
-  const dayName = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-  const weekStart = weekStartKey(new Date(), settingsNow.weekStart || settings.weekStart || 'monday');
-  const weekDays = weekPlanView({
-    program,
-    liftSessions: sessions,
-    cardioSessions: liveCardio(collectCardio(docs)),
-    weekStart,
-    weekStartsOn: settingsNow.weekStart || 'monday',
-  });
-  const bodyweight = resolveWorkoutBodyweight({
-    records: bodyDoc?.records || [],
-    workoutDate: etDate(new Date()),
-    settings: settingsNow,
-  });
+  const last = lastFinishedLift(sessions);
+  const planned = lastUsedTemplate(templates);
+  const today = etDate(new Date());
+  const totals = dayTotals(foodDoc?.records || [], today);
+  const targets = nutritionTargets(settings);
+  const unit = bodyWeightUnit(settings);
+  const latest = latestBodyweight(bodyDoc?.records || []);
+  const todayWeight = liveBodyweightEntries(bodyDoc?.records || []).find((entry) => entry.date === today);
 
   async function cancelFromHome(session) {
     const yes = await ask(root, CANCEL_WORKOUT_PROMPT);
@@ -102,6 +49,59 @@ export async function render(root, { navigate }) {
     navigate('#/');
   }
 
+  async function logWeight() {
+    const input = h('input', {
+      inputmode: 'decimal',
+      autocomplete: 'off',
+      'aria-label': `Bodyweight in ${unit}`,
+      placeholder: latest ? trimNum(latest.weight) : unit,
+      value: todayWeight ? String(todayWeight.weight) : '',
+    });
+    const dialog = h('dialog', { class: 'sheet' },
+      h('form', { method: 'dialog' },
+        h('h2', {}, 'Log Weight'),
+        h('p', { class: 'hint' }, 'Saved to your dated bodyweight log.'),
+        field(`Weight (${unit})`, input),
+        h('div', { class: 'actions' },
+          h('button', { type: 'submit', value: 'cancel', class: 'btn ghost' }, 'Cancel'),
+          h('button', { type: 'submit', value: 'ok', class: 'btn primary' }, 'Save'),
+        ),
+      ),
+    );
+    root.append(dialog);
+    dialog.addEventListener('close', async () => {
+      const saved = dialog.returnValue === 'ok';
+      const value = input.value;
+      dialog.remove();
+      if (!saved) return;
+      const entry = makeBodyweightEntry({
+        date: today,
+        weight: Number(String(value).replace(',', '.')),
+        unit,
+        at: nowIso(),
+      });
+      if (!entry) {
+        reportError('Enter a bodyweight greater than zero.', 'Bodyweight was not saved');
+        return;
+      }
+      const next = upsertBodyweightEntry(bodyDoc?.records || [], entry);
+      await saveRecordFile(FILES.bodyweight, 'phalanx.core.bodyweight', next);
+      const newest = latestBodyweight(next);
+      if (newest) {
+        await saveRecordFile(FILES.settings, 'phalanx.core.settings', [{
+          ...settings,
+          bodyWeight: newest.weight,
+          bodyWeightUnit: newest.unit,
+          updatedAt: nowIso(),
+        }]);
+      }
+      scheduleSync();
+      render(root, { navigate });
+    }, { once: true });
+    dialog.showModal();
+    input.focus();
+  }
+
   const install = window.__phalanxInstall
     ? h('button', {
       type: 'button',
@@ -113,41 +113,58 @@ export async function render(root, { navigate }) {
         render(root, { navigate });
       },
     }, 'Install app')
-    : h('p', { class: 'hint' }, 'On the Galaxy, open Chrome’s menu and choose Install app.');
+    : null;
 
+  const heroName = active?.name || planned?.name || last?.name || 'Full Body';
   root.replaceChildren(h('main', { class: 'screen' },
     h('header', { class: 'top' },
       h('p', { class: 'eyebrow' }, 'Phalanx'),
-      h('h1', {}, 'Lift'),
+      h('h1', {}, 'Today'),
       h('p', { class: 'hint', 'data-sync': '1' }, 'Saved on this phone.'),
     ),
     flash ? h('p', { class: 'banner' }, flash) : null,
     h('section', { class: 'card hero' },
-      h('h2', {}, plan?.name || 'Full Body'),
-      h('p', {}, planned
-        ? `${dayName} is a full-body day.`
-        : `${dayName} is not a planned lifting day. You can still start the workout.`),
-      schedule ? h('p', { class: 'hint' }, schedule) : null,
-      missing.length ? h('p', { class: 'hint' }, h('a', { href: '#/settings' }, setupCopy(missing))) : null,
-      bodyweight ? null : h('p', { class: 'banner' },
-        'Enter your bodyweight to include estimated bodyweight volume. ',
-        h('a', { href: '#/bodyweight' }, 'Enter bodyweight'),
+      h('p', { class: 'eyebrow' }, active ? 'In progress' : 'Next workout'),
+      h('h2', {}, heroName),
+      h('p', { class: 'hint' }, active
+        ? 'Pick up where you left off.'
+        : 'One tap starts the session. Floor is the short morning fallback.'),
+      h('div', { class: 'hero-actions' },
+        h('button', {
+          type: 'button',
+          class: 'btn primary hero-start',
+          onclick: () => navigate(active ? '#/workout' : startWorkoutHash({ sessions, templates })),
+        }, active ? 'Resume Workout' : 'Start Workout'),
+        h('button', {
+          type: 'button',
+          class: 'btn ghost hero-floor',
+          onclick: () => navigate(active ? '#/workout' : '#/workout?floor=1'),
+        }, '20-min Floor'),
       ),
-      h('button', {
-        type: 'button',
-        class: 'btn ghost',
-        onclick: () => navigate('#/week'),
-      }, 'This week'),
-      h('button', {
-        type: 'button',
-        class: 'btn primary',
-        onclick: () => navigate('#/workout'),
-      }, active ? 'Resume workout' : 'Start workout'),
       active ? h('button', {
         type: 'button',
         class: 'btn danger cancel-workout',
         onclick: () => cancelFromHome(active),
       }, 'Cancel workout') : null,
+    ),
+    h('section', { class: 'card fuel-snap' },
+      h('div', { class: 'card-head' },
+        h('h2', {}, 'Fuel'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/fuel?log=1') }, 'Log Food'),
+      ),
+      meter('Calories', totals.calories, targets.calories, ''),
+      meter('Protein', totals.protein, targets.protein, 'g'),
+    ),
+    h('section', { class: 'card weigh-card' },
+      h('div', { class: 'card-head' },
+        h('div', {},
+          h('h2', {}, 'Quick Weigh-In'),
+          h('p', { class: 'hint' }, todayWeight
+            ? `Today: ${trimNum(todayWeight.weight)} ${todayWeight.unit || unit}`
+            : (latest ? `Last: ${trimNum(latest.weight)} ${latest.unit || unit}` : 'No weight logged yet.')),
+        ),
+        h('button', { type: 'button', class: 'btn primary weigh-pill', onclick: logWeight }, 'Log Weight'),
+      ),
     ),
     (samples || []).length ? h('section', { class: 'card' },
       h('h2', {}, 'Sample workouts'),
@@ -161,21 +178,9 @@ export async function render(root, { navigate }) {
         },
       }, 'Remove samples'),
     ) : null,
-    h('section', { class: 'card' },
-      h('h2', {}, 'This week'),
-      h('div', { class: 'week-strip' }, weekDays.map((day) => h('div', { class: `week-chip${day.today ? ' is-today' : ''}` },
-        h('span', { class: 'week-chip-day' }, day.short),
-        h('span', { class: 'hint' }, [
-          day.plannedLift ? (day.liftDone ? 'Lift ✓' : 'Lift') : '',
-          day.plannedRun ? (day.runDone ? 'Run ✓' : 'Run') : '',
-          day.plannedBike ? (day.bikeDone ? 'Bike ✓' : 'Bike') : '',
-        ].filter(Boolean).join(' ') || '—'),
-      ))),
-      h('button', { type: 'button', class: 'btn ghost', onclick: () => navigate('#/week') }, 'Open weekly plan'),
-    ),
     h('section', {},
       h('h2', { class: 'section-title' }, 'Recent'),
-      history.length ? h('ul', { class: 'list' }, history.slice(0, 8).map((session) => {
+      history.length ? h('ul', { class: 'list' }, history.slice(0, 6).map((session) => {
         const done = (session.sets || []).filter((set) => set.completedAt && !set.deleted && !set.skipped).length;
         const inProgress = active && session.id === active.id;
         return h('li', {}, h('button', {
@@ -210,6 +215,19 @@ export async function render(root, { navigate }) {
     ),
   ));
   paintStatus();
+}
+
+function meter(label, value, target, unit) {
+  const ratio = progressRatio(value, target);
+  return h('div', { class: 'meter' },
+    h('div', { class: 'meter-head' },
+      h('span', {}, label),
+      h('span', { class: 'hint' }, `${Math.round(value)} / ${Math.round(target)}${unit}`),
+    ),
+    h('div', { class: 'meter-track', role: 'progressbar', 'aria-valuenow': String(Math.round(value)), 'aria-valuemin': '0', 'aria-valuemax': String(Math.round(target)), 'aria-label': label },
+      h('span', { class: 'meter-fill', style: `width:${Math.round(ratio * 100)}%` }),
+    ),
+  );
 }
 
 export function destroy() {}
