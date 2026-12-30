@@ -1,6 +1,6 @@
 # Phalanx
 
-Personal workout log for one person. v0.3.0 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server. `npm run build` checks that the static files parse. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
+Personal workout log for one person. v0.3.1 is a phone web app: log sets on the device, keep a copy in IndexedDB, and sync versioned JSON files to a `Phalanx` folder on Google Drive. There is no server. `npm run build` checks that the static files parse. Versions follow v0.x until the first full release, which will be 1.0. See `CHANGELOG.md`.
 
 ## Run locally
 
@@ -25,33 +25,31 @@ That runs the Strong CSV round trip and the merge-by-id checks. Node 20 or newer
 | Name | Purpose |
 | --- | --- |
 | `BASE_PATH` | Leave `''`. URLs are relative, so they follow the directory the page is served from. |
-| `PAGES_URL` | `https://delpheum.github.io/phalanx/`. Not prefixed onto requests. |
-| `GOOGLE_ORIGIN` | `https://delpheum.github.io`. This is the OAuth JavaScript origin and the redirect origin. It has no `/phalanx` path. |
+| `PAGES_URL` | `https://delpheum-phalanx.pages.dev/`. Not prefixed onto requests. |
+| `GOOGLE_ORIGIN` | `https://delpheum-phalanx.pages.dev`. This is the OAuth JavaScript origin and the redirect origin. It has no path. |
 | `GOOGLE_CLIENT_ID` | Public browser OAuth client id. Not a secret. |
 | `PICKER_API_KEY` | Empty until a browser API key exists. v0.1 does not open the Google Picker. |
 | `DRIVE_SCOPE` | `https://www.googleapis.com/auth/drive.file` only. Calendar is not requested. |
 
 Sign-in loads `https://accounts.google.com/gsi/client`. That script has to come from Google. Nothing else is loaded from a CDN. Location suggestions call `https://geocoding-api.open-meteo.com` with the text you typed. The content security policy allows that host, the Google sign-in host, and the Drive API, and blocks everything else.
 
-## Deploy to GitHub Pages
-
-The public site is https://delpheum.github.io/phalanx/ from `main` at the repository root. The source has no tokens, no API secret, and no personal workout data. There is no license file; do not add one.
-
-Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/phalanx/` on GitHub Pages, `/` on delpheum-phalanx.pages.dev and on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
-
-Google sign-in uses the token client. Set the OAuth client’s authorized JavaScript origin to `https://delpheum.github.io`. Do not put `/phalanx` on that origin. The flow does not redirect; if the console still requires a redirect URI, use `https://delpheum.github.io` as well. For local runs, add `http://127.0.0.1:8080` and `http://localhost:8080` next to that origin.
-
-An empty `.nojekyll` file is in the root so Pages does not run Jekyll. Open the Pages URL once while online so the service worker can store the app. After that it opens offline.
-
 ## Deploy to Cloudflare Pages
 
-GitHub Pages stays the live site. The same workflow uploads this directory to the Cloudflare Pages project `delpheum-phalanx` when both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets. If either secret is missing, that job is skipped. The GitHub Pages job is unchanged. `phalanx.pages.dev` is a different site, so this project is not named `phalanx`.
+The public site is https://delpheum-phalanx.pages.dev/. The workflow uploads this directory to the Cloudflare Pages project `delpheum-phalanx` when both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets. If either secret is missing, that job is skipped. `phalanx.pages.dev` is a different site, so this project is not named `phalanx`. The source has no tokens, no API secret, and no personal workout data. There is no license file; do not add one.
 
-A pull request deploys a preview with `--branch` set to the head branch. A push to `main` deploys production with `--branch=main`. Production is https://delpheum-phalanx.pages.dev. Each preview branch also has a stable alias, `https://<branch>.delpheum-phalanx.pages.dev`, with the branch lowercased and every other character turned into a hyphen. The per-deployment `https://<hash>.delpheum-phalanx.pages.dev` address changes on every upload.
+A pull request deploys a preview with `--branch` set to the head branch. A push to `main` deploys production with `--branch=main`. Production is https://delpheum-phalanx.pages.dev/. Each preview branch also has a stable alias, `https://<branch>.delpheum-phalanx.pages.dev`, with the branch lowercased and every other character turned into a hyphen. The per-deployment `https://<hash>.delpheum-phalanx.pages.dev` address changes on every upload.
 
-Relative URLs are unchanged, so the app is at `/` on `delpheum-phalanx.pages.dev` and at `/phalanx/` on GitHub Pages. `BASE_PATH` stays empty.
+Pages paths stay relative (`./css/app.css`, `./js/app.js`, `./privacy.html`, manifest `start_url` and `scope` of `./`). The service worker is `./sw.js` next to `index.html`, and its scope is that same directory (`/` on delpheum-phalanx.pages.dev and on a local server). `BASE_PATH` stays empty so those relative URLs are not prefixed again.
 
-Sign-in on the new host needs extra authorized JavaScript origins on the existing OAuth client. Add `https://delpheum-phalanx.pages.dev` for production. A preview can sign in only after that branch’s alias origin is added too. Origins cannot include a path or a wildcard, and the hash host is not stable. Leave `https://delpheum.github.io` in place. The client id and the sign-in code are unchanged. If the console still requires a redirect URI, use the same origin.
+Google sign-in uses the token client. Set the OAuth client’s authorized JavaScript origin to `https://delpheum-phalanx.pages.dev`. A preview can sign in only after that branch’s alias origin is added too. Origins cannot include a path or a wildcard, and the hash host is not stable. The flow does not redirect; if the console still requires a redirect URI, use `https://delpheum-phalanx.pages.dev` as well. For local runs, add `http://127.0.0.1:8080` and `http://localhost:8080` next to that origin. The client id and the sign-in code are unchanged.
+
+Open the live URL once while online so the service worker can store the app. After that it opens offline.
+
+## GitHub Pages redirect
+
+https://delpheum.github.io/phalanx/ is no longer the app. Pages source is already GitHub Actions (`build_type: workflow`). There is no `gh-pages` branch, and Pages does not publish `main` as a branch deploy. After tests pass, the workflow uploads `github-pages/` only: `index.html`, `404.html`, and a replacement `sw.js`. Those files send the browser to https://delpheum-phalanx.pages.dev/, keep the query and hash, and unregister the old Phalanx service worker so a cached shell cannot trap an old bookmark.
+
+The app `index.html`, `sw.js`, and other root files stay on `main` because Cloudflare Pages still deploys that directory. Do not replace the root `index.html` with the redirect stub.
 
 ## Data files
 
@@ -130,13 +128,13 @@ A release is really done when the items above are tried on the phone: log a work
 
 ## Roadmap
 
-Versions follow v0.x until the first full release, which will be 1.0. This preview is v0.3.0.
+Versions follow v0.x until the first full release, which will be 1.0. This preview is v0.3.1.
 
 | Milestone | Was | What it covers |
 | --- | --- | --- |
 | v0.1 | v1.0 | Reliable logging. |
 | v0.2 | v1.1 | Bodyweight volume, weekly plan, Run and Bike logging. |
-| v0.3 | v1.2 | Zero-thought navigation: Today, Train, Fuel, and Progress. This preview. |
+| v0.3 | v1.2 | Zero-thought navigation: Today, Train, Fuel, and Progress. v0.3.1 moves the live host to Cloudflare Pages. |
 | v0.4 | v1.3 | Everyday fit. |
 | v0.5 | v1.4 | Flip extras. |
 | v0.6 | v2.0 | Nutrition extras. Food logs already live in `nutrition/log.json`. |

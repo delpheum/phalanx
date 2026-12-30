@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=https://delpheum-phalanx.pages.dev/">
+  <link rel="canonical" href="https://delpheum-phalanx.pages.dev/">
+  <title>Phalanx has moved</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.45; color: #1a1f2b; background: #eef2f7; }
+    a { color: #1a5fb4; }
+  </style>
+  <script>
+    (function () {
+      if (location.hostname !== 'delpheum.github.io') return;
+      var liveOrigin = 'https://delpheum-phalanx.pages.dev';
+      function redirectTarget(href) {
+        var url = new URL(href);
+        var path = url.pathname;
+        if (path === '/phalanx' || path.indexOf('/phalanx/') === 0) {
+          path = path.slice('/phalanx'.length) || '/';
+        }
+        if (path === '/index.html' || path === '/404.html' || path === '') path = '/';
+        if (path.charAt(0) !== '/') path = '/' + path;
+        return liveOrigin + path + url.search + url.hash;
+      }
+      var target = redirectTarget(location.href);
+      function leave() { window.location.replace(target); }
+      var jobs = [];
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (reg) { return reg.unregister(); }));
+        }));
+      }
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+        }));
+      }
+      Promise.all(jobs).then(leave, leave);
+    })();
+  </script>
+</head>
+<body>
+  <p>Phalanx now lives at <a href="https://delpheum-phalanx.pages.dev/">https://delpheum-phalanx.pages.dev/</a>.</p>
+  <p>If this page does not continue, open that address. Sign in with the same Google account to load the Drive copy.</p>
+</body>
+</html>

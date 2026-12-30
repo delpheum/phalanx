@@ -2,6 +2,10 @@
 
 App versions follow v0.x until the first full release, which will be 1.0. These numbers replace the labels used when the same builds shipped as v1.0.x. Git history and any existing tags are unchanged. Data-file `version: 1` is a storage format, not an app version.
 
+## 0.3.1
+
+Cloudflare Pages at https://delpheum-phalanx.pages.dev/ is the live host. GitHub Pages at https://delpheum.github.io/phalanx/ now publishes a redirect stub that keeps the query and hash, names the Cloudflare address as canonical, and unregisters the old service worker so a cached phone copy cannot keep serving the previous host. The app files on `main` are unchanged for the Cloudflare deploy. Sign in on the new host with the same Google account to load the Drive copy. Workouts that lived only in the old origin’s IndexedDB stay on that origin.
+
 ## 0.3.0
 
 Preview. Today, Train, Fuel, and Progress sit on a persistent bottom bar, and Settings is a gear in the top right. Today starts the next workout or a 20-min Floor session, shows calorie and protein progress, and logs bodyweight in one place. Train keeps Lift, Run, Bike, Templates, and History in view. Active sets show last time, previous values as placeholders, and +2.5 / +5 load and +1 rep steppers. Fuel logs food against daily targets. Progress groups lifting PRs, bodyweight, and cardio benchmarks. An in-progress workout stays reachable from a banner on every tab. Existing workout, bodyweight, Drive, and sign-in files stay in the same format. Food logs use `nutrition/log.json`. The reserved nutrition file is unchanged.
