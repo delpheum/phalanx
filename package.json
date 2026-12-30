@@ -1,13 +1,13 @@
 {
   "name": "phalanx",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json",
-    "lint": "eslint js sw.js config.js tests",
-    "build": "node --check js/app.js && node --check js/shell.js && node --check sw.js && node --check config.js"
+    "lint": "eslint js sw.js config.js github-pages tests",
+    "build": "node --check js/app.js && node --check js/shell.js && node --check sw.js && node --check config.js && node --check github-pages/sw.js && node --check github-pages/redirect.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

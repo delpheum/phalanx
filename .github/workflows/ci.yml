@@ -52,14 +52,11 @@ jobs:
       - run: npm run lint
 
   # Publishes only after test, typecheck, and lint pass.
-  # This job cannot upload until Pages → Build and deployment → Source is
-  # "GitHub Actions" (API: PUT /repos/delpheum/phalanx/pages {"build_type":"workflow"}).
-  # Until that setting changes, the branch deploy from main keeps the site up,
-  # and a failed Actions publish does not fail the workflow.
+  # Pages source is already GitHub Actions. This job uploads the redirect stub,
+  # not the app. The app files on main stay in place for Cloudflare Pages.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, typecheck, lint]
-    continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -73,12 +70,12 @@ jobs:
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: .
+          path: github-pages
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
   # Skips cleanly unless both Cloudflare secrets are present.
-  # The GitHub Pages job above is unchanged.
+  # Production stays https://delpheum-phalanx.pages.dev/.
   cloudflare-gate:
     if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest

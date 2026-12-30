@@ -44,7 +44,7 @@ function tokenClient() {
       scope: DRIVE_SCOPE,
       callback: () => {},
     });
-    // Authorized JavaScript origin: https://delpheum.github.io (config.js GOOGLE_ORIGIN). No /phalanx path.
+    // Authorized JavaScript origin: https://delpheum-phalanx.pages.dev (config.js GOOGLE_ORIGIN).
   }
   return client;
 }

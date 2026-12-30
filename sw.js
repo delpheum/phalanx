@@ -1,11 +1,11 @@
 import { CACHE_NAME, isCurrentAppCache } from './config.js';
 import { precacheFiles, reloadRequest } from './js/precache.js';
 
-// Cache key is phalanx-<APP_VERSION> (v0.3.0). Activate deletes every other cache, including phalanx-0.2.0 and phalanx-1.0.x.
+// Cache key is phalanx-<APP_VERSION> (v0.3.1). Activate deletes every other cache, including phalanx-0.3.0 and phalanx-1.0.x.
 // The name is compared for equality. "0.3.0" is not ordered against "0.2.0".
 // The check is "not this name", not a numeric newer-than comparison.
 const CACHE = CACHE_NAME;
-// Paths are relative to this file. That directory is /phalanx/ on GitHub Pages and / on delpheum-phalanx.pages.dev.
+// Paths are relative to this file. That directory is / on delpheum-phalanx.pages.dev and on a local server.
 const FILES = [
   './',
   './index.html',
